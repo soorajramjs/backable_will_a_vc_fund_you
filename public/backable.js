@@ -55,8 +55,8 @@ portrait($('#hero'), 112, -24);
 /* ---------- state ---------- */
 const STAGES = ['PASS','PRE-SEED','SEED','SERIES A'];
 const AMT = [0, 150000, 1500000, 6000000];
-const LINES = ["Pass. Come back with a corner nobody's standing in.", "Pre-seed. There's something here, but it's crowded or unproven.", "Seed. A real audience with few close rivals. Now show me they stay.", "Series A. Few lookalikes, a real business case, a path to size. Calling my LPs."];
-const S = { idea:'', pitch:'', ver:1, U:null, scan:null, strat:null, stratP:null, answers:{}, biz:[false,false,false], used:new Set(), vers:[], close:0, size:0, stage:1 };
+const LINES = ["Pass. Come back with a corner nobody's standing in.", "Pre-seed. There's something here, but it's crowded or unproven.", "Seed. A real audience with few close rivals. Now show me they stay.", "Series A. Few lookalikes, a sharper pitch, a real business case. Calling my LPs."];
+const S = { idea:'', pitch:'', ver:1, U:null, scan:null, strat:null, stratP:null, answers:{}, biz:[false,false,false], used:new Set(), vers:[], close:0, stage:1 };
 
 /* ---------- landing ---------- */
 const EX = {'Couples journal':"A journaling app for couples, where both partners write a few lines every night and see each other's entries.", 'Grandma tiffins':'Grandmothers cook office lunches, delivered as a weekly tiffin subscription.', 'Water reminder':'An app that reminds you to drink water.'};
@@ -206,37 +206,9 @@ async function edge(){
   await add(`<div class="sub3">2.2 <i>·</i> THE REAL JOB</div><p>${esc(st.job)}</p><div class="prin"><b>PRINCIPLE</b> · ${esc(st.jobPrinciple)}</div>`);
   await add(`<div class="sub3">2.3 <i>·</i> WEDGE AND WHY NOW</div><p>${esc(st.wedge)} ${esc(st.whyNow)}</p><div class="prin"><b>PRINCIPLE</b> · ${esc(st.wedgePrinciple)}</div>
     <div class="path"><div><small>WEDGE</small>${esc(st.path.wedge)}</div><div><small>EXPAND</small>${esc(st.path.expand)}</div><div><small>LATER</small>${esc(st.path.later)}</div></div>`);
-  const z = st.sizing, R = Math.max(1000, +z.reach || 100000), P = Math.min(20, Math.max(1, +z.payPct || 4)), M = Math.max(1, +z.price || 30);
-  const rMax = Math.max(R * 8, 100000), rStep = Math.max(100, Math.round(rMax / 200 / 100) * 100), mMax = Math.max(150, M * 3);
-  await add(`<div class="sub3">2.4 <i>·</i> NAPKIN SIZING <i>· drag the sliders</i></div>
-    <div class="sizer">
-      <div class="row"><label>${esc(z.reachLabel)}<small>${esc(z.reachHint)}</small></label><span class="v" id="vR"></span><input type="range" id="szR" min="${rStep}" max="${rMax}" step="${rStep}" value="${R}"></div>
-      <div class="row"><label>Share who'd pay<small>suggested starting point: ${P}%</small></label><span class="v" id="vP"></span><input type="range" id="szP" min="1" max="20" step="1" value="${P}"></div>
-      <div class="row"><label>${esc(z.priceLabel)}<small>in US dollars, per year</small></label><span class="v" id="vM"></span><input type="range" id="szM" min="1" max="${mMax}" step="1" value="${M}"></div>
-      <label class="exp"><input type="checkbox" id="szX"> Include the expansion path (×3)</label>
-      <div class="out"><div><b id="oC">–</b>paying customers</div><div><b id="oRev">–</b>revenue a year</div><div><b id="oScale">–</b>what it is</div></div>
-      <span class="scale" id="scaleTag"></span>
-    </div>
-    <div class="prin"><b>HOW FUNDS READ THIS</b> · Bottom-up beats top-down. Funds want a believable path to roughly $10M+ a year; below that it can still be a great business, just not a venture one. Starting values are the analyst's estimates; the call is yours.</div>`, 500);
-  ['szR','szP','szM','szX'].forEach(id => $('#'+id).addEventListener('input', () => size(false)));
-  size(true);
-  await add(`<div class="sub3">2.5 <i>·</i> WHAT COULD BECOME A MOAT</div><ul class="moat"><li class="x"><b>NOT A MOAT</b>${esc(st.notMoat)}</li>${(st.moats||[]).map(m => `<li><b>${esc(String(m.type).toUpperCase())}</b>${esc(m.text)}</li>`).join('')}</ul>`, 400);
+  await add(`<div class="sub3">2.4 <i>·</i> WHAT COULD BECOME A MOAT</div><ul class="moat"><li class="x"><b>NOT A MOAT</b>${esc(st.notMoat)}</li>${(st.moats||[]).map(m => `<li><b>${esc(String(m.type).toUpperCase())}</b>${esc(m.text)}</li>`).join('')}</ul>`, 400);
   setSec(2, sc.map ? 'EDGE MAPPED' : 'EDGE (BASIC)', 'ok');
 }
-let sizeT = 0;
-function size(first){
-  const R = +$('#szR').value, P = +$('#szP').value, M = +$('#szM').value, X = $('#szX').checked ? 3 : 1;
-  const C = Math.round(R * P / 100), rev = C * M * X; S.size = rev;
-  const k = n => n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1000 ? Math.round(n/1000) + 'K' : String(n);
-  $('#vR').textContent = k(R); $('#vP').textContent = P + '%'; $('#vM').textContent = '$' + M;
-  $('#oC').textContent = k(C); $('#oRev').textContent = rev >= 1e6 ? '$' + (rev/1e6).toFixed(1) + 'M' : '$' + k(rev);
-  $('#oScale').textContent = rev >= 1e7 ? 'Venture-scale' : rev >= 1e6 ? 'Real business' : 'Side income';
-  const t = $('#scaleTag'); t.className = 'scale ' + (rev >= 1e7 ? 'v' : '');
-  t.textContent = rev >= 1e7 ? 'CLEARS THE $10M BAR' : `$${((1e7 - rev)/1e6).toFixed(1)}M SHORT OF THE $10M BAR`;
-  if(first) return;
-  clearTimeout(sizeT); sizeT = setTimeout(() => { const n = S.strat.notes || {}; note(2, rev >= 1e7 ? n.sizeHigh : rev >= 1e6 ? n.sizeMid : n.sizeLow); recompute(); }, 500);
-}
-
 /* ---------- refine ---------- */
 async function refineLoop(){
   while(true){
@@ -311,7 +283,7 @@ function risks(){
 
 /* ---------- 05 verdict (code-set) ---------- */
 function stageFor(){
-  const c = S.close, pts = (c <= 15) + (c <= 5) + (c <= 2) + (S.used.size >= 1) + (S.biz.filter(Boolean).length >= 2) + (S.size >= 1e7);
+  const c = S.close, pts = (c <= 15) + (c <= 5) + (c <= 2) + (S.used.size >= 1) + (S.biz.filter(Boolean).length >= 2);
   return pts >= 5 ? 3 : pts >= 3 ? 2 : pts >= 1 ? 1 : 0;
 }
 async function verdict(first){
@@ -346,7 +318,6 @@ function renderAsks(){
   if(!S.strat) return;
   const items = S.strat.moves.map((m, i) => `<li class="${S.used.has(i)?'done':''}"><span class="box"></span><span class="tx"><b>${esc(m.title)}</b><small>${esc(m.why)}</small><span class="gain">${esc(m.gain)}</span><br><button class="abtn" data-m="${i}">Apply to pitch</button></span></li>`);
   items.push(`<li class="${S.biz.filter(Boolean).length>=2?'done':''}"><span class="box"></span><span class="tx"><b>Two strong business answers</b><small>Investors move on who pays and why now more than on another feature.</small><span class="gain">lifts the stage</span><br><button class="abtn ghost" id="gobiz">Go to questions</button></span></li>`);
-  items.push(`<li class="${S.size>=1e7?'done':''}"><span class="box"></span><span class="tx"><b>A path to $10M a year</b><small>Adjust the napkin sizing honestly. If it can't get there, it may be a business, not a venture.</small><span class="gain">lifts the stage</span></span></li>`);
   $('#asks').innerHTML = items.join('');
   $$('#asks [data-m]').forEach(b => b.onclick = () => { $('#desk').classList.remove('open'); applyMove(+b.dataset.m); });
   const gb = $('#gobiz'); if(gb) gb.onclick = () => { $('#desk').classList.remove('open'); $('#s3').scrollIntoView({behavior:'smooth', block:'start'}); };

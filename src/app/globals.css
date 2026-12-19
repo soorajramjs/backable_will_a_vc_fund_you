@@ -176,17 +176,8 @@ body.nonotes .note,body.nonotes .bnote{display:none}
 .path div{flex:1 1 140px;border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;background:#fff}
 .path div:first-child{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--cone)}
 .path small{display:block;font:600 10px var(--mono);letter-spacing:.06em;color:var(--soft)}
-.sizer{border:1px solid var(--rule2);border-radius:10px;padding:14px;margin:10px 0;background:#fff;font-family:var(--sans)}
-.sizer .row{display:grid;grid-template-columns:1fr 92px;gap:6px 12px;align-items:center;margin-bottom:10px;font-size:14px}
-.sizer .row label small{display:block;font-size:12px;color:var(--soft)}
-.sizer input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink)}
-.sizer .v{font:700 15px var(--mono);text-align:right}
-.sizer .out{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--rule);padding-top:12px}
-.sizer .out div{font-size:12px;color:var(--soft)}
-.sizer .out b{display:block;font:700 20px var(--mono);color:var(--ink)}
 .scale{display:inline-block;font:600 11px var(--mono);letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:#f0ebe1;color:var(--ink2);margin-top:10px}
 .scale.v{background:var(--openL);color:var(--open)}
-.sizer .exp{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px;color:var(--ink2)}
 .moat{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
 .moat li{border:1px solid var(--rule2);border-radius:8px;padding:10px 12px;background:#fff;font:14px/1.45 var(--sans)}
 .moat li b{display:block;font:600 11px var(--mono);letter-spacing:.06em;color:var(--open);margin-bottom:2px}

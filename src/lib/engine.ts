@@ -101,10 +101,9 @@ export type Move = { title: string; why: string; pitch: string; gain: string };
 export type Strategy = {
   job: string; jobPrinciple: string; wedge: string; whyNow: string; wedgePrinciple: string;
   path: { wedge: string; expand: string; later: string };
-  sizing: { reachLabel: string; reachHint: string; reach: number; payPct: number; price: number; priceLabel: string };
   notMoat: string; moats: { type: string; text: string }[]; moves: Move[];
   questions: { q: string; why: string }[]; risks: string[];
-  notes: { edge: string; business: string; risks: string; sizeLow: string; sizeMid: string; sizeHigh: string };
+  notes: { edge: string; business: string; risks: string };
 };
 
 export async function strategy(idea: string, u: Partial<Understanding>, s: Partial<Scan>, answers: Record<string, string>): Promise<Strategy> {
@@ -115,7 +114,7 @@ export async function strategy(idea: string, u: Partial<Understanding>, s: Parti
   const ans = Object.entries(answers || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
   const ai = await askJSON<Strategy>(
     `You are a sharp early-stage VC analyst writing the strategy part of an investment memo. Plain, specific language, no jargon without explanation.
-Use standard VC frameworks (jobs to be done, wedge then expand, why now, bottom-up sizing, moat types) AND the strategy NOTES given.
+Use standard VC frameworks (jobs to be done, wedge then expand, why now, moat types) AND the strategy NOTES given.
 Ground principles in the NOTES where one fits: rewrite the idea of the note in your own words as a short principle; never quote notes, never name books or people.
 Return JSON:
 {"job": the real job the customer hires this for (1-2 sentences),
@@ -123,15 +122,14 @@ Return JSON:
 "wedge": the narrow first audience/use to win (1-2 sentences), "whyNow": why this moment works for them or the market (1-2 sentences),
 "wedgePrinciple": short principle (under 20 words),
 "path": {"wedge": under 10 words, "expand": under 12 words, "later": under 12 words},
-"sizing": {"reachLabel": what to count (e.g. "Couples you could reach in a year"), "reachHint": short hint, "reach": realistic number, "payPct": typical % who'd pay (1-20), "price": realistic yearly price in USD, "priceLabel": short label},
 "notMoat": what is NOT a moat here (1 sentence),
 "moats": 3 items {"type": e.g. SWITCHING COST / RITUAL / BRAND / DATA / NETWORK / DISTRIBUTION, "text": 1 sentence specific to this idea},
 "moves": 3 items {"title": 2-5 words, "why": the principle in 1-2 sentences, "pitch": the rewritten one-sentence pitch, "gain": short expected effect},
 "questions": 3 items {"q": an investor question for THIS idea (who pays / why now / copycat etc.), "why": why it matters, under 18 words},
 "risks": 3 specific risks (1 sentence each),
-"notes": an OBJECT (not a list) of six Brayden margin lines, each under 14 words: {"edge":"","business":"","risks":"","sizeLow":"","sizeMid":"","sizeHigh":""}}
-The six "notes" are NOT analysis and carry no numbers: they are Brayden's deadpan one-liners scribbled in the margin next to each section, reacting to it in character (sizeLow/sizeMid/sizeHigh react to a small, medium and big market). Everything else in the memo stays plain and serious.
-Brayden's voice for those six lines: ${VOICE}`,
+"notes": an OBJECT (not a list) of three Brayden margin lines, each under 14 words: {"edge":"","business":"","risks":""}}
+The three "notes" are NOT analysis and carry no numbers: they are Brayden's deadpan one-liners scribbled in the margin next to each section, reacting to it in character. Everything else in the memo stays plain and serious.
+Brayden's voice for those three lines: ${VOICE}`,
     `IDEA: ${idea}
 AUDIENCE: ${u.audience || "?"} | MECHANIC: ${u.mechanic || "?"}
 FOUNDER ANSWERS:\n${ans || "(none)"}
@@ -149,7 +147,7 @@ NOTES:\n${notes.map((n) => `- ${n.text}`).join("\n")}`,
       Object.entries(n)
         .filter(([, v]) => typeof v === "string" && v.trim())
         // drop a label the model sometimes repeats at the start, e.g. "Edge: ..." or "Low market: ..."
-        .map(([k, v]) => [k, (v as string).replace(/^\s*(edge|business|risks?|(low|mid|high)(\s+market)?|size\s*(low|mid|high))\s*:\s*/i, "")])
+        .map(([k, v]) => [k, (v as string).replace(/^\s*(edge|business|risks?)\s*:\s*/i, "")])
     ) };
     return ai;
   }
@@ -165,7 +163,6 @@ function fallbackStrategy(idea: string): Strategy {
     whyNow: "Look for a moment when people's habits are being reset. That's when they try something new.",
     wedgePrinciple: "Target people at a fresh start, when old habits are weakest.",
     path: { wedge: "One sharp audience", expand: "The next closest group", later: "The broad market" },
-    sizing: { reachLabel: "People you could reach in a year", reachHint: "in your first markets", reach: 200000, payPct: 4, price: 36, priceLabel: "Price per person, per year" },
     notMoat: "Features. Anyone can copy a feature in weeks.",
     moats: [
       { type: "SWITCHING COST", text: "Something people build up inside the product that they wouldn't want to leave behind." },
@@ -183,6 +180,6 @@ function fallbackStrategy(idea: string): Strategy {
       { q: "What stops a copycat?", why: "Lookalikes can copy a feature in a week." },
     ],
     risks: ["Close lookalikes already exist.", "People may try it once and not come back.", "It's unclear who pays."],
-    notes: { edge: "Find the empty corner. Stand in it.", business: "Fill these in. I can't fund vibes. Okay, I can.", risks: "Risk two keeps me up at night.", sizeLow: "Bro. That's a nice dinner, not a fund.", sizeMid: "A real business. My LPs want bigger.", sizeHigh: "NOW we're talking." },
+    notes: { edge: "Find the empty corner. Stand in it.", business: "Fill these in. I can't fund vibes. Okay, I can.", risks: "Risk two keeps me up at night." },
   };
 }
