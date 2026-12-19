@@ -183,3 +183,14 @@ function fallbackStrategy(idea: string): Strategy {
     notes: { edge: "Find the empty corner. Stand in it.", business: "Fill these in. I can't fund vibes. Okay, I can.", risks: "Risk two keeps me up at night." },
   };
 }
+
+/* ---------- rewrite: the current pitch, taken in one chosen direction ---------- */
+export async function rewrite(pitch: string, title: string, why: string): Promise<{ pitch: string; ai: boolean }> {
+  const ai = await askJSON<{ pitch: string }>(
+    `You rewrite a startup pitch so it takes ONE strategic direction. Keep the founder's idea, audience and any specifics they wrote; change only what the direction requires.
+Plain words, one or two sentences, under 45 words, no hype, no buzzwords, no brand or book names. Return JSON {"pitch": ""}.`,
+    `CURRENT PITCH: ${pitch}\nDIRECTION: ${title}: ${why}`
+  );
+  const p = String(ai?.pitch || "").trim();
+  return p.length >= 8 ? { pitch: p, ai: true } : { pitch, ai: false };
+}

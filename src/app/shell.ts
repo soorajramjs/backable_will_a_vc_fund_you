@@ -57,6 +57,7 @@ export const SHELL = `<header class="bar">
     <div class="sec pending" id="s3"><div><h2><span class="n">03</span>Business<span class="st" id="st3">QUEUED</span></h2><div class="body">Waiting on edge</div></div><div class="note" id="n3"></div></div>
     <div class="sec pending" id="s4"><div><h2><span class="n">04</span>Risks<span class="st" id="st4">QUEUED</span></h2><div class="body">Waiting on business</div></div><div class="note" id="n4"></div></div>
     <div class="sec pending" id="s5"><div><h2><span class="n">05</span>Verdict<span class="st" id="st5">QUEUED</span></h2><div class="body">Waiting on committee</div></div><div class="note" id="n5"></div></div>
+    <div class="deckcta" id="deckcta" hidden><div><b>Take it to a room.</b><span>Three slides built from this memo: the idea, the market, the case. Nothing new is made up.</span></div><button class="gbtn" id="deckb">Make the deck</button></div>
 
     <div class="method"><b>HOW WE CHECKED</b> · Keyword search over names, taglines, descriptions and topics of 136,444 Product Hunt launches (2013–2026), then a closeness check on the top matches. Strategy moves draw on a library of 4,600+ notes from books, reports and talks. <b>LIMITS</b> · Product Hunt only: not finding something here doesn't mean nobody built it. Stage and round size are indicative, not advice. </div>
   </article>
@@ -72,8 +73,16 @@ export const SHELL = `<header class="bar">
       <ul class="asks" id="asks"><li><span></span><span class="tx" style="color:var(--soft)">Appears once the memo is ready.</span></li></ul>
     </div>
     <div class="panel"><h3>VERSIONS</h3><ul class="vers" id="vers"></ul></div>
-    <div class="panel exp"><button class="abtn" id="pdf">Download memo (PDF)</button><button class="abtn ghost" id="cpy">Copy pitch</button><div class="limits">Fake money, real data. Brayden is a horse.</div></div>
+    <div class="panel exp"><button class="abtn" id="pdf">Download memo (PDF)</button><button class="abtn ghost" id="deckd" hidden>Make the deck</button><button class="abtn ghost" id="cpy">Copy pitch</button><div class="limits">Fake money, real data. Brayden is a horse.</div></div>
   </aside>
   <button class="dock" id="dock"><span>Stage &amp; next steps</span><span class="st" id="dockst">CHECKING</span></button>
+</section>
+
+<!-- DECK (built from the memo after the vote) -->
+<section class="deckov" id="deck" hidden aria-label="Investor deck">
+  <div class="deckbar"><div class="logo">Backable<i>.</i> <small>Investor deck · 3 slides</small></div>
+    <div class="r"><button class="abtn" id="deckpdf">Download PDF</button><button class="abtn ghost" id="deckx">Back to memo</button></div></div>
+  <div class="deckask" id="deckask" hidden></div>
+  <div class="slides" id="slides"></div>
 </section>
 <div class="toast" id="toast"></div>`;

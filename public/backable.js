@@ -129,6 +129,7 @@ async function start(){
   await gate('s4', 'That’s the case for and against.', 'The committee is ready to vote.', ['Call the vote']);
   agenda(4); await verdict(true); agenda(5);
   markVer(); renderAsks();
+  $('#deckcta').hidden = false; $('#deckd').hidden = false;
 }
 const extraTextUsed = t => t !== S.idea;
 const slimScan = () => S.scan ? {close:S.scan.close, checked:S.scan.checked, lookalikes:S.scan.lookalikes, trend:S.scan.trend} : {};
@@ -166,20 +167,26 @@ function renderMarketBody(){
   const shown = sc.lookalikes.filter(l => l.c >= 1).slice(0, 6);
   const top = sc.lookalikes.filter(l => l.c >= 2).sort((a,b) => b.votes - a.votes)[0];
   const near = sc.lookalikes[0];
+  const {tr, peak, last, dir, svg} = trendOf(sc);
+  const w = document.createElement('div'); w.className = 'mkt';
+  w.innerHTML = `
+    <p><b id="mk23">${sc.close} launch${sc.close===1?'':'es'}</b> ${sc.close===1?'is':'are'} close to this idea, out of the top ${sc.checked} matches checked.${near && near.c >= 2 ? ` The nearest is <a href="${esc(near.url)}" target="_blank" rel="noopener">${esc(near.name)}</a> (${near.year}): “${esc(near.tagline)}”.` : ''}${top && top !== near ? ` The best received is ${esc(top.name)} (${top.year}, ${top.votes} votes).` : ''}</p>
+    ${shown.length ? `<ul class="lk">${shown.map(c => `<li><span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a> <span class="cl">${CL[c.c]}</span></span><span class="m">${c.year} · ▲${c.votes}</span><span class="t">${hl(c.tagline, sc.terms)}</span></li>`).join('')}</ul>` : '<p>No close launches found. Either it’s genuinely new, or it’s described in words nobody uses. Both are worth knowing.</p>'}
+    ${tr.length && peak.n ? `<div class="spark">${svg}
+    <span>Launches matching this niche per year, ${tr[0].year}–${last.year}. Peaked at <b>${peak.n}</b> in ${peak.year}; <b>${last.n}</b> in ${last.year}. The niche looks <b>${dir}</b>.</span></div>` : ''}`;
+  body.appendChild(w);
+  gsap.from(w.querySelectorAll('.lk li'), {opacity:0, x:-8, stagger:.06, duration:.3});
+}
+// The niche trend line: shared by the memo's market section and the deck's market slide.
+function trendOf(sc){
   const tr = sc.trend.filter(t => t.year >= 2014), peak = tr.reduce((a,b) => b.n > a.n ? b : a, {n:0, year:0}), last = tr[tr.length-1] || {n:0, year:0};
   const recent = tr.slice(-2).reduce((a,b) => a + b.n, 0) / 2;
   const dir = peak.n === 0 ? 'quiet' : recent >= peak.n * .7 ? 'rising or near its peak' : recent <= peak.n * .35 ? 'cooling' : 'steady';
   const max = Math.max(1, peak.n), W = 220, step = tr.length > 1 ? (W - 4) / (tr.length - 1) : 0;
   const pts = tr.map((t,i) => `${(2 + i*step).toFixed(1)},${(66 - t.n/max*60).toFixed(1)}`).join(' ');
   const pi = tr.indexOf(peak);
-  const w = document.createElement('div'); w.className = 'mkt';
-  w.innerHTML = `
-    <p><b id="mk23">${sc.close} launch${sc.close===1?'':'es'}</b> ${sc.close===1?'is':'are'} close to this idea, out of the top ${sc.checked} matches checked.${near && near.c >= 2 ? ` The nearest is <a href="${esc(near.url)}" target="_blank" rel="noopener">${esc(near.name)}</a> (${near.year}): “${esc(near.tagline)}”.` : ''}${top && top !== near ? ` The best received is ${esc(top.name)} (${top.year}, ${top.votes} votes).` : ''}</p>
-    ${shown.length ? `<ul class="lk">${shown.map(c => `<li><span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a> <span class="cl">${CL[c.c]}</span></span><span class="m">${c.year} · ▲${c.votes}</span><span class="t">${hl(c.tagline, sc.terms)}</span></li>`).join('')}</ul>` : '<p>No close launches found. Either it’s genuinely new, or it’s described in words nobody uses. Both are worth knowing.</p>'}
-    ${tr.length && peak.n ? `<div class="spark"><svg viewBox="0 0 ${W} 70"><polyline points="${pts}" fill="none" stroke="#17150f" stroke-width="2"/><circle cx="${(2+pi*step).toFixed(1)}" cy="${(66-60).toFixed(1)}" r="4" fill="#e8641c"/><line x1="0" y1="68" x2="${W}" y2="68" stroke="#cfc7b8"/></svg>
-    <span>Launches matching this niche per year, ${tr[0].year}–${last.year}. Peaked at <b>${peak.n}</b> in ${peak.year}; <b>${last.n}</b> in ${last.year}. The niche looks <b>${dir}</b>.</span></div>` : ''}`;
-  body.appendChild(w);
-  gsap.from(w.querySelectorAll('.lk li'), {opacity:0, x:-8, stagger:.06, duration:.3});
+  const svg = `<svg viewBox="0 0 ${W} 70"><polyline points="${pts}" fill="none" stroke="#17150f" stroke-width="2"/><circle cx="${(2+pi*step).toFixed(1)}" cy="${(66-60).toFixed(1)}" r="4" fill="#e8641c"/><line x1="0" y1="68" x2="${W}" y2="68" stroke="#cfc7b8"/></svg>`;
+  return {tr, peak, last, dir, svg};
 }
 
 /* ---------- 02 edge ---------- */
@@ -243,12 +250,12 @@ function pickMove(list, only){
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'gate';
     const cards = (only != null ? list.filter(m => m.i === only) : list);
-    d.innerHTML = `<div class="gh"><div><b>Pick a direction. Then rewrite the pitch in your own words.</b><span>Each direction is a strategy principle, not a ready-made answer. Your version re-runs the market check.</span></div></div>
+    d.innerHTML = `<div class="gh"><div><b>Pick a direction. The analyst rewrites your pitch to take it.</b><span>Edit the rewrite if you like, then re-run the market check.</span></div></div>
       <div class="cur"><small>YOUR PITCH NOW · v${S.ver}</small>${esc(S.pitch)}</div>
       <div class="mvcards">${cards.map(m => `<div class="mvc"><div class="k">${esc(String(m.title).toUpperCase())}</div><div class="w">${esc(m.why)}</div><span class="g">${esc(m.gain)}</span><button class="gbtn ghost pickd" data-i="${m.i}">Take this direction</button></div>`).join('')}
       <div class="mvc"><div class="k">MY OWN DIRECTION</div><div class="w">You already know what to change.</div><button class="gbtn ghost pickd" data-i="own">Write my own</button></div></div>
       <div class="writer" hidden><div class="k" id="wk"></div><div class="w" id="ww"></div>
-        <textarea id="own" rows="3" placeholder="Rewrite your pitch so it takes this direction…"></textarea>
+        <textarea id="own" rows="3" placeholder="Your new pitch…"></textarea>
         <div class="wmsg" id="wmsg"></div>
         <div class="gb"><button class="gbtn" id="wgo">Re-run the market check</button><button class="gbtn ghost" id="wback">Choose another direction</button></div></div>
       <div class="gb"><button class="gbtn ghost" id="never">Never mind</button></div>`;
@@ -257,21 +264,35 @@ function pickMove(list, only){
     const cardsEl = d.querySelector('.mvcards'), w = d.querySelector('.writer'), ta = d.querySelector('#own');
     let chosen = null;
     const done = v => { d.remove(); res(v); };
-    d.querySelectorAll('.pickd').forEach(b => b.onclick = () => {
+    const go = d.querySelector('#wgo'), msgEl = d.querySelector('#wmsg');
+    const fit = () => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
+    ta.addEventListener('input', fit);
+    new MutationObserver(fit).observe(ta, {attributes:true, attributeFilter:['disabled']});
+    let ticket = 0;
+    d.querySelectorAll('.pickd').forEach(b => b.onclick = async () => {
       chosen = b.dataset.i === 'own' ? null : +b.dataset.i;
       const m = chosen === null ? null : S.strat.moves[chosen];
       d.querySelector('#wk').textContent = m ? 'DIRECTION · ' + String(m.title).toUpperCase() : 'MY OWN DIRECTION';
       d.querySelector('#ww').textContent = m ? m.why : 'Say what changes: who it’s for, how it works, or what it refuses to do.';
-      cardsEl.hidden = true; w.hidden = false; d.querySelector('#wmsg').textContent = '';
-      ta.value = S.pitch; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      cardsEl.hidden = true; w.hidden = false; msgEl.textContent = '';
       w.scrollIntoView({behavior:'smooth', block:'center'});
+      if(!m){ ta.value = S.pitch; fit(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); return; }
+      // Rewrite the CURRENT pitch in this direction, so the idea and any earlier edits are kept.
+      // (m.pitch from the strategy step reads like ad copy and can drop the idea's own words, which breaks the scan.)
+      const my = ++ticket;
+      ta.value = ''; ta.placeholder = 'Rewriting your pitch in this direction…'; ta.disabled = true; go.disabled = true;
+      let out = null; try { out = await post('/api/rewrite', {pitch:S.pitch, title:m.title, why:m.why}); } catch(_){}
+      if(my !== ticket) return;
+      ta.disabled = false; go.disabled = false; ta.placeholder = 'Your new pitch…';
+      if(out && out.ai){ ta.value = out.pitch; fit(); }
+      else { ta.value = S.pitch; fit(); msgEl.textContent = 'The analyst is busy. Edit your pitch to take this direction.'; ta.focus(); }
     });
-    d.querySelector('#wback').onclick = () => { w.hidden = true; cardsEl.hidden = false; };
+    d.querySelector('#wback').onclick = () => { ticket++; ta.disabled = false; go.disabled = false; w.hidden = true; cardsEl.hidden = false; };
     d.querySelector('#never').onclick = () => done(null);
     d.querySelector('#wgo').onclick = () => {
       const t = ta.value.trim(), msg = d.querySelector('#wmsg');
       if(t.length < 8){ msg.textContent = 'Give the committee a full sentence.'; return; }
-      if(t === S.pitch.trim()){ msg.textContent = 'That’s the same pitch. Change something so it takes the direction.'; return; }
+      if(t === S.pitch.trim()){ msg.textContent = 'That’s still your current pitch. Change something, or choose another direction.'; return; }
       done({text:t, move:chosen});
     };
   });
@@ -383,5 +404,100 @@ function markVer(){
   if(!$('#s5').classList.contains('pending')) S.vers[S.vers.length-1].stage = STAGES[S.stage];
   $('#vers').innerHTML = S.vers.map((x,i) => `<li class="${i===S.vers.length-1?'cur':''}"><b>${x.v}</b><span>${x.close} close</span><span class="s">${x.stage}</span></li>`).join('');
 }
+
+/* ---------- deck: 3 slides built only from what the memo already holds (no AI call, no new numbers) ---------- */
+const bizQs = () => S.strat ? S.strat.questions.slice(0, 3).map((q, i) => ({q:q.q, a:String(S.answers['biz'+i] || '').trim()})) : [];
+function openDeck(){
+  if(!S.strat || !S.scan || $('#s5').classList.contains('pending')) return;
+  $('#desk').classList.remove('open');
+  const answered = bizQs().filter(x => x.a).length;
+  $('#deck').hidden = false; document.body.classList.add('deckon'); window.scrollTo(0, 0);
+  if(answered < 2) return askFirst(answered);
+  showDeck();
+}
+function askFirst(n){
+  const box = $('#deckask'); $('#slides').innerHTML = ''; box.hidden = false; $('#deckpdf').hidden = true;
+  box.innerHTML = `<div class="gate"><div class="gh"><canvas width="92" height="92"></canvas><div><b>Answer the business questions first.</b><span>A deck lives or dies on who pays and why now. You’ve answered ${n} of 3; answer at least two. Skip, and slide 3 will say what’s missing.</span></div></div>
+    <div class="gb"><button class="gbtn" id="dkans">Answer them</button><button class="gbtn ghost" id="dkskip">Make the deck anyway</button></div></div>`;
+  portrait(box.querySelector('canvas'));
+  $('#dkans').onclick = () => { closeDeck(); const t = $$('#s3 textarea').find(x => !x.value.trim()) || $('#s3 textarea'); $('#s3').scrollIntoView({behavior:'smooth', block:'start'}); if(t) setTimeout(() => t.focus({preventScroll:true}), 500); };
+  $('#dkskip').onclick = showDeck;
+}
+function closeDeck(){ $('#deck').hidden = true; document.body.classList.remove('deckon'); $('#deckask').hidden = true; }
+function showDeck(){
+  $('#deckask').hidden = true; $('#deckpdf').hidden = false;
+  $('#slides').innerHTML = deckHTML();
+  gsap.from('#slides .slidebox', {y:16, opacity:0, stagger:.1, duration:.4, ease:'power2.out'});
+}
+function deckHTML(){
+  const st = S.strat, sc = S.scan, m = sc.map, st5 = S.stage;
+  const date = $('#memodate').textContent, no = $('#memono').textContent;
+  const head = (n, label) => `<div class="sh"><span class="seal sm">DMV</span><span class="sf">DUMB MONEY VENTURES <i>(parody)</i></span><span class="sk">${label}</span><span class="sn">${n} / 3</span></div>`;
+  const foot = `<div class="sfoot">Backable · memo No. ${esc(no)} · ${esc(date)} · Launch data: 136,444 Product Hunt launches · Fake money, real data, not advice.</div>`;
+  const who = m && m.rows[m.you.r] ? m.rows[m.you.r] : (S.U && S.U.audience) || '';
+  const how = m && m.cols[m.you.c] ? m.cols[m.you.c] : (S.U && S.U.mechanic) || '';
+
+  // 1 · the idea
+  const s1 = `<div class="slide s-idea">${head(1, 'THE IDEA')}
+    <div class="sbody">
+      <div class="skick">THE PITCH <span class="ver">v${S.ver}</span></div>
+      <div class="spitch">${esc(S.pitch)}</div>
+      <div class="scols">
+        <div><small>THE REAL JOB</small><p>${esc(st.job)}</p></div>
+        <div><small>WHO IT’S FOR</small><p class="who">${esc(who) || '—'}</p>${how ? `<p class="how">How it works: ${esc(how)}</p>` : ''}</div>
+      </div>
+      <div class="spath"><div><small>WEDGE</small>${esc(st.path.wedge)}</div><b>→</b><div><small>EXPAND</small>${esc(st.path.expand)}</div><b>→</b><div><small>LATER</small>${esc(st.path.later)}</div></div>
+    </div>${foot}</div>`;
+
+  // 2 · the market
+  const closeR = sc.lookalikes.filter(l => l.c >= 2), rivals = (closeR.length ? closeR : sc.lookalikes.filter(l => l.c >= 1)).slice(0, 3);
+  const {tr, peak, last, dir, svg} = trendOf(sc);
+  const v1 = S.orig ? S.orig.close : S.close, moved = S.ver > 1 && v1 !== S.close;
+  let corner;
+  if(!m) corner = 'The niche map was offline for this memo, so no open corner was mapped.';
+  else {
+    const open = m.rows.flatMap((r, ri) => m.cols.map((c, ci) => ({r, c, n:m.cells.filter(x => x.r === ri && x.c === ci).length}))).filter(x => !x.n);
+    const youN = m.cells.filter(x => x.r === m.you.r && x.c === m.you.c).length;
+    corner = (open.length ? open.slice(0, 2).map(o => `<b>${esc(o.r)} × ${esc(o.c)}</b>`).join(' and ') + (open.length > 2 ? ` (+${open.length - 2} more)` : '') + '.' : 'No fully open corner: it needs a sharper angle.')
+      + ` <span class="mut">Your pitch sits in ${youN ? `a cell with ${youN} close launch${youN===1?'':'es'}` : 'an empty cell'}.</span>`;
+  }
+  const moat = (st.moats || [])[0];
+  const s2 = `<div class="slide s-mkt">${head(2, 'THE MARKET')}
+    <div class="sbody">
+      <div class="snums">
+        <div><b>${sc.total.toLocaleString()}</b><small>launches searched</small></div>
+        <div><b>${sc.checked}</b><small>top matches checked</small></div>
+        <div class="hot"><b>${moved ? `<s>${v1}</s> → ${S.close}` : S.close}</b><small>close lookalikes${moved ? `, v1 → v${S.ver}` : ''}</small></div>
+      </div>
+      <div class="sgrid">
+        <div><small>${closeR.length ? 'NEAREST RIVALS' : 'NEAREST LAUNCHES · NONE CLOSE'}</small>${rivals.length ? `<ol class="srv">${rivals.map(r => `<li><span>${esc(r.name)}${r.c < 2 ? ` <i class="cl">${CL[r.c]}</i>` : ''}</span><span class="m">${r.year} · ▲${r.votes}</span></li>`).join('')}</ol>` : `<p>No close rivals in the top ${sc.checked} matches checked.</p>`}
+          ${tr.length && peak.n ? `<small>THE NICHE, LAUNCHES PER YEAR</small><div class="sspark">${svg}<span>${tr[0].year}–${last.year}. Peaked at <b>${peak.n}</b> in ${peak.year}; <b>${last.n}</b> in ${last.year}. Looks <b>${dir}</b>.</span></div>` : `<small>THE NICHE, LAUNCHES PER YEAR</small><p class="mut">Too few close launches to draw a trend line.</p>`}</div>
+        <div><small>THE OPEN CORNER</small><p>${corner}</p>
+          <small>THE MOAT</small>${moat ? `<p><span class="tag">${esc(String(moat.type).toUpperCase())}</span> ${esc(moat.text)}</p>` : '<p>—</p>'}${st.notMoat ? `<p class="mut"><span class="tag x">NOT A MOAT</span> ${esc(st.notMoat)}</p>` : ''}</div>
+      </div>
+    </div>${foot}</div>`;
+
+  // 3 · the case
+  const qs = bizQs(), missing = qs.filter(x => !x.a).length;
+  const left = st.moves.filter((_, i) => !S.used.has(i)), moves = (left.length ? left : st.moves).slice(0, 3);
+  const s3 = `<div class="slide s-case">${head(3, 'THE CASE')}
+    <div class="sbody">
+      <div class="sgrid c3">
+        <div><small>THE FOUNDER’S ANSWERS</small>${qs.map(x => `<div class="sqa ${x.a ? '' : 'miss'}"><div class="q">${esc(x.q)}</div><div class="a">${x.a ? esc(x.a) : 'Not answered yet.'}</div></div>`).join('')}
+          ${missing ? `<p class="smiss">${missing} of 3 business questions ${missing===1?'is':'are'} still open. An investor will ask.</p>` : ''}</div>
+        <div><small>WHAT COULD KILL IT</small><ol class="srisk">${st.risks.slice(0, 2).map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+          <small>NEXT MOVES</small><ul class="smove">${moves.map(mv => `<li><b>${esc(mv.title)}</b><span>${esc(mv.gain)}</span></li>`).join('')}</ul></div>
+        <div class="svote"><small>THE COMMITTEE VOTED</small><span class="stamp ${st5>=2?'up':''}">${STAGES[st5]}</span>
+          <div class="sround"><b>${money(AMT[st5])}</b><span>indicative round</span></div>
+          <p>${LINES[st5]}</p>
+          <div class="sparody">Dumb Money Ventures (parody). A joke fund run by a horse: this is not a real valuation, offer or advice.</div></div>
+      </div>
+    </div>${foot}</div>`;
+  return [s1, s2, s3].map(s => `<div class="slidebox">${s}</div>`).join('');
+}
+$('#deckb').onclick = $('#deckd').onclick = openDeck;
+$('#deckx').onclick = closeDeck;
+$('#deckpdf').onclick = () => { if($('#slides').innerHTML.trim()) window.print(); else toast('Make the deck first.'); };
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#deck').hidden) closeDeck(); });
 }
 })();
