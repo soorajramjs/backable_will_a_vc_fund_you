@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dumb Money OS</title>
+<link rel="stylesheet" href="https://unpkg.com/98.css@0.1.20/dist/98.css">
+<style>
+:root{--teal:#008080;--teal2:#007070;--navy:#000080;--silver:#c0c0c0;--tip:#ffffe1;--dark:#808080}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow-x:hidden}
+body{background:var(--teal);font-size:12px;-webkit-font-smoothing:none}
+[hidden]{display:none!important}
+a{color:#0000ee}
+
+/* ---------- desktop ---------- */
+#desktop{position:fixed;inset:0 0 30px 0;overflow:hidden}
+.wallpaper{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;color:var(--teal2);pointer-events:none;user-select:none}
+.wallpaper b{display:block;font-size:54px;letter-spacing:2px;font-family:"Times New Roman",serif;font-style:italic;text-shadow:1px 1px 0 #009090}
+.wallpaper span{font-size:16px;letter-spacing:6px;text-transform:uppercase}
+.icons{position:absolute;left:8px;top:10px;display:flex;flex-direction:column;gap:16px;z-index:1}
+.icon{width:86px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center;cursor:default;outline:none}
+.icon svg{width:34px;height:34px;image-rendering:pixelated}
+.icon span{padding:1px 3px;line-height:1.25;border:1px dotted transparent}
+.icon.sel span{background:var(--navy);border-color:#ff0}
+.icon.sel svg{filter:sepia(1) hue-rotate(190deg) saturate(4) brightness(.7)}
+
+/* ---------- windows ---------- */
+.desk-win{position:absolute;max-width:calc(100vw - 8px)}
+.title-bar{touch-action:none;cursor:move;user-select:none}
+.desk-win:not(.top) .title-bar{background:linear-gradient(90deg,#808080,#b5b5b5)}
+.win-pad{padding:6px 4px 4px}
+.row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.lead{display:flex;gap:12px;align-items:flex-start}
+.lead p{margin:2px 0 6px;line-height:1.45}
+.sunk{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;padding:2px}
+.menubar{display:flex;gap:2px;padding:1px 0 3px}
+.menubar span{padding:1px 6px}
+.menubar span:first-letter{text-decoration:underline}
+.toolbar{display:flex;gap:2px;flex-wrap:wrap;padding:3px 2px;border-top:1px solid #fff;border-bottom:1px solid #808080;margin-bottom:4px}
+.toolbar button{min-width:0;padding:2px 8px}
+.status-bar{margin-top:4px}
+
+/* pitch.exe */
+.fund{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #808080;margin:-6px -4px 8px;padding:8px 10px}
+.fund h1{font-family:"Times New Roman",serif;font-size:21px;margin:0;line-height:1;font-style:italic}
+.fund small{display:block;font-size:11px;margin-top:3px;color:#444}
+#pitch-input{width:100%;height:26px;font-size:13px}
+.hint{color:#333;margin:6px 0 0;line-height:1.4}
+fieldset{margin-top:10px}
+.demo-row{display:flex;gap:6px;flex-wrap:wrap}
+.demo-row button{flex:1 1 150px}
+
+/* copy dialog */
+.copy-anim{position:relative;height:56px;margin:4px 0 8px}
+.copy-anim .from,.copy-anim .to{position:absolute;top:10px;width:40px;text-align:center;font-size:10px}
+.copy-anim .from{left:4%}.copy-anim .to{right:4%}
+.paper{position:absolute;left:16%;top:20px;animation:flyx 1.2s linear infinite}
+.paper i{display:block;animation:flyy 1.2s ease-in-out infinite}
+.paper:nth-of-type(2),.paper:nth-of-type(2) i{animation-delay:-.4s}
+.paper:nth-of-type(3),.paper:nth-of-type(3) i{animation-delay:-.8s}
+@keyframes flyx{0%{left:16%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:76%;opacity:0}}
+@keyframes flyy{0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-24px) rotateY(180deg)}}
+.flick{font-family:"Courier New",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px}
+.bar{height:20px;margin:8px 0 6px}
+.bar .fill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--navy) 0 9px,transparent 9px 11px)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+
+/* error */
+.err-ico{flex:0 0 32px}
+#err-details{margin-top:8px;padding:6px;font-family:"Courier New",monospace;font-size:11px;line-height:1.45}
+
+/* mail */
+.mail{display:grid;grid-template-columns:120px 1fr;gap:4px}
+.folders{padding:4px;font-size:11px;line-height:1.8}
+.folders div{padding:0 4px;white-space:nowrap}
+.folders .on{background:var(--navy);color:#fff}
+.msg-head{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;padding:6px;background:var(--silver);border-bottom:1px solid #808080}
+.msg-head b{text-align:right}
+.msg-body{padding:10px 12px;line-height:1.55;font-family:Arial,sans-serif;font-size:13px;min-height:150px}
+.msg-body .sig{color:#555;font-size:12px;margin-top:10px}
+
+/* notepad */
+.np{font-family:"Courier New",monospace;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin:0;padding:8px;max-height:330px;overflow:auto}
+.np .rev{background:#ffff80}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding:8px 6px 0;background:#fff;position:relative;
+  background-image:repeating-linear-gradient(0deg,#e4e4e4 0 1px,transparent 1px 30px)}
+.chart .b{flex:1;background:#808080;box-shadow:inset -1px -1px #404040,inset 1px 1px #dfdfdf;position:relative;min-height:2px;transition:height .6s steps(6)}
+.chart .b.peak{background:var(--navy);box-shadow:inset -1px -1px #000040,inset 1px 1px #4040ff}
+.chart .b em{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px}
+.years{display:flex;gap:4px;padding:2px 6px 0;font-size:9px}
+.years span{flex:1;text-align:center}
+.quote{margin:8px 2px 2px;font-style:italic}
+
+/* explorer list */
+.addr{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.addr input{flex:1;min-width:0}
+.list{overflow:auto;max-height:260px}
+.list table{border-collapse:collapse;width:100%;background:#fff}
+.list th{background:var(--silver);box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080;font-weight:normal;text-align:left;padding:2px 6px;white-space:nowrap;position:sticky;top:0}
+.list td{padding:2px 6px;vertical-align:top}
+.list tr:hover td{background:var(--navy);color:#fff}
+.list tr:hover a{color:#ff0}
+.list td.n{text-align:right;font-family:"Courier New",monospace}
+.list .doc{display:inline-block;width:12px;height:14px;vertical-align:-2px;margin-right:4px;background:#fff;border:1px solid #000;box-shadow:inset 0 3px 0 -1px #fff,inset 0 4px 0 -1px #000}
+.empty{padding:20px;text-align:center;color:#555}
+
+/* wordpad */
+.wp-tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:3px 2px;border-bottom:1px solid #808080}
+.wp-tools select{height:21px}
+.wp-tools .fmt{min-width:0;width:24px;padding:0;font-family:"Times New Roman",serif}
+.ruler{height:14px;margin:3px 0;background:#fff repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 12px) bottom/100% 4px no-repeat;border:1px solid #808080}
+.page-wrap{background:#808080;padding:10px;max-height:380px;overflow:auto}
+.page{background:#fff;padding:22px 26px;font-family:"Times New Roman",serif;font-size:15px;line-height:1.45;box-shadow:2px 2px 0 #000}
+.page h2{font-size:22px;text-align:center;margin:0 0 2px;letter-spacing:1px}
+.page .sub{text-align:center;font-style:italic;margin:0 0 14px}
+.page .amt{font-size:30px;font-weight:bold;text-align:center;margin:6px 0 0}
+.page .tierline{text-align:center;margin:0 0 14px}
+.page ol{padding-left:22px;margin:6px 0 16px}
+.page li{margin-bottom:6px}
+.sign{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px}
+.sign .line{border-bottom:1px solid #000;padding:0 8px 2px;min-width:170px}
+
+/* re-pitch */
+.ladder{list-style:none;margin:8px 0 0;padding:4px}
+.ladder li{display:grid;grid-template-columns:14px 1fr auto;gap:6px;padding:2px 4px}
+.ladder li.on{background:var(--navy);color:#fff}
+.ladder li.was{text-decoration:line-through;color:#808080}
+.big{font-size:18px;font-weight:bold;margin:8px 0 2px}
+
+/* share */
+#share-text{width:100%;height:120px;resize:vertical;font-family:Arial,sans-serif;font-size:13px;line-height:1.45}
+
+/* spreadsheet */
+.xl-fx{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.xl-fx .cell{width:44px;text-align:center}
+.xl-fx input{flex:1;min-width:0}
+.xl{overflow:auto;max-height:300px}
+.xl table{border-collapse:collapse;background:#fff;font-size:11px;width:100%}
+.xl td,.xl th{border:1px solid #c6c6c6;padding:2px 5px;white-space:nowrap}
+.xl th{background:var(--silver);font-weight:normal;color:#222;border-color:#808080}
+.xl td.h{font-weight:bold;background:#f0f0e0}
+.xl td.up{color:#006000;font-weight:bold}
+.xl td.dn{color:#a00000}
+.sheets{display:flex;gap:0;margin-top:4px;font-size:11px}
+.sheets span{padding:1px 10px;border:1px solid #808080;border-top:0;background:var(--silver)}
+.sheets span.on{background:#fff;font-weight:bold}
+
+/* ---------- taskbar ---------- */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:30px;background:var(--silver);box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff;display:flex;align-items:center;gap:4px;padding:2px 2px 0;z-index:9500}
+#start{font-weight:bold;display:flex;align-items:center;gap:4px;min-width:0;padding:0 6px;height:23px}
+#start.on,.task.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;background:repeating-conic-gradient(#fff 0 25%,#c0c0c0 0 50%) 0 0/2px 2px}
+#tasks{flex:1;display:flex;gap:3px;overflow:hidden;min-width:0}
+.task{min-width:0;max-width:150px;flex:0 1 150px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:23px;padding:0 6px}
+#tray{display:flex;align-items:center;gap:6px;height:23px;padding:0 8px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080;cursor:default}
+#start-menu{position:fixed;left:2px;bottom:28px;width:230px;display:flex;z-index:9600}
+#start-menu .band{width:24px;background:linear-gradient(0deg,var(--navy),#1084d0);color:#c0c0c0;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:bold;font-size:15px;padding:6px 2px;letter-spacing:1px}
+#start-menu .band b{color:#fff}
+#start-menu ul{list-style:none;margin:0;padding:2px;flex:1}
+#start-menu li{padding:7px 8px;cursor:default;display:flex;gap:8px;align-items:center}
+#start-menu li:hover{background:var(--navy);color:#fff}
+#start-menu hr{border:0;border-top:1px solid #808080;border-bottom:1px solid #fff;margin:2px}
+
+/* ---------- Brayden ---------- */
+#brayden-wrap{position:fixed;right:14px;bottom:36px;width:112px;z-index:9000;transform:translateY(160%);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#brayden-wrap.up{transform:none}
+#brayden{width:112px;height:140px;display:block;cursor:pointer;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+#brayden .x{display:none}
+#brayden.exp-bored .bo,#brayden.exp-hyped .hy,#brayden.exp-horrified .ho,#brayden.exp-scheming .sc{display:inline}
+#brayden .nost,#brayden .cone{transform-box:view-box;transition:transform .2s}
+#brayden.exp-hyped .nost{transform:scale(1.35);transform-origin:60px 84px}
+#brayden.exp-horrified .cone{transform:rotate(24deg) translate(6px,-2px);transform-origin:60px 34px}
+#brayden.exp-hyped{animation:hop .35s steps(2) 3}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.balloon{position:absolute;bottom:calc(100% - 4px);right:34px;width:250px;background:var(--tip);border:1px solid #000;border-radius:12px;padding:9px 11px 9px;box-shadow:3px 3px 0 rgba(0,0,0,.3);line-height:1.45;font-size:12px}
+.balloon:before,.balloon:after{content:"";position:absolute;right:26px;border-style:solid}
+.balloon:before{bottom:-14px;border-width:14px 0 0 14px;border-color:#000 transparent transparent transparent}
+.balloon:after{bottom:-12px;right:27px;border-width:13px 0 0 12px;border-color:var(--tip) transparent transparent transparent}
+.balloon p{margin:0 14px 0 0}
+.balloon .bb{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.balloon .bb button{text-align:left;padding:2px 8px;min-width:0}
+.balloon .bb button:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1a6fd0;margin-right:6px;box-shadow:inset -1px -1px #003}
+.balloon .x-close{position:absolute;top:4px;right:6px;cursor:pointer;font-weight:bold;line-height:1}
+
+/* ---------- BSOD ---------- */
+#bsod{position:fixed;inset:0;background:#0000aa;color:#fff;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Courier New",monospace;font-size:15px;line-height:1.55;cursor:none}
+#bsod .in{max-width:640px}
+#bsod .t{text-align:center;margin-bottom:18px}
+#bsod .t span{background:#aaa;color:#0000aa;padding:0 8px;font-weight:bold}
+#bsod p{margin:0 0 14px}
+#bsod .blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- phone ---------- */
+@media (max-width:640px){
+  #desktop{position:static;inset:auto;overflow:visible;display:flex;flex-direction:column;padding:10px 10px 190px;min-height:100vh}
+  .wallpaper{display:none}
+  .icons{position:static;order:-999999;flex-direction:row;justify-content:space-between;gap:4px;margin-bottom:12px}
+  .icon{width:23%}
+  .desk-win{position:static!important;width:auto!important;max-width:none;margin:0 0 12px}
+  .title-bar{cursor:default}
+  .mail{grid-template-columns:1fr}
+  .folders{display:flex;flex-wrap:wrap;gap:2px;line-height:1.5}
+  .page{padding:16px 14px}
+  .page-wrap{padding:6px}
+  .years span:nth-child(even){visibility:hidden}
+  .list .tag{display:none}
+  .task{display:none}
+  #brayden-wrap{width:78px;right:8px}
+  #brayden{width:78px;height:98px}
+  .balloon{width:min(260px,calc(100vw - 40px));right:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <div class="wallpaper" aria-hidden="true"><b>Dumb Money Ventures</b><span>We fund vibes.</span></div>
+
+  <div class="icons">
+    <div class="icon" tabindex="0" data-open="w-pitch">
+      <svg viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" fill="#c0c0c0" stroke="#000"/><rect x="3" y="6" width="26" height="4" fill="#000080"/><rect x="6" y="14" width="20" height="5" fill="#fff" stroke="#808080"/><path d="M15 6 L21 6 L18 1Z" fill="#f26b1d" stroke="#8a3200"/><rect x="18" y="21" width="9" height="4" fill="#c0c0c0" stroke="#000"/></svg>
+      <span>Pitch.exe</span>
+    </div>
+    <div class="icon" tabindex="0" data-open="w-comps">
+      <svg viewBox="0 0 32 32"><path d="M2 8h10l3 3h15v17H2z" fill="#f8d775" stroke="#7a5a00"/><path d="M2 13h28v15H2z" fill="#ffe999" stroke="#7a5a00"/><rect x="11" y="16" width="10" height="9" fill="#fff" stroke="#000"/><path d="M13 19h6M13 21h6M13 23h4" stroke="#000"/></svg>
+      <span>My Comps</span>
+    </div>
+    <div class="icon" tabindex="0" data-open="w-recycle">
+      <svg viewBox="0 0 32 32"><path d="M7 9h18l-2 20H9z" fill="#dcdcdc" stroke="#000"/><rect x="5" y="6" width="22" height="3" fill="#c0c0c0" stroke="#000"/><path d="M12 12l1 14M16 12v14M20 12l-1 14" stroke="#808080"/><path d="M10 6 L14 1 L18 4 L22 2 L23 6" fill="#fff" stroke="#000"/></svg>
+      <span>Recycle Bin (dead startups)</span>
+    </div>
+    <div class="icon" tabindex="0" data-open="w-lps">
+      <svg viewBox="0 0 32 32"><rect x="4" y="3" width="24" height="26" fill="#fff" stroke="#000"/><rect x="4" y="3" width="24" height="5" fill="#007a3d"/><path d="M4 13h24M4 18h24M4 23h24M12 8v21M20 8v21" stroke="#7aa98f"/><path d="M14 27l4-8 3 4 4-9" stroke="#c00000" stroke-width="2" fill="none"/></svg>
+      <span>LPs.xls</span>
+    </div>
+  </div>
+
+  <!-- ===== Pitch.exe ===== -->
+  <div class="window desk-win" id="w-pitch" style="width:430px" data-title="Pitch.exe">
+    <div class="title-bar"><div class="title-bar-text">Pitch.exe</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Help"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body win-pad">
+      <div class="fund">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#2b2f33"/><path d="M12 30 L20 6 L28 30Z" fill="#f26b1d"/><path d="M15.5 21 L17.6 14.5 H22.4 L24.5 21Z" fill="#fff"/><rect x="8" y="29" width="24" height="5" fill="#f26b1d"/></svg>
+        <div><h1>Dumb Money Ventures</h1><small>We fund vibes. Partner on duty: Brayden.</small></div>
+      </div>
+      <label for="pitch-input">Pitch your idea in one line:</label>
+      <input id="pitch-input" type="text" maxlength="140" autocomplete="off" placeholder="An app that...">
+      <p class="hint">Brayden will "do due diligence" on 136,444 Product Hunt launches (2013 to 2026). The more original the idea, the bigger the cheque.</p>
+      <div class="row">
+        <button id="btn-pitch" class="default">Pitch</button>
+        <button id="btn-cancel">Cancel</button>
+      </div>
+      <fieldset>
+        <legend>Demo pitches (click through the whole meeting)</legend>
+        <div class="demo-row">
+          <button data-demo="A">Pitch A: water reminder app</button>
+          <button data-demo="B">Pitch B: grandma tiffins</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="status-bar">
+      <p class="status-bar-field">136,444 launches indexed</p>
+      <p class="status-bar-field">Fake money. Not advice. Brayden is a horse.</p>
+    </div>
+  </div>
+
+  <!-- ===== Copy dialog ===== -->
+  <div class="window desk-win" id="w-copy" style="width:410px" data-title="Copying..." hidden>
+    <div class="title-bar"><div class="title-bar-text">Copying...</div>
+      <div class="title-bar-controls"><button aria-label="Close"></button></div></div>
+    <div class="window-body win-pad">
+      <div class="copy-anim" aria-hidden="true">
+        <div class="from"><svg width="34" height="30" viewBox="0 0 32 28"><path d="M1 4h10l3 3h17v20H1z" fill="#f8d775" stroke="#7a5a00"/><path d="M1 10h30v17H1z" fill="#ffe999" stroke="#7a5a00"/><circle cx="16" cy="18" r="5" fill="#da552f"/><text x="16" y="20.6" font-size="7" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">P</text></svg><br>Product Hunt</div>
+        <span class="paper"><i><svg width="14" height="17" viewBox="0 0 14 17"><path d="M1 1h8l4 4v11H1z" fill="#fff" stroke="#000"/><path d="M9 1v4h4" fill="none" stroke="#000"/><path d="M3 8h8M3 10h8M3 12h6" stroke="#808080"/></svg></i></span>
+        <span class="paper"><i><svg width="14" height="17" viewBox="0 0 14 17"><path d="M1 1h8l4 4v11H1z" fill="#fff" stroke="#000"/><path d="M9 1v4h4" fill="none" stroke="#000"/><path d="M3 8h8M3 10h8M3 12h6" stroke="#808080"/></svg></i></span>
+        <span class="paper"><i><svg width="14" height="17" viewBox="0 0 14 17"><path d="M1 1h8l4 4v11H1z" fill="#fff" stroke="#000"/><path d="M9 1v4h4" fill="none" stroke="#000"/><path d="M3 8h8M3 10h8M3 12h6" stroke="#808080"/></svg></i></span>
+        <div class="to"><svg width="34" height="30" viewBox="0 0 32 28"><path d="M1 4h10l3 3h17v20H1z" fill="#f8d775" stroke="#7a5a00"/><path d="M1 10h30v17H1z" fill="#ffe999" stroke="#7a5a00"/><path d="M11 22c-3 0-4-4-1-5 0-3 4-4 5-2 2-2 6 0 5 2 3 0 3 5 0 5z" fill="#f7a8c0" stroke="#7a2040"/></svg><br>Brain</div>
+      </div>
+      <div id="copy-head">Copying 136,444 launches from Product Hunt to Brain...</div>
+      <div class="flick" id="copy-file">&nbsp;</div>
+      <div class="bar sunk"><div class="fill" id="copy-fill"></div></div>
+      <div class="kv">
+        <span>Scanned:</span><span id="copy-count">0 of 136,444</span>
+        <span>Lookalikes:</span><span id="copy-match">0</span>
+        <span>Time remaining:</span><span id="copy-time">2 vibes</span>
+      </div>
+      <div class="row"><button id="copy-cancel">Cancel</button></div>
+    </div>
+  </div>
+
+  <!-- ===== Error ===== -->
+  <div class="window desk-win" id="w-error" style="width:400px" data-title="Idea.exe" hidden>
+    <div class="title-bar"><div class="title-bar-text">Idea.exe</div>
+      <div class="title-bar-controls"><button aria-label="Close"></button></div></div>
+    <div class="window-body win-pad">
+      <div class="lead">
+        <svg class="err-ico" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#e00000" stroke="#600"/><path d="M10 10l12 12M22 10L10 22" stroke="#fff" stroke-width="3.5"/></svg>
+        <div>
+          <p><b>Idea.exe has stopped being original.</b></p>
+          <p>87 matching launches were found out of 136,444 scanned. Your idea has been moved to the Lemonade Stand tier.</p>
+          <p>If this problem persists, stop saying "disrupt hydration".</p>
+        </div>
+      </div>
+      <pre id="err-details" class="sunk" hidden>EXCEPTION: TOO_MANY_LLAMAS
+matches........ 87 / 136,444
+top comp....... Waterful (2021-03, 225 votes)
+peak year...... 2021 (15 launches)
+"Peak hydration was 2021. 15 launches.
+ You're late to the water cooler."</pre>
+      <div class="row">
+        <button id="err-abort">Abort</button>
+        <button id="err-retry">Retry</button>
+        <button id="err-ignore" class="default">Ignore</button>
+        <button id="err-details-btn">Details &gt;&gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Mail ===== -->
+  <div class="window desk-win" id="w-mail" style="width:540px" data-title="Inbox - Outlook Distress" hidden>
+    <div class="title-bar"><div class="title-bar-text">Re: your pitch - Outlook Distress</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Maximize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body" style="margin:4px">
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Message</span><span>Help</span></div>
+      <div class="toolbar">
+        <button id="mail-reply">Reply</button><button id="mail-fwd">Forward</button><button id="mail-del">Delete</button><button id="mail-sr">Send/Recv</button>
+      </div>
+      <div class="mail">
+        <div class="folders sunk">
+          <div>Inbox</div><div class="on">Passes</div><div>Term sheets</div><div>LP updates</div><div>Bathroom calls</div>
+        </div>
+        <div class="sunk" style="padding:0">
+          <div class="msg-head">
+            <b>From:</b><span>Brayden &lt;brayden@dumbmoney.vc&gt;</span>
+            <b>To:</b><span>Founder</span>
+            <b>Date:</b><span id="mail-date"></span>
+            <b>Subject:</b><span>Re: An app that reminds you to drink water</span>
+          </div>
+          <div class="msg-body">
+            <p style="margin-top:0">Hey! Loved meeting you. Super impressed with your energy. Unfortunately it's not a fit for our thesis right now (87 people got there first), but let's 100% stay in touch.</p>
+            <p>Sent from my Vision Pro.</p>
+            <div class="sig">— Brayden, Partner, Dumb Money Ventures</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status-bar"><p class="status-bar-field">1 message, 0 unread</p><p class="status-bar-field">Working online (vibes only)</p></div>
+  </div>
+
+  <!-- ===== Notepad ===== -->
+  <div class="window desk-win" id="w-notepad" style="width:460px" data-title="term_sheet.txt - Notepad" hidden>
+    <div class="title-bar"><div class="title-bar-text">term_sheet.txt - Notepad</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Maximize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body" style="margin:4px">
+      <div class="menubar"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
+<pre class="np sunk" id="np-text">DUMB MONEY VENTURES
+TERM SHEET (non-binding, non-sense)
+---------------------------------------
+Company : An app that reminds you to
+          drink water
+Scanned : 136,444 launches
+Matches : 87
+Tier    : LEMONADE STAND
+Amount  : $40,000 + one (1) fleece vest
+Brayden : "Here's $40K and a vest."
+
+CONDITIONS
+1. KILL   Reminder notifications.
+          All 87 already have them.
+2. STEAL  What Waterful did (the top one,
+          225 votes): it turned drinking
+          water into a game-like habit.
+3. PIVOT  Remind teams, not people: an
+          office water-cooler leaderboard.
+4. JOKE   Founder must stop saying
+          "disrupt hydration".
+<span id="np-rev"></span></pre>
+      <div class="row" style="margin-top:6px"><button id="np-retry">Retry (apply Pivot)</button></div>
+    </div>
+  </div>
+
+  <!-- ===== Vibe curve ===== -->
+  <div class="window desk-win" id="w-vibe" style="width:370px" data-title="vibe_curve.chart" hidden>
+    <div class="title-bar"><div class="title-bar-text">vibe_curve.chart</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body win-pad">
+      <div>Water reminder launches per year, 2014 to 2026</div>
+      <div class="sunk" style="margin-top:6px;padding:2px">
+        <div class="chart" id="chart"></div>
+        <div class="years" id="years"></div>
+      </div>
+      <p class="quote">"Peak hydration was 2021. 15 launches. You're late to the water cooler." (Brayden)</p>
+    </div>
+    <div class="status-bar"><p class="status-bar-field">Peak: 2021 (15)</p><p class="status-bar-field">2026 so far: 9</p></div>
+  </div>
+
+  <!-- ===== My Comps ===== -->
+  <div class="window desk-win" id="w-comps" style="width:590px" data-title="My Comps" hidden>
+    <div class="title-bar"><div class="title-bar-text" id="comps-title">My Comps</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Maximize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body" style="margin:4px">
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+      <div class="addr"><span>Address</span><input type="text" id="comps-addr" value="C:\My Comps\" readonly></div>
+      <div class="list sunk" id="comps-list"><div class="empty">This folder is empty. Pitch something first.</div></div>
+    </div>
+    <div class="status-bar"><p class="status-bar-field" id="comps-status">0 object(s)</p><p class="status-bar-field">Launch data: Product Hunt, each comp links back.</p></div>
+  </div>
+
+  <!-- ===== WordPad ===== -->
+  <div class="window desk-win" id="w-wordpad" style="width:540px" data-title="term_sheet.doc - WordPad" hidden>
+    <div class="title-bar"><div class="title-bar-text">term_sheet.doc - WordPad</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Maximize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body" style="margin:4px">
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Help</span></div>
+      <div class="wp-tools">
+        <select aria-label="Font"><option>Times New Roman</option><option>Comic Sans (LP deck)</option></select>
+        <select aria-label="Size"><option>12</option><option>72</option></select>
+        <button class="fmt"><b>B</b></button><button class="fmt"><i>I</i></button><button class="fmt"><u>U</u></button>
+        <span style="flex:1"></span>
+        <button id="wp-retry">Retry</button>
+        <button id="wp-share">Copy announcement</button>
+      </div>
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="page-wrap">
+        <div class="page">
+          <h2>TERM SHEET</h2>
+          <p class="sub">Dumb Money Ventures. We fund vibes.</p>
+          <p><b>Company:</b> Grandmothers cook office lunches, delivered as a weekly tiffin subscription.</p>
+          <p><b>Due diligence:</b> 136,444 launches scanned. 5 close lookalikes.</p>
+          <p class="amt" id="wp-amt">$1.8M Seed</p>
+          <p class="tierline" id="wp-tierline">"Okay okay OKAY."</p>
+          <p><b>Conditions precedent:</b></p>
+          <ol>
+            <li><b>Kill:</b> a marketplace of random home cooks. Homemade tried that in 2016.</li>
+            <li><b>Steal:</b> Nonna MarIA made the grandma the brand.</li>
+            <li><b>Pivot:</b> office subscriptions, not one-off orders.</li>
+            <li><b>Joke clause:</b> Brayden gets free lunch on Fridays.</li>
+          </ol>
+          <p>"Homemade tried random home cooks in 2016. You've got GRANDMAS. That's a brand."</p>
+          <div class="sign">
+            <svg width="54" height="46" viewBox="0 0 54 46" aria-label="hoof print"><path d="M27 4c-13 0-22 11-21 24 1 9 7 14 12 14 3 0 4-3 4-6 0-3 2-5 5-5s5 2 5 5c0 3 1 6 4 6 5 0 11-5 12-14 1-13-8-24-21-24z" fill="#3b2414" opacity=".85"/><path d="M27 18c-5 0-8 4-8 8" stroke="#fff" stroke-width="2" fill="none" opacity=".4"/></svg>
+            <div><div class="line" style="font-family:'Brush Script MT',cursive;font-size:22px">Brayden</div>Brayden (his hoof), Partner</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status-bar"><p class="status-bar-field">For Help, press F1. Brayden won't.</p><p class="status-bar-field">NUM</p></div>
+  </div>
+
+  <!-- ===== Re-pitch ===== -->
+  <div class="window desk-win" id="w-repitch" style="width:380px" data-title="Re-pitch.exe" hidden>
+    <div class="title-bar"><div class="title-bar-text">Re-pitch.exe</div>
+      <div class="title-bar-controls"><button aria-label="Close"></button></div></div>
+    <div class="window-body win-pad">
+      <p style="margin:0 0 4px">Re-pitching with condition <b>PIVOT</b>:</p>
+      <p style="margin:0" id="rp-cond"></p>
+      <div class="bar sunk"><div class="fill" id="rp-fill"></div></div>
+      <div id="rp-status">Press Retry. Brayden is finishing his latte.</div>
+      <div id="rp-result" hidden>
+        <div class="big" id="rp-new"></div>
+        <div id="rp-line"></div>
+      </div>
+      <ul class="ladder sunk" id="rp-ladder"></ul>
+      <div class="row"><button id="rp-retry" class="default">Retry</button><button data-close="w-repitch">Close</button></div>
+    </div>
+  </div>
+
+  <!-- ===== Share ===== -->
+  <div class="window desk-win" id="w-share" style="width:420px" data-title="Clipboard Viewer" hidden>
+    <div class="title-bar"><div class="title-bar-text" id="share-title">Clipboard Viewer</div>
+      <div class="title-bar-controls"><button aria-label="Close"></button></div></div>
+    <div class="window-body win-pad">
+      <div class="lead">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#000080" stroke-width="2"/><text x="16" y="22" font-size="17" text-anchor="middle" font-family="Times New Roman" font-weight="bold" font-style="italic" fill="#000080">i</text></svg>
+        <p id="share-msg">Copied to Clipboard. Paste it somewhere with a big audience and no fact-checkers.</p>
+      </div>
+      <textarea id="share-text" readonly></textarea>
+      <div class="row"><button id="share-copy" class="default">Copy again</button><button data-close="w-share">OK</button></div>
+    </div>
+  </div>
+
+  <!-- ===== Recycle bin ===== -->
+  <div class="window desk-win" id="w-recycle" style="width:500px" data-title="Recycle Bin (dead startups)" hidden>
+    <div class="title-bar"><div class="title-bar-text">Recycle Bin (dead startups)</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body" style="margin:4px">
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+      <div class="list sunk">
+        <table>
+          <thead><tr><th>Name</th><th>Peak launches</th><th>Now</th><th class="tag">Deleted because</th></tr></thead>
+          <tbody>
+            <tr><td><span class="doc"></span>NFT</td><td class="n">268 (2021)</td><td class="n">1 (2026)</td><td class="tag">Right-clicked. Saved as.</td></tr>
+            <tr><td><span class="doc"></span>Crypto</td><td class="n">451 (2022)</td><td class="n">28 (2026)</td><td class="tag">Brayden still holds some. Don't ask.</td></tr>
+            <tr><td><span class="doc"></span>VR</td><td class="n">174 (2016)</td><td class="n">6 (2026)</td><td class="tag">Headset is now a latte coaster.</td></tr>
+            <tr><td><span class="doc"></span>Metaverse</td><td class="n">29 (2021)</td><td class="n">1 (2026)</td><td class="tag">Nobody came to the launch party.</td></tr>
+            <tr><td><span class="doc"></span>"Uber for"</td><td class="n">23 (2014)</td><td class="n">0 since 2023</td><td class="tag">The last one shipped in 2023. Alone.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="row"><button id="rb-restore">Restore</button><button id="rb-empty">Empty Recycle Bin</button></div>
+    </div>
+    <div class="status-bar"><p class="status-bar-field">5 object(s)</p><p class="status-bar-field">Launches per year mentioning the word</p></div>
+  </div>
+
+  <!-- ===== LPs.xls ===== -->
+  <div class="window desk-win" id="w-lps" style="width:560px" data-title="LPs.xls" hidden>
+    <div class="title-bar"><div class="title-bar-text">LPs.xls - Spreadsheet 98</div>
+      <div class="title-bar-controls"><button aria-label="Minimize"></button><button aria-label="Maximize"></button><button aria-label="Close"></button></div></div>
+    <div class="window-body" style="margin:4px">
+      <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Data</span><span>Help</span></div>
+      <div class="xl-fx"><input class="cell" value="D2" readonly><span><i>fx</i></span><input value="=CALL_LPS(FROM_BATHROOM)" readonly></div>
+      <div class="xl sunk">
+        <table>
+          <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+          <tr><th>1</th><td class="h">Topic</td><td class="h">Then</td><td class="h">Now</td><td class="h">Brayden's call</td></tr>
+          <tr><th>2</th><td>AI agent</td><td>193 (2024), 783 (2025)</td><td class="up">2,060 (2026)</td><td>Call the LPs.</td></tr>
+          <tr><th>3</th><td>Vibe coding</td><td>114 (2025)</td><td class="up">166 (2026)</td><td>This is literally me.</td></tr>
+          <tr><th>4</th><td>Crypto</td><td>451 (2022)</td><td class="dn">28 (2026)</td><td>We don't talk about row 4.</td></tr>
+          <tr><th>5</th><td>NFT</td><td>268 (2021)</td><td class="dn">1 (2026)</td><td>One guy. Respect.</td></tr>
+          <tr><th>6</th><td class="h" colspan="4">Hottest since 2025 (growth vs 3 years before)</td></tr>
+          <tr><th>7</th><td>Menu Bar Apps</td><td></td><td class="up">5.4x</td><td>Tiny icon. HUGE vibes.</td></tr>
+          <tr><th>8</th><td>Mac</td><td></td><td class="up">4.6x</td><td>Matches my vest.</td></tr>
+          <tr><th>9</th><td>Open Source</td><td></td><td class="up">3.6x</td><td>Free? Bold.</td></tr>
+          <tr><th>10</th><td>GitHub</td><td></td><td class="up">3.2x</td><td>Is that a coffee place?</td></tr>
+        </table>
+      </div>
+      <div class="sheets"><span class="on">Hype</span><span>LPs</span><span>Bathroom calls</span></div>
+    </div>
+    <div class="status-bar"><p class="status-bar-field">Ready</p><p class="status-bar-field">Launch data: Product Hunt</p></div>
+  </div>
+</div>
+
+<!-- ===== Taskbar ===== -->
+<div id="start-menu" class="window" hidden>
+  <div class="band"><b>Dumb Money</b> 98</div>
+  <ul>
+    <li data-open="w-pitch">Pitch.exe</li>
+    <li data-demo="A">Demo: water reminder app</li>
+    <li data-demo="B">Demo: grandma tiffins</li>
+    <hr>
+    <li data-open="w-comps">My Comps</li>
+    <li data-open="w-lps">LPs.xls</li>
+    <li data-open="w-recycle">Recycle Bin (dead startups)</li>
+    <hr>
+    <li id="shutdown">Shut Down the fund...</li>
+  </ul>
+</div>
+<div id="taskbar">
+  <button id="start"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14 L8 1 L12 14Z" fill="#f26b1d" stroke="#8a3200"/><path d="M5.8 9 L6.8 6 H9.2 L10.2 9Z" fill="#fff"/><rect x="2" y="13" width="12" height="2.5" fill="#f26b1d"/></svg>Start (up)</button>
+  <div id="tasks"></div>
+  <div id="tray" title="Fake money. Not advice. Brayden is a horse.">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="#000"/></svg>
+    <span id="clock">12:00 PM</span>
+  </div>
+</div>
+
+<!-- ===== Brayden ===== -->
+<div id="brayden-wrap">
+  <div class="balloon" id="balloon" hidden>
+    <span class="x-close" id="balloon-x" title="Hide tip">x</span>
+    <p id="balloon-text"></p>
+    <div class="bb" id="balloon-btns"></div>
+  </div>
+  <svg id="brayden" class="exp-bored" viewBox="0 0 120 150" role="img" aria-label="Brayden, a horse in a fleece vest with a traffic cone taped to his forehead">
+    <path d="M24 150 C24 120 40 106 60 106 C80 106 96 120 96 150Z" fill="#8b5a2b" stroke="#3b2414" stroke-width="1.2"/>
+    <path d="M48 112 L47 86 H73 L72 112Z" fill="#8b5a2b"/>
+    <path d="M29 150 C29 124 40 112 50 109 L60 130 L70 109 C80 112 91 124 91 150Z" fill="#a7abb0" stroke="#4a4f55" stroke-width="1.2"/>
+    <path d="M60 130 V150" stroke="#4a4f55" stroke-width="1.4"/>
+    <rect x="67" y="131" width="14" height="7" fill="#2b2f33"/><text x="74" y="136.7" font-size="5" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">DMV</text>
+    <path d="M45 37 L37 11 L55 28Z" fill="#7a4c22" stroke="#3b2414" stroke-width="1.2"/>
+    <path d="M75 37 L83 11 L65 28Z" fill="#7a4c22" stroke="#3b2414" stroke-width="1.2"/>
+    <path d="M43 42 C43 24 77 24 77 42 L81 78 C83 100 37 100 39 78Z" fill="#a8693a" stroke="#3b2414" stroke-width="1.5"/>
+    <path d="M49 31 C53 22 63 21 70 28 C63 27 59 31 57 36 C56 32 53 31 49 31Z" fill="#3b2414"/>
+    <ellipse cx="60" cy="84" rx="18" ry="11" fill="#d1a27a" stroke="#3b2414" stroke-width="1.2"/>
+    <g class="nost"><ellipse cx="53" cy="83" rx="2.4" ry="3.2" fill="#3b2414"/><ellipse cx="67" cy="83" rx="2.4" ry="3.2" fill="#3b2414"/></g>
+    <g fill="#fff" stroke="#888" stroke-width=".8"><circle cx="41" cy="52" r="3"/><rect x="40" y="54" width="2" height="8"/><circle cx="79" cy="52" r="3"/><rect x="78" y="54" width="2" height="8"/></g>
+    <!-- cone + duct tape -->
+    <g class="cone">
+      <g transform="translate(60 32) rotate(-6)">
+        <path d="M-10 0 L-1.6 -30 H1.6 L10 0Z" fill="#f26b1d" stroke="#8a3200"/>
+        <path d="M-6.8 -11 L-4.6 -19 H4.6 L6.8 -11Z" fill="#fff"/>
+        <rect x="-13" y="-1" width="26" height="4" fill="#f26b1d" stroke="#8a3200"/>
+      </g>
+      <path d="M43 33 L77 28.5 L78 35 L44 39.5Z" fill="#bdbdbd" stroke="#7d7d7d" stroke-width=".8"/>
+      <path d="M50 32.5 L51 38.5 M66 30.5 L67 36.5" stroke="#9a9a9a" stroke-width=".8"/>
+    </g>
+    <!-- bored -->
+    <g class="x bo">
+      <circle cx="51" cy="53" r="4.6" fill="#fff" stroke="#3b2414"/><circle cx="51" cy="55.5" r="1.8" fill="#111"/><path d="M46.2 53 A4.8 4.8 0 0 1 55.8 53Z" fill="#a8693a" stroke="#3b2414"/>
+      <circle cx="69" cy="53" r="4.6" fill="#fff" stroke="#3b2414"/><circle cx="69" cy="55.5" r="1.8" fill="#111"/><path d="M64.2 53 A4.8 4.8 0 0 1 73.8 53Z" fill="#a8693a" stroke="#3b2414"/>
+      <path d="M54 93 H66" stroke="#3b2414" stroke-width="1.4"/>
+      <path d="M34 122 Q30 112 40 107" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <rect x="35" y="96" width="11" height="17" rx="1.5" fill="#222" stroke="#000" transform="rotate(-12 40 104)"/><rect x="37" y="98" width="7" height="12" fill="#4a7fd4" transform="rotate(-12 40 104)"/>
+      <circle cx="41" cy="108" r="4.5" fill="#3a3a3a"/>
+    </g>
+    <!-- hyped -->
+    <g class="x hy">
+      <circle cx="51" cy="52" r="6.6" fill="#fff" stroke="#3b2414"/><circle cx="51" cy="52" r="2.6" fill="#111"/><circle cx="50" cy="51" r=".9" fill="#fff"/>
+      <circle cx="69" cy="52" r="6.6" fill="#fff" stroke="#3b2414"/><circle cx="69" cy="52" r="2.6" fill="#111"/><circle cx="68" cy="51" r=".9" fill="#fff"/>
+      <path d="M44 43 L56 45 M76 43 L64 45" stroke="#3b2414" stroke-width="1.6"/>
+      <path d="M51 90 Q60 99 69 90Z" fill="#3b2414"/><path d="M53 91 H67" stroke="#fff" stroke-width="1.5"/>
+    </g>
+    <!-- horrified -->
+    <g class="x ho">
+      <circle cx="51" cy="52" r="6" fill="#fff" stroke="#3b2414"/><circle cx="51" cy="52" r="1.2" fill="#111"/>
+      <circle cx="69" cy="52" r="6" fill="#fff" stroke="#3b2414"/><circle cx="69" cy="52" r="1.2" fill="#111"/>
+      <path d="M44 42 Q50 38 56 42 M64 42 Q70 38 76 42" stroke="#3b2414" stroke-width="1.6" fill="none"/>
+      <ellipse cx="60" cy="93" rx="3.5" ry="4.5" fill="#3b2414"/>
+      <path d="M80 40 q3 5 0 7 q-3 -2 0 -7z" fill="#7fd0ff" stroke="#2a6fa0" stroke-width=".6"/>
+    </g>
+    <!-- scheming -->
+    <g class="x sc">
+      <circle cx="51" cy="53" r="4.6" fill="#fff" stroke="#3b2414"/><circle cx="53" cy="54" r="1.8" fill="#111"/><path d="M46 51 L56 53 L56 49 L46 48Z" fill="#a8693a" stroke="#3b2414"/>
+      <circle cx="69" cy="53" r="4.6" fill="#fff" stroke="#3b2414"/><circle cx="71" cy="54" r="1.8" fill="#111"/><path d="M74 51 L64 53 L64 49 L74 48Z" fill="#a8693a" stroke="#3b2414"/>
+      <path d="M53 92 Q62 96 68 90" stroke="#3b2414" stroke-width="1.5" fill="none"/>
+      <path d="M33 124 Q42 126 55 114" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M87 124 Q78 126 65 114" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M53 118 L59 102 L60 118Z M67 118 L61 102 L60 118Z" fill="#3a3a3a" stroke="#111"/>
+      <rect x="37" y="118" width="7" height="6" rx="1" fill="#111" transform="rotate(-25 40 121)"/><rect x="38.5" y="119.5" width="4" height="3" fill="#5f5" transform="rotate(-25 40 121)"/>
+    </g>
+    <!-- latte arm (all but scheming) -->
+    <g class="x bo hy ho">
+      <path d="M86 122 Q99 120 100 106" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M93 89 h14 l-2 15 h-10z" fill="#f4efe6" stroke="#555"/><rect x="92" y="86" width="16" height="4" fill="#6b4a2f"/><rect x="94.5" y="94" width="11" height="5" fill="#b98b5e"/>
+      <circle cx="100" cy="104" r="4.5" fill="#3a3a3a"/>
+    </g>
+    <!-- smartwatch arm (hyped/horrified) -->
+    <g class="x hy ho">
+      <path d="M34 122 Q26 134 32 146" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <rect x="25" y="128" width="8" height="7" rx="1" fill="#111"/><rect x="26.5" y="129.5" width="5" height="4" fill="#5f5"/>
+    </g>
+  </svg>
+</div>
+
+<!-- ===== BSOD ===== -->
+<div id="bsod" hidden tabindex="-1">
+  <div class="in">
+    <div class="t"><span>DUMB MONEY OS</span></div>
+    <p>A fatal exception 0E has occurred at 0028:NFT2021 in VxD HYPE(01). Your pitch contains the word "blockchain". The current vibe will be terminated.</p>
+    <p>Last known values:<br>
+    &nbsp;&nbsp;NFT launches ........ 268 (2021) &gt; 1 (2026)<br>
+    &nbsp;&nbsp;Crypto launches ..... 451 (2022) &gt; 28 (2026)<br>
+    &nbsp;&nbsp;Metaverse launches .. 29 (2021) &gt; 1 (2026)</p>
+    <p>* Press any key to return to 2026.<br>
+    * Press CTRL+ALT+DEL to pivot to AI agents (2,060 launches in 2026).</p>
+    <p style="text-align:center">Press any key to continue <span class="blink">_</span></p>
+  </div>
+</div>
+
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const isPhone = () => matchMedia('(max-width: 640px)').matches;
+const fmt = n => n.toLocaleString('en-US');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------------- data (verbatim from the brief) ---------------- */
+const TIERS = [
+  {n:"You owe ME money", r:"below $0", l:"Bro, you're paying for my latte."},
+  {n:"Lemonade Stand", r:"$0–50K", l:"Here's $40K and a vest."},
+  {n:"Friends & Family", r:"$50K–500K", l:"My cousin's in."},
+  {n:"Seed", r:"$500K–5M", l:"Okay okay OKAY."},
+  {n:"Series A", r:"$5M–50M", l:"I'm calling my LPs from the bathroom."},
+  {n:"Unicorn", r:"$1B", l:"I searched 136,000 launches and found NOTHING."}
+];
+const P = {
+  A:{ text:"An app that reminds you to drink water", matches:87, tier:1, folder:"Water app",
+      comps:[["Waterful","2021-03",225,"Turn daily hydration into a fun habit"],
+             ["Daily Water Reminder","2025-09",174,"Hydration tracker for iOS & watchOS"],
+             ["Hydrate [Beta]","2017-07",144,"A water intake app for iOS"],
+             ["Waterllama","2019-12",117,"Drink water reminder & tracker. Stay hydrated & happy!"],
+             ["Hydrate NOW","2017-09",80,"Drink water, end hangovers."]],
+      lines:["Bro. 87 people built this. That's not a market, that's a group chat.",
+             "Waterllama already has a LLAMA, bro. You're not even the first animal.",
+             "Peak hydration was 2021. 15 launches. You're late to the water cooler.",
+             "Here's $40K and a vest."],
+      pivot:"Remind teams, not people: an office water-cooler leaderboard.",
+      mid:"...it's water. Okay." },
+  B:{ text:"Grandmothers cook office lunches, delivered as a weekly tiffin subscription", matches:5, tier:3, folder:"Grandma tiffins",
+      comps:[["Homemade","2016-01",192,"Buy unique Homemade food from local cooks"],
+             ["Airbnb Cooking Experiences","2019-11",158,"Cook and eat meals with locals who treat you like family"],
+             ["Nonna MarIA","2023-07",156,"The first AI-powered Italian grandma"],
+             ["Feast","2019-09",90,"Home cooking delivered straight to your door"],
+             ["CookApp","2014-06",79,"Introducing the 'Meet & Eat': Airbnb meets homemade meals."]],
+      lines:["Only FIVE? And one's an AI grandma? Okay okay OKAY.",
+             "Homemade tried random home cooks in 2016. You've got GRANDMAS. That's a brand."],
+      pivot:"Office subscriptions, not one-off orders.",
+      mid:"GRANDMAS? Keep copying." }
+};
+const CURVE = [2,5,5,5,9,10,9,15,7,5,2,4,9];
+const PASS_EMAIL = "Hey! Loved meeting you. Super impressed with your energy. Unfortunately it's not a fit for our thesis right now (87 people got there first), but let's 100% stay in touch. Sent from my Vision Pro. — Brayden, Partner, Dumb Money Ventures";
+const LINKEDIN = "Thrilled to announce we've raised $1.8M from Dumb Money Ventures to bring grandma's cooking to the office. Humbled. Grateful. Hiring. #founderlife";
+
+/* ---------------- windows ---------------- */
+let zTop = 10, current = null, busy = false;
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function focusWin(w){
+  zTop++; w.style.zIndex = zTop; w.style.order = -zTop;
+  $$('.desk-win').forEach(x => x.classList.toggle('top', x === w));
+  renderTasks();
+}
+function place(w, x, y){
+  if (isPhone() || x == null) return;
+  const W = innerWidth, H = innerHeight - 30;
+  w.style.left = clamp(x, 4, Math.max(4, W - w.offsetWidth - 4)) + 'px';
+  w.style.top  = clamp(y, 4, Math.max(4, H - Math.min(w.offsetHeight, H*0.6))) + 'px';
+}
+function openWin(id, x, y){
+  const w = document.getElementById(id);
+  w.hidden = false; w.dataset.open = '1';
+  if (x != null) place(w, x, y);
+  else if (!w.style.left && !isPhone()) place(w, innerWidth/2 - w.offsetWidth/2, 70 + (zTop%5)*18);
+  focusWin(w);
+  if (isPhone()) window.scrollTo({top:0, behavior:'smooth'});
+  return w;
+}
+function closeWin(id){
+  const w = typeof id === 'string' ? document.getElementById(id) : id;
+  w.hidden = true; delete w.dataset.open; renderTasks();
+}
+function minWin(w){ w.hidden = true; renderTasks(); }
+function renderTasks(){
+  const box = $('#tasks'); box.innerHTML = '';
+  $$('.desk-win[data-open]').forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'task' + (!w.hidden && w.classList.contains('top') ? ' on' : '');
+    b.textContent = w.dataset.title;
+    b.onclick = () => {
+      if (w.hidden){ w.hidden = false; focusWin(w); }
+      else if (w.classList.contains('top')) minWin(w);
+      else focusWin(w);
+    };
+    box.appendChild(b);
+  });
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.title-bar-controls button');
+  if (btn){
+    const w = btn.closest('.desk-win'), a = btn.getAttribute('aria-label');
+    if (a === 'Close') closeWin(w);
+    else if (a === 'Minimize') minWin(w);
+    else if (a === 'Help') say("Help? Bro, I'm a horse. Type an idea and press Pitch.", 'bored');
+    else if (a === 'Maximize') say("Maximize? We don't do that here. We 'scale'.", 'scheming');
+    return;
+  }
+  const c = e.target.closest('[data-close]'); if (c) closeWin(c.dataset.close);
+});
+document.addEventListener('pointerdown', e => {
+  const w = e.target.closest('.desk-win'); if (w && !w.classList.contains('top')) focusWin(w);
+  const tb = e.target.closest('.desk-win .title-bar');
+  if (!tb || e.target.closest('button') || isPhone()) return;
+  const r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+  const move = ev => {
+    w.style.left = clamp(ev.clientX - ox, 60 - r.width, innerWidth - 60) + 'px';
+    w.style.top  = clamp(ev.clientY - oy, 0, innerHeight - 60) + 'px';
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+  e.preventDefault();
+});
+
+/* ---------------- desktop icons + start menu ---------------- */
+const coarse = matchMedia('(pointer: coarse)').matches;
+$$('.icon').forEach(ic => {
+  ic.addEventListener('click', () => {
+    $$('.icon').forEach(i => i.classList.remove('sel')); ic.classList.add('sel');
+    if (coarse || isPhone()) openIcon(ic.dataset.open);
+  });
+  ic.addEventListener('dblclick', () => openIcon(ic.dataset.open));
+  ic.addEventListener('keydown', e => { if (e.key === 'Enter') openIcon(ic.dataset.open); });
+});
+function openIcon(id){
+  openWin(id);
+  if (id === 'w-recycle') say("Dead startups. Each row was somebody's 'Okay okay OKAY.'", 'horrified');
+  if (id === 'w-lps') say("This sheet is what I show LPs. Row 2 is why I can't sleep. AI agent: 2,060 launches in 2026.", 'hyped');
+}
+const sm = $('#start-menu');
+$('#start').onclick = e => { e.stopPropagation(); sm.hidden = !sm.hidden; $('#start').classList.toggle('on', !sm.hidden); };
+document.addEventListener('click', e => { if (!sm.hidden && !e.target.closest('#start-menu')) { sm.hidden = true; $('#start').classList.remove('on'); } });
+sm.addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  sm.hidden = true; $('#start').classList.remove('on');
+  if (li.dataset.open) openIcon(li.dataset.open);
+  if (li.dataset.demo) demo(li.dataset.demo);
+  if (li.id === 'shutdown') say("Shut down the fund? We never shut down. We 'pivot to AI'.", 'scheming');
+});
+function tick(){ $('#clock').textContent = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+tick(); setInterval(tick, 20000);
+$('#mail-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) + ', during a "quick sync"';
+
+/* ---------------- Brayden ---------------- */
+const wrap = $('#brayden-wrap'), horse = $('#brayden'), bal = $('#balloon');
+let balTimer = null, tipList = [], tipIdx = 0;
+function face(exp){ horse.setAttribute('class', 'exp-' + exp); }
+function say(text, exp='bored', btns=[], ms=0){
+  wrap.classList.add('up'); face(exp);
+  $('#balloon-text').textContent = text;
+  const bb = $('#balloon-btns'); bb.innerHTML = '';
+  btns.forEach(([label, fn]) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; bb.appendChild(b); });
+  bal.hidden = false;
+  clearTimeout(balTimer); if (ms) balTimer = setTimeout(() => bal.hidden = true, ms);
+}
+function tips(list, exp){
+  tipList = list; tipIdx = 0; nextTip(exp);
+}
+function nextTip(exp){
+  const t = tipList[tipIdx % tipList.length]; tipIdx++;
+  say(t, exp || (tipIdx === 1 ? 'horrified' : 'bored'), tipList.length > 1 ? [["Next tip", () => nextTip()]] : []);
+}
+$('#balloon-x').onclick = () => { bal.hidden = true; face('bored'); };
+horse.onclick = () => {
+  if (tipList.length) return nextTip();
+  say("Fun fact: \"Uber for\" had 23 launches in 2014. Zero since 2023. Like my texts to my ex.", 'scheming');
+};
+setTimeout(() => say("Yo. Brayden, Partner at Dumb Money Ventures. We fund vibes. Pitch me in one line and I'll check 136,444 launches. Well. A script will.", 'scheming',
+  [["Try the water app", () => demo('A')], ["Try the grandma tiffins", () => demo('B')]]), 700);
+
+/* ---------------- pitch box ---------------- */
+const input = $('#pitch-input');
+let saidWater = false, saidGran = false, saidChain = false;
+input.addEventListener('input', () => {
+  const v = input.value.toLowerCase();
+  if (!saidWater && /water|hydrat/.test(v)){ saidWater = true;
+    say("It looks like you're pitching a water app. Would you like me to find 87 others?", 'scheming',
+      [["Yes, find them", () => runPitch(input.value)], ["No, mine is different", () => say("That's what the other 87 said, bro.", 'bored', [], 3500)]]); }
+  if (!saidGran && /grand|granny|nani|tiffin/.test(v)){ saidGran = true; say("Grandmas? Keep typing. I'm listening. I'm LISTENING.", 'hyped', [], 3500); }
+  if (!saidChain && /blockchain/.test(v)){ saidChain = true; say("Bro. Bro. Don't press Pitch.", 'horrified'); }
+});
+input.addEventListener('keydown', e => { if (e.key === 'Enter') runPitch(input.value); });
+$('#btn-pitch').onclick = () => runPitch(input.value);
+$('#btn-cancel').onclick = () => say("Cancel? Founders don't cancel, bro. They pivot.", 'bored', [], 3500);
+$$('[data-demo]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => demo(b.dataset.demo); });
+
+async function demo(k){
+  if (busy) return;
+  openWin('w-pitch');
+  busy = true; input.value = '';
+  for (const ch of P[k].text){ input.value += ch; await wait(14); }
+  busy = false; runPitch(input.value);
+}
+function runPitch(raw){
+  if (busy) return;
+  const v = (raw || '').trim().toLowerCase();
+  if (!v) return say("Pitch me SOMETHING, bro. One line. I have a 2 o'clock with a DAO.", 'bored', [], 4000);
+  if (v.includes('blockchain')) return bsod();
+  let k = null;
+  if (/water|hydrat|drink/.test(v)) k = 'A';
+  else if (/grand|granny|nani|tiffin|home.?cook/.test(v)) k = 'B';
+  if (!k) return say("This demo only has two pitches loaded in my brain: the water app and the grandma tiffins. Pick one and I'll pretend to think.", 'bored',
+    [["Water app", () => demo('A')], ["Grandma tiffins", () => demo('B')]]);
+  meeting(k);
+}
+
+/* ---------------- due diligence ---------------- */
+const VERDICT_WINS = ['w-error','w-mail','w-notepad','w-vibe','w-comps','w-wordpad','w-repitch','w-share'];
+async function meeting(k){
+  busy = true; current = k; tipList = [];
+  VERDICT_WINS.forEach(id => closeWin(id));
+  const p = P[k], total = 136444, dur = 3600;
+  const w = openWin('w-copy', innerWidth/2 - 205, 110);
+  const file = $('#copy-file'), fill = $('#copy-fill'), cnt = $('#copy-count'), mt = $('#copy-match'), tm = $('#copy-time');
+  say("Due diligence time. Don't talk. I'm reading.", 'bored');
+  const t0 = performance.now(); let saidAI = false, saidMid = false, fi = 0;
+  await new Promise(done => {
+    const flick = setInterval(() => {
+      const c = p.comps[fi++ % p.comps.length];
+      file.textContent = `${c[0].replace(/\W+/g,'_')}_${c[1]}.launch  "${c[3]}"`;
+    }, 110);
+    (function frame(now){
+      const f = Math.min(1, (now - t0) / dur), e = f < .85 ? f * .9 / .85 : .9 + (f - .85) / .15 * .1;
+      fill.style.width = (e * 100) + '%';
+      cnt.textContent = `${fmt(Math.round(total * e))} of 136,444`;
+      mt.textContent = fmt(Math.round(p.matches * Math.min(1, e * 1.05)));
+      tm.textContent = f < .4 ? '2 vibes' : f < .8 ? '1 vibe' : 'Less than 1 vibe';
+      if (!saidAI && f > .33){ saidAI = true; say("wait, is it AI?", 'hyped'); }
+      if (!saidMid && f > .66){ saidMid = true; say(p.mid, k === 'A' ? 'bored' : 'hyped'); }
+      if (f < 1) requestAnimationFrame(frame); else { clearInterval(flick); done(); }
+    })(t0);
+  });
+  mt.textContent = fmt(p.matches);
+  await wait(350);
+  closeWin(w); busy = false;
+  k === 'A' ? verdictA() : verdictB();
+}
+$('#copy-cancel').onclick = () => say("You can't cancel due diligence, bro. I already told my LPs.", 'horrified', [], 3000);
+
+/* ---------------- verdicts ---------------- */
+function fillComps(k){
+  const p = P[k];
+  $('#comps-title').textContent = 'My Comps - ' + p.folder;
+  $('#comps-addr').value = 'C:\\My Comps\\' + p.folder + '\\';
+  const rows = p.comps.map(c => `<tr><td><span class="doc"></span><a href="https://www.producthunt.com/search?q=${encodeURIComponent(c[0])}" target="_blank" rel="noopener">${c[0]}</a></td><td class="n">${c[1]}</td><td class="n">${c[2]}</td><td class="tag">${c[3]}</td></tr>`).join('');
+  $('#comps-list').innerHTML = `<table><thead><tr><th>Name</th><th>Launched</th><th>Votes</th><th class="tag">Tagline</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('#comps-status').textContent = k === 'A'
+    ? `5 of 87 object(s) shown. Top-voted: Waterful (225)`
+    : `5 object(s). That's ALL of them.`;
+}
+function drawChart(){
+  const ch = $('#chart'), yr = $('#years'), max = Math.max(...CURVE);
+  ch.innerHTML = CURVE.map(v => `<div class="b${v === max ? ' peak' : ''}" style="height:2px" data-h="${v/max*100}"><em>${v}</em></div>`).join('');
+  yr.innerHTML = CURVE.map((_, i) => `<span>'${String(14 + i).padStart(2,'0')}</span>`).join('');
+  requestAnimationFrame(() => setTimeout(() => $$('#chart .b').forEach(b => b.style.height = `calc(${b.dataset.h}% - 14px)`), 60));
+}
+function verdictA(){
+  openWin('w-error', innerWidth/2 - 200, 140);
+  say(P.A.lines[0], 'horrified');
+}
+function openVerdictA(){
+  closeWin('w-error');
+  fillComps('A'); drawChart();
+  const W = innerWidth;
+  openWin('w-comps', 104, 300);
+  openWin('w-vibe', W - 400, 18);
+  openWin('w-mail', 112, 20);
+  openWin('w-notepad', W - 590, 200);
+  $('#np-rev').innerHTML = ''; resetRepitch();
+  setTimeout(() => { tipList = P.A.lines.slice(1); tipIdx = 0; nextTip('scheming'); }, 1200);
+}
+$('#err-ignore').onclick = openVerdictA;
+$('#err-retry').onclick = () => { openVerdictA(); setTimeout(openRepitch, 250); };
+$('#err-abort').onclick = () => { closeWin('w-error'); say("Abort? That's just a pivot with extra steps, bro.", 'scheming'); };
+$('#err-details-btn').onclick = () => { const d = $('#err-details'); d.hidden = !d.hidden; $('#err-details-btn').innerHTML = d.hidden ? 'Details &gt;&gt;' : '&lt;&lt; Details'; };
+
+function verdictB(){
+  fillComps('B'); resetRepitch();
+  $('#wp-amt').textContent = '$1.8M Seed';
+  $('#wp-tierline').textContent = '"Okay okay OKAY."';
+  openWin('w-comps', 104, 320);
+  openWin('w-wordpad', innerWidth/2 - 250, 16);
+  tipList = P.B.lines; tipIdx = 0; nextTip('hyped');
+}
+
+/* ---------------- mail buttons ---------------- */
+$('#mail-reply').onclick = () => say("Brayden doesn't read replies. Brayden is at a 'founder breakfast'.", 'bored', [], 3500);
+$('#mail-del').onclick = () => say("Delete my pass email? Rude. I worked on that for 4 seconds.", 'horrified', [], 3500);
+$('#mail-sr').onclick = () => say("No new mail. Your 87 competitors are also waiting to hear back.", 'scheming', [], 3500);
+$('#mail-fwd').onclick = () => share('Forward: pass email', "Pass email copied. Frame it. Every founder has one.", PASS_EMAIL);
+
+/* ---------------- re-pitch ---------------- */
+let repitched = false;
+function resetRepitch(){
+  repitched = false;
+  $('#rp-fill').style.width = '0';
+  $('#rp-result').hidden = true;
+  $('#rp-status').textContent = 'Press Retry. Brayden is finishing his latte.';
+  $('#rp-retry').disabled = false;
+}
+function ladder(from, to){
+  $('#rp-ladder').innerHTML = TIERS.map((t, i) =>
+    `<li class="${i === to ? 'on' : i === from && to !== from ? 'was' : ''}"><span>${i === to ? '&gt;' : ''}</span><span>${t.n}</span><span>${t.r}</span></li>`).join('');
+}
+function openRepitch(){
+  if (!current) return say("Re-pitch what, bro? You haven't pitched yet.", 'bored', [], 3000);
+  const p = P[current];
+  if (!repitched) { $('#rp-cond').textContent = '"' + p.pivot + '"'; ladder(p.tier, p.tier); }
+  openWin('w-repitch', innerWidth/2 - 190, 150);
+}
+$('#np-retry').onclick = openRepitch;
+$('#wp-retry').onclick = openRepitch;
+$('#rp-retry').onclick = async () => {
+  if (repitched) return say("One pivot per meeting, bro. My latte's getting cold.", 'bored', [], 3000);
+  const p = P[current], fill = $('#rp-fill'), st = $('#rp-status');
+  $('#rp-retry').disabled = true;
+  const steps = ["Applying pivot...", "Rewriting deck in Comic Sans...", "Adding 'AI' to the tagline...", "Calling cousin..."];
+  for (let i = 0; i <= 20; i++){ fill.style.width = (i * 5) + '%'; st.textContent = steps[Math.min(3, Math.floor(i / 5.5))]; await wait(95); }
+  const to = p.tier + 1, t = TIERS[to];
+  ladder(p.tier, to);
+  $('#rp-new').textContent = `${TIERS[p.tier].n}  >  ${t.n} (${t.r})`;
+  $('#rp-line').textContent = '"' + t.l + '"';
+  $('#rp-result').hidden = false; st.textContent = 'Cheque raised. Fake money is still fake.';
+  repitched = true;
+  if (current === 'A'){
+    $('#np-rev').innerHTML = `\n<span class="rev">REVISED after re-pitch (Pivot):\nTier    : FRIENDS &amp; FAMILY ($50K–500K)\nBrayden : "My cousin's in."</span>`;
+    say("Teams, not people? A LEADERBOARD? My cousin's in.", 'hyped');
+  } else {
+    $('#wp-amt').textContent = 'Series A ($5M–50M)';
+    $('#wp-tierline').textContent = '"I\'m calling my LPs from the bathroom."';
+    say("Office SUBSCRIPTIONS? I'm calling my LPs from the bathroom.", 'hyped');
+  }
+};
+
+/* ---------------- share ---------------- */
+function share(title, msg, text){
+  $('#share-title').textContent = title;
+  $('#share-msg').textContent = msg;
+  $('#share-text').value = text;
+  openWin('w-share', innerWidth/2 - 210, 170);
+  copyText(text);
+}
+function copyText(t){ try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch(e){} }
+$('#share-copy').onclick = () => { copyText($('#share-text').value); say("Copied. Again. Post it before the round closes.", 'scheming', [], 2500); };
+$('#wp-share').onclick = () => {
+  share('Copy announcement', 'Announcement copied to Clipboard. Paste it on LinkedIn and wait for "Congrats!!" from strangers.', LINKEDIN);
+  say("Tag me. Tag the fund. Tag the grandmas.", 'scheming', [], 4000);
+};
+
+/* ---------------- recycle bin ---------------- */
+$('#rb-restore').onclick = () => say("Restore NFT? Bro. No. It's at 1 launch a year. Let it rest.", 'horrified', [], 3500);
+$('#rb-empty').onclick = () => say("Can't empty it. My LPs are still in there.", 'scheming', [], 3500);
+
+/* ---------------- BSOD ---------------- */
+function bsod(){
+  const b = $('#bsod'); b.hidden = false; b.focus();
+  bal.hidden = true;
+  const off = () => {
+    b.hidden = true; removeEventListener('keydown', off); b.removeEventListener('click', off);
+    say("Bro... have you tried AI agents? 2,060 launches in 2026. Crypto is down to 28.", 'scheming',
+      [["Pitch the water app instead", () => demo('A')], ["Pitch the grandma tiffins", () => demo('B')]]);
+  };
+  setTimeout(() => { addEventListener('keydown', off); b.addEventListener('click', off); }, 300);
+}
+
+/* ---------------- boot ---------------- */
+openWin('w-pitch', Math.max(110, innerWidth/2 - 215), 60);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch, Please · Term Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English+SC&family=Cormorant+SC:wght@500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Caveat+Brush&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f5eedb;
+  --paper-2:#efe5cc;
+  --ink:#231710;
+  --ink-soft:#5a4636;
+  --rule:#b9a785;
+  --red:#c42419;
+  --green:#1f6b3a;
+  --walnut:#2e1a0f;
+  --manila:#e6c88c;
+  --manila-dark:#c9a35c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  color:var(--ink);
+  font-family:"EB Garamond",Georgia,serif;
+  font-size:18px;
+  line-height:1.5;
+  background-color:var(--walnut);
+  background-image:
+    repeating-linear-gradient(91deg, rgba(0,0,0,.10) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(89.3deg, rgba(255,220,180,.035) 0 1px, transparent 1px 19px),
+    repeating-linear-gradient(90.6deg, rgba(0,0,0,.12) 0 9px, transparent 9px 61px),
+    radial-gradient(ellipse 80% 60% at 30% 15%, #6b4127 0%, #3d2314 55%, #24130a 100%);
+  overflow-x:hidden;
+}
+a{color:inherit}
+.desk{max-width:980px;margin:0 auto;padding:22px 20px 60px;overflow-x:clip}
+
+/* ---------- manila folder tabs ---------- */
+.folders{display:flex;gap:6px;align-items:flex-end;padding-left:36px;position:relative;z-index:3;flex-wrap:wrap}
+.folder{
+  appearance:none;border:0;cursor:pointer;
+  font-family:"Courier Prime",monospace;font-size:14px;color:#4a3518;
+  background:linear-gradient(#ecd197,var(--manila));
+  padding:9px 22px 10px;
+  clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);
+  box-shadow:inset 0 -6px 8px rgba(120,80,20,.18);
+  transform:translateY(4px);transition:transform .15s;
+}
+.folder b{font-weight:700}
+.folder:hover,.folder:focus-visible{transform:translateY(0);outline:none}
+.folder.ghost{background:linear-gradient(#d9c6a0,#c4ad80);color:#5e4a2a}
+.folders .label{font-family:"Caveat Brush",cursive;color:#e8d6b4;font-size:20px;margin-right:8px;align-self:center;transform:rotate(-3deg)}
+
+/* ---------- paper stack ---------- */
+.stack{position:relative}
+.stack .under{
+  position:absolute;inset:0;background:var(--paper-2);
+  box-shadow:0 2px 0 rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.45);
+}
+.stack .under.u1{transform:translate(5px,7px)}
+.stack .under.u2{transform:translate(-4px,13px);background:#e9dec3}
+.stack .under.u1::before,.stack .under.u2::before{content:"";position:absolute;inset:0 0 auto;height:40px;background:inherit;transform:rotate(-.9deg);transform-origin:left}
+.sheet{
+  position:relative;z-index:2;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,255,255,.55), transparent 40%),
+    radial-gradient(circle at 90% 95%, rgba(150,110,50,.10), transparent 45%),
+    var(--paper);
+  box-shadow:0 1px 0 rgba(0,0,0,.1),0 22px 50px rgba(0,0,0,.5);
+  padding:44px 210px 56px 74px;
+  min-height:600px;
+}
+.sheet.thud{animation:thud .35s ease-out}
+@keyframes thud{0%{transform:translateY(0)}30%{transform:translateY(3px) rotate(.15deg)}100%{transform:none}}
+.flipper{
+  position:absolute;inset:0;z-index:5;background:var(--paper);
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  transform-origin:0 0;pointer-events:none;
+  animation:flip .75s cubic-bezier(.5,0,.75,0) forwards;
+}
+.flipper::after{content:"";position:absolute;left:74px;right:210px;top:120px;height:60%;
+  background:repeating-linear-gradient(transparent 0 15px, rgba(35,23,16,.13) 15px 17px)}
+@keyframes flip{
+  0%{transform:none;opacity:1}
+  100%{transform:translate(-30%,-55%) rotate(-24deg);opacity:0}
+}
+
+/* ---------- letterhead ---------- */
+.letterhead{display:grid;grid-template-columns:118px 1fr;gap:22px;align-items:center;padding-bottom:16px;border-bottom:3px double var(--ink)}
+.plate{margin:0;text-align:center}
+.plate figcaption{font-style:italic;font-size:12.5px;color:var(--ink-soft);line-height:1.2;margin-top:4px}
+.brayden{width:118px;height:auto;display:block}
+.firm{font-family:"IM Fell English SC",serif;font-size:38px;letter-spacing:.09em;line-height:1;margin:0}
+.firm-sub{font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.18em;font-size:15px;color:var(--ink-soft);margin-top:8px}
+.firm-sub span{color:var(--rule);padding:0 .4em}
+.firm-addr{font-style:italic;font-size:14px;color:var(--ink-soft);margin-top:2px}
+
+/* ---------- document typography ---------- */
+.doc-title{font-family:"Cormorant SC",serif;font-weight:700;font-size:44px;letter-spacing:.02em;line-height:1;margin:28px 0 4px;transform:scaleX(.88);transform-origin:left}
+.doc-sub{font-style:italic;font-size:19px;color:var(--ink-soft);margin:0 0 6px}
+.meta{font-family:"Courier Prime",monospace;font-size:13px;color:var(--ink-soft);display:flex;gap:2px 18px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:10px}
+.clause{position:relative;margin:22px 0 0;display:grid;grid-template-columns:44px 1fr;gap:0 6px}
+.clause>.no{font-family:"Cormorant SC",serif;font-weight:700;font-size:20px;line-height:1.35}
+.clause h3{font-family:"Cormorant SC",serif;font-weight:700;font-size:20px;letter-spacing:.06em;margin:0 0 2px;line-height:1.35}
+.clause p{margin:0 0 8px}
+.sub{display:grid;grid-template-columns:44px 1fr;margin:10px 0 0;position:relative}
+.sub .no{font-family:"Cormorant SC",serif;font-weight:700}
+.sub em.term{font-style:normal;font-family:"Cormorant SC",serif;font-weight:700;letter-spacing:.05em}
+sup{font-size:.62em;line-height:0}
+.footnotes{margin-top:34px;border-top:1px solid var(--ink);width:55%;padding-top:6px;font-size:14px;color:var(--ink-soft)}
+.footnotes p{margin:0 0 3px}
+.colophon{margin-top:26px;text-align:center;font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.12em;font-size:13px;color:var(--ink-soft);border-top:3px double var(--rule);padding-top:10px}
+.colophon a{text-decoration-color:var(--rule)}
+
+/* ledger table */
+.ledger{width:100%;border-collapse:collapse;font-size:16px;margin:6px 0 4px}
+.ledger th{font-family:"Cormorant SC",serif;font-weight:700;letter-spacing:.06em;text-align:left;border-bottom:1px solid var(--ink);padding:3px 8px 3px 0;font-size:15px}
+.ledger td{border-bottom:1px dotted var(--rule);padding:4px 8px 4px 0;vertical-align:top}
+.ledger td.q{font-style:italic}
+.ledger .num{font-variant-numeric:oldstyle-nums;white-space:nowrap}
+
+/* ---------- red pen ---------- */
+.m{ /* margin annotation, desktop */
+  position:absolute;right:-196px;width:178px;
+  font-family:"Permanent Marker",cursive;color:var(--red);
+  font-size:17px;line-height:1.15;transform:rotate(-4deg);
+  opacity:0;transition:opacity .35s, transform .35s;
+}
+.m.small{font-family:"Caveat Brush",cursive;font-size:21px;line-height:1.05}
+.m.show,.pen-on .m{opacity:1}
+.m .arrow{position:absolute;left:-58px;top:4px;width:60px;height:34px;overflow:visible}
+.ink{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400)}
+.show .draw,.pen-on .draw,.draw.show,#s-pitch.on .circled .draw{animation:drawin .7s ease-out forwards}
+@keyframes drawin{to{stroke-dashoffset:0}}
+.circled{position:relative;display:inline-block;white-space:nowrap}
+.circled>svg{position:absolute;left:-14%;top:-30%;width:128%;height:160%;overflow:visible;pointer-events:none}
+.doodle{position:absolute;width:46px;height:60px;opacity:.9}
+.scrawl-inline{font-family:"Caveat Brush",cursive;color:var(--red);font-size:22px;line-height:1}
+
+/* ---------- pitch input ---------- */
+.statement{margin:8px 0 2px;position:relative}
+.statement label{display:block;font-style:italic;font-size:15px;color:var(--ink-soft)}
+.typeline{
+  width:100%;border:0;background:transparent;outline:none;
+  font-family:"Courier Prime",monospace;font-size:20px;color:#1d1a3a;
+  padding:10px 2px 6px;
+  border-bottom:2px dotted var(--ink);
+  caret-color:var(--red);
+}
+.typeline::placeholder{color:#a8977b;font-style:italic}
+.sig-hint{display:flex;justify-content:space-between;font-family:"Cormorant SC",serif;font-weight:600;font-size:13px;letter-spacing:.1em;color:var(--ink-soft);margin-top:3px}
+.pen-btn{
+  margin-top:18px;display:inline-flex;align-items:center;gap:12px;
+  font-family:"EB Garamond",serif;font-style:italic;font-size:21px;
+  color:#f3ead4;background:#14112a;border:0;cursor:pointer;
+  padding:11px 24px 11px 16px;border-radius:2px;
+  box-shadow:0 2px 0 #000, 0 6px 14px rgba(20,17,42,.35);
+  transition:transform .1s;
+}
+.pen-btn:hover{transform:translateY(-1px)}
+.pen-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #000}
+.pen-btn svg{width:38px;height:18px}
+.pen-btn.quiet{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--ink);font-size:18px;padding:8px 16px}
+.pen-btn.quiet svg{display:none}
+.pen-btn.green{background:#173d26}
+
+/* ---------- screens ---------- */
+.screen{display:none}
+.screen.on{display:block;animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* diligence */
+.counter{
+  position:absolute;right:-196px;top:0;width:170px;text-align:right;
+  font-family:"Courier Prime",monospace;font-size:12px;color:var(--ink-soft);
+  border-right:3px solid var(--red);padding-right:10px;
+}
+.counter b{display:block;font-size:30px;color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
+.counter .mt{margin-top:12px}
+.counter .mt b{color:var(--red)}
+.now{font-family:"Courier Prime",monospace;font-size:15px;color:var(--ink-soft);margin:6px 0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now span{color:var(--ink)}
+.exh{font-family:"Cormorant SC",serif;font-weight:700;font-size:21px;letter-spacing:.06em;margin:20px 0 4px}
+.exh small{font-family:"EB Garamond",serif;font-weight:400;font-style:italic;letter-spacing:0;font-size:15px;color:var(--ink-soft)}
+.comps{width:100%;border-collapse:collapse;font-size:16px}
+.comps th{font-family:"Cormorant SC",serif;font-weight:700;letter-spacing:.06em;text-align:left;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 10px 4px 0;font-size:14.5px}
+.comps td{padding:6px 10px 6px 0;border-bottom:1px dotted var(--rule);vertical-align:top}
+.comps td.v{font-variant-numeric:oldstyle-nums tabular-nums;text-align:right}
+.comps td.d{font-family:"Courier Prime",monospace;font-size:14px;white-space:nowrap}
+.comps td.t{font-style:italic}
+.comps td.n a{font-weight:600;text-decoration:none;border-bottom:1px solid var(--rule)}
+.comps tr.typing td{font-family:"Courier Prime",monospace;font-size:14px;font-style:normal}
+.comps tr{position:relative}
+.dil-notes{position:static}
+.dil-notes .m{top:auto}
+.skip{margin-top:22px;background:none;border:0;font-family:"Courier Prime",monospace;font-size:13px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;padding:0}
+
+/* ---------- verdict ---------- */
+.verdict{position:relative}
+.stamp{
+  position:absolute;right:-150px;top:-6px;z-index:4;
+  display:flex;flex-direction:column;align-items:center;
+  color:var(--red);border:5px solid currentColor;border-radius:12px;
+  padding:4px 20px 6px;
+  box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 6px currentColor;
+  transform:rotate(-13deg);opacity:0;mix-blend-mode:multiply;
+  filter:url(#stampInk);pointer-events:none;
+}
+.stamp .big{font-family:"Bebas Neue",sans-serif;font-size:96px;line-height:.9;letter-spacing:.07em;padding-top:6px}
+.stamp .small{font-family:"Courier Prime",monospace;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.stamp.green{color:var(--green)}
+.stamp.slam{animation:slam .42s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes slam{
+  0%{opacity:0;transform:rotate(-13deg) scale(2.8)}
+  55%{opacity:.95;transform:rotate(-13deg) scale(.93)}
+  100%{opacity:.86;transform:rotate(-13deg) scale(1)}
+}
+.amount-block{margin:6px 0 4px}
+.tier{font-family:"Cormorant SC",serif;font-weight:700;letter-spacing:.14em;font-size:16px;color:var(--ink-soft);position:relative;display:inline-block}
+.amount{font-family:"EB Garamond",serif;font-weight:500;font-size:clamp(30px,6.4vw,54px);line-height:1.05;letter-spacing:-.01em;position:relative;display:inline-block;margin-top:8px}
+.amount .extra{font-style:italic;font-weight:400;font-size:.55em;letter-spacing:0}
+.strike{position:absolute;left:-4%;top:35%;width:108%;height:40%;overflow:visible;pointer-events:none}
+.rewrite{position:absolute;left:8%;top:-.9em;font-family:"Permanent Marker",cursive;color:var(--red);font-size:.9em;transform:rotate(-5deg);white-space:nowrap;opacity:0}
+.tier .rewrite{font-size:1.25em;top:-1.05em;letter-spacing:0}
+.repitched .rewrite{animation:penIn .45s .5s both}
+@keyframes penIn{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.tier,.amount{transition:margin .4s ease}
+.repitched .tier{margin-top:1.3em}
+.repitched .amount{margin-top:.95em}
+.says{font-style:italic;margin-top:4px}
+.remark{font-size:19px;font-style:italic;border-left:2px solid var(--rule);padding-left:12px;margin:6px 0}
+.chart{width:100%;height:auto;display:block;margin-top:4px}
+.chart .yr{font-family:"EB Garamond",serif;font-size:13px;fill:var(--ink-soft)}
+.chart .yr.pk{fill:var(--ink);font-weight:600}
+.chart .grid{stroke:var(--rule);stroke-width:.6;stroke-dasharray:2 3}
+.chart .base{stroke:var(--ink);stroke-width:1}
+.chart .line{fill:none;stroke:var(--ink);stroke-width:1.6}
+.chart .gl{font-family:"EB Garamond",serif;font-size:12px;fill:var(--ink-soft)}
+.caption{font-size:14px;font-style:italic;color:var(--ink-soft);margin-top:2px}
+.legal{font-size:17px}
+.legal .plain{display:block;font-size:15px;color:var(--ink-soft);font-style:italic;margin-top:2px}
+
+/* stapled printout */
+.printout{
+  position:relative;margin:26px 0 8px 10px;max-width:520px;
+  background:#fbfaf6;padding:26px 26px 22px;
+  font-family:"Courier Prime",monospace;font-size:14.5px;line-height:1.55;color:#222;
+  box-shadow:0 1px 1px rgba(0,0,0,.15),4px 8px 18px rgba(60,40,20,.25);
+  transform:rotate(-1.2deg);
+  background-image:repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.012) 3px 4px);
+}
+.printout .hdr{border-bottom:1px solid #999;padding-bottom:8px;margin-bottom:10px;font-size:13px;color:#555}
+.printout .hdr div{white-space:normal}
+.staple{position:absolute;top:10px;left:-8px;width:44px;height:6px;border-radius:2px;
+  background:linear-gradient(#e6e6e6,#8d8d8d);transform:rotate(-38deg);
+  box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.staple::after{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px;background:rgba(0,0,0,.18)}
+.printout .p-foot{margin-top:12px;font-size:12px;color:#777;border-top:1px dashed #bbb;padding-top:6px}
+
+/* press clipping */
+.clipping{
+  position:relative;margin:22px 0 6px;max-width:470px;
+  background:#e9e3d2;color:#1a1a1a;padding:22px 22px 26px;
+  font-family:"EB Garamond",serif;
+  clip-path:polygon(0 2%,6% 0,13% 1.5%,22% 0,31% 1.2%,40% .2%,52% 1.8%,61% .4%,70% 1.6%,81% 0,90% 1.4%,100% .3%,99.4% 22%,100% 48%,99.2% 74%,100% 99%,90% 97.8%,79% 100%,68% 98.4%,57% 100%,46% 98%,34% 99.6%,23% 97.9%,12% 99.8%,0 98.3%,.7% 70%,0 45%,.8% 20%);
+  transform:rotate(1.3deg);
+  filter:drop-shadow(3px 6px 8px rgba(50,30,10,.3));
+  display:none;
+}
+.clipping.on{display:block;animation:fadein .4s}
+.clipping .mast{font-family:"IM Fell English SC",serif;font-size:13px;letter-spacing:.2em;border-bottom:1px solid #1a1a1a;padding-bottom:4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.clipping h4{font-family:"Cormorant SC",serif;font-weight:700;font-size:25px;line-height:1.05;margin:10px 0 6px}
+.clipping p{margin:0;font-size:17px;column-count:1}
+.clipping .tag{font-family:"Courier Prime",monospace;font-size:13px;color:#555;margin-top:8px}
+
+/* signatures */
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.sig{position:relative}
+.sig .line{border-bottom:1px solid var(--ink);height:64px;position:relative}
+.sig .who{font-family:"Cormorant SC",serif;font-weight:600;letter-spacing:.08em;font-size:14px;margin-top:3px}
+.sig .who i{font-family:"EB Garamond";font-weight:400;letter-spacing:0;color:var(--ink-soft)}
+.hoof{position:absolute;left:4px;bottom:2px;width:170px;height:64px;color:#1b2440}
+.x-here{position:absolute;left:0;bottom:6px;font-family:"Caveat Brush",cursive;color:var(--red);font-size:24px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.copied{font-family:"Caveat Brush",cursive;color:var(--red);font-size:22px;opacity:0;transition:opacity .25s;transform:rotate(-3deg)}
+.copied.on{opacity:1}
+
+/* ---------- Brayden expressions ---------- */
+.brayden .e,.brayden .pr{display:none}
+.brayden[data-exp="hyped"] .e-hyped,
+.brayden[data-exp="bored"] .e-bored,
+.brayden[data-exp="horrified"] .e-horrified,
+.brayden[data-exp="scheming"] .e-scheming{display:inline}
+.brayden[data-exp="hyped"] .pr-latte,.brayden[data-exp="horrified"] .pr-latte{display:inline}
+.brayden[data-exp="bored"] .pr-phone{display:inline}
+.brayden[data-exp="scheming"] .pr-steeple{display:inline}
+.brayden .cone{transform-origin:114px 84px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.brayden[data-exp="horrified"] .cone{transform:rotate(24deg)}
+.brayden[data-exp="hyped"] .cone{transform:rotate(-4deg)}
+.brayden[data-exp="horrified"] .pr-latte{transform:rotate(18deg);transform-origin:158px 214px}
+.brayden .scroll-lines{animation:scrolly 1.2s linear infinite}
+@keyframes scrolly{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+
+.footer-desk{margin-top:28px;text-align:center;font-family:"Caveat Brush",cursive;color:#d9c6a3;font-size:20px;opacity:.85}
+
+/* ---------- phone ---------- */
+@media (max-width:860px){
+  .sheet{padding:30px 22px 40px}
+  .flipper::after{left:22px;right:22px}
+  .m,.counter{position:relative;right:auto;top:auto !important;width:auto;display:block;margin:8px 0 4px 10px;transform:rotate(-1.5deg)}
+  .m .arrow{display:none}
+  .clause>.m,.sub>.m{grid-column:1/-1}
+  .note-row td{height:auto !important}
+  .counter{text-align:left;border-right:0;border-left:3px solid var(--red);padding:2px 0 2px 10px;transform:none;display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}
+  .counter .mt{margin-top:0}
+  .stamp{right:-6px;top:-18px}
+  .stamp .big{font-size:60px}
+  .stamp .small{font-size:9px}
+  .doodle{display:none}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .desk{padding:14px 8px 40px}
+  .folders{padding-left:8px;gap:4px}
+  .folders .label{display:none}
+  .folder .x{display:none}
+  .folder{font-size:12.5px;padding:8px 14px 9px}
+  .sheet{padding:22px 16px 32px;min-height:0}
+  .letterhead{grid-template-columns:78px 1fr;gap:12px}
+  .brayden{width:78px}
+  .plate figcaption{font-size:11px}
+  .firm{font-size:24px;letter-spacing:.05em}
+  .firm-sub{font-size:11.5px;letter-spacing:.1em}
+  .firm-addr{font-size:12.5px}
+  .doc-title{font-size:34px}
+  .doc-sub{font-size:17px}
+  .clause{grid-template-columns:30px 1fr}
+  .sub{grid-template-columns:34px 1fr}
+  .ledger{font-size:14.5px}
+  .ledger th:nth-child(2),.ledger td:nth-child(2){white-space:normal}
+  .comps thead{display:none}
+  .comps,.comps tbody,.comps tr,.comps td{display:block;width:100%}
+  .comps tr{border-bottom:1px dotted var(--rule);padding:6px 0}
+  .comps td{border:0;padding:0;text-align:left !important}
+  .comps td.r{display:none}
+  .comps td.d,.comps td.v{display:inline;width:auto;font-size:13px}
+  .comps td.v::before{content:" · ";}
+  .comps td.v::after{content:" votes"}
+  .stamp{right:-4px;top:-62px;padding:2px 12px 4px}
+  .stamp .big{font-size:46px}
+  .stamp .small{font-size:8px;letter-spacing:.06em}
+  .sigs{grid-template-columns:1fr;gap:18px}
+  .printout{margin-left:0;padding:20px 16px 16px;font-size:13.5px}
+  .clipping{padding:18px 16px 22px}
+  .pen-btn{font-size:19px}
+  .footnotes{width:100%}
+  .typeline{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- shared defs: stamp ink texture, doodle cone -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="stampInk" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="holes"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in" result="speckled"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="warp"/>
+      <feDisplacementMap in="speckled" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="cone-doodle" viewBox="0 0 46 60">
+      <path class="ink" style="stroke-width:2.2" d="M23 4 L9 46 M23 4 L37 46 M5 47 C14 51 32 51 41 47 L41 53 C30 57 16 57 5 53 Z M14 32 C19 34 27 34 32 32 M18 20 C21 21 25 21 28 20"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="desk">
+
+  <nav class="folders" aria-label="Demo pitches">
+    <span class="label">demo folders →</span>
+    <button class="folder" data-demo="A"><b>A</b> · Hydration<span class="x"> app</span></button>
+    <button class="folder" data-demo="B"><b>B</b> · Grandma<span class="x"> tiffins</span></button>
+    <button class="folder ghost" id="restart">Blank sheet</button>
+  </nav>
+
+  <div class="stack" id="stack">
+    <div class="under u2"></div>
+    <div class="under u1"></div>
+
+    <article class="sheet" id="sheet">
+
+      <!-- LETTERHEAD -->
+      <header class="letterhead">
+        <figure class="plate">
+          <svg class="brayden" id="brayden" data-exp="bored" viewBox="0 0 200 240" role="img" aria-label="Engraved portrait of Brayden, a horse with a traffic cone taped to his forehead, wearing a fleece vest">
+            <defs>
+              <pattern id="hz" width="3" height="3" patternUnits="userSpaceOnUse"><line x1="0" y1="1.5" x2="3" y2="1.5" stroke="#2a1b12" stroke-width=".45"/></pattern>
+              <pattern id="h1" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="4" stroke="#2a1b12" stroke-width=".75"/></pattern>
+              <pattern id="h2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="3" stroke="#2a1b12" stroke-width=".8"/></pattern>
+              <pattern id="h3" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#2a1b12" stroke-width="1"/></pattern>
+              <clipPath id="oval"><ellipse cx="100" cy="120" rx="90" ry="110"/></clipPath>
+            </defs>
+            <ellipse cx="100" cy="120" rx="96" ry="116" fill="none" stroke="#2a1b12" stroke-width="1.6"/>
+            <ellipse cx="100" cy="120" rx="91" ry="111" fill="#f5eedb" stroke="#2a1b12" stroke-width=".7"/>
+            <g clip-path="url(#oval)" stroke="#2a1b12" stroke-linejoin="round">
+              <rect x="0" y="0" width="200" height="240" fill="url(#hz)" stroke="none" opacity=".55"/>
+              <!-- head & neck -->
+              <path d="M58,232 C52,190 50,150 70,105 C76,90 80,80 84,70 L82,38 L98,64 C106,66 114,72 120,80 C135,100 155,130 168,150 C176,162 174,176 162,182 C150,188 138,184 128,176 C118,170 112,168 106,172 C104,190 108,212 116,232 Z" fill="#f5eedb" stroke-width="1.6"/>
+              <path d="M58,232 C52,190 50,150 70,105 C76,90 80,80 84,70 L82,38 L98,64 C106,66 114,72 120,80 C135,100 155,130 168,150 C176,162 174,176 162,182 C150,188 138,184 128,176 C118,170 112,168 106,172 C104,190 108,212 116,232 Z" fill="url(#h1)" stroke="none" opacity=".75"/>
+              <path d="M58,232 C52,190 50,150 70,105 C74,140 72,190 84,232Z" fill="url(#h3)" stroke="none"/>
+              <path d="M106,172 C112,160 122,150 138,150 C150,152 156,170 160,181 C150,188 138,184 128,176 C118,170 112,168 106,172Z" fill="url(#h3)" stroke="none"/>
+              <path d="M98,64 C104,70 108,76 110,84 C100,80 92,74 88,66Z" fill="url(#h2)" stroke="none"/>
+              <!-- ear inner -->
+              <path d="M85,44 L94,62 C90,60 87,58 85,56Z" fill="url(#h3)" stroke-width=".6"/>
+              <!-- mane -->
+              <g fill="none" stroke-width="1.3" stroke-linecap="round">
+                <path d="M84,72 C72,96 62,124 58,166"/><path d="M80,80 C68,104 60,130 57,180"/>
+                <path d="M86,70 C78,90 70,112 66,140"/><path d="M78,90 C66,112 58,140 56,200"/>
+                <path d="M88,70 C94,74 98,80 100,88" stroke-width="1"/><path d="M90,68 C98,72 104,78 106,86" stroke-width="1"/>
+              </g>
+              <!-- muzzle detail -->
+              <path d="M150,170 C156,176 162,178 166,176" fill="none" stroke-width="1"/>
+              <g class="e e-hyped"><ellipse cx="162" cy="160" rx="4.6" ry="2.8" fill="#2a1b12" transform="rotate(30 162 160)"/></g>
+              <g class="e e-bored"><ellipse cx="162" cy="160" rx="2.6" ry="1.5" fill="#2a1b12" transform="rotate(30 162 160)"/></g>
+              <g class="e e-horrified"><ellipse cx="162" cy="160" rx="3.6" ry="2.4" fill="#2a1b12" transform="rotate(30 162 160)"/><ellipse cx="160" cy="180" rx="5" ry="3" fill="#2a1b12"/></g>
+              <g class="e e-scheming"><ellipse cx="162" cy="160" rx="3" ry="1.6" fill="#2a1b12" transform="rotate(30 162 160)"/><path d="M146,178 C152,182 160,182 166,177" fill="none" stroke-width="1.4"/></g>
+              <!-- eyes -->
+              <g class="e e-hyped"><ellipse cx="114" cy="100" rx="6.5" ry="6" fill="#fff" stroke-width="1.3"/><circle cx="115.5" cy="100" r="2.4" fill="#2a1b12"/><path d="M105,90 C110,85 118,85 123,89" fill="none" stroke-width="1.4"/></g>
+              <g class="e e-bored"><path d="M107,101 C111,98 117,98 121,101 C117,104 111,104 107,101Z" fill="#fff" stroke-width="1.2"/><path d="M106,100 C111,99 117,99 122,100" fill="none" stroke-width="2.2"/><circle cx="115" cy="102" r="1.5" fill="#2a1b12"/></g>
+              <g class="e e-horrified"><ellipse cx="114" cy="100" rx="7" ry="7" fill="#fff" stroke-width="1.3"/><circle cx="114" cy="100" r="1.1" fill="#2a1b12"/><path d="M104,86 C110,80 119,81 124,86" fill="none" stroke-width="1.4"/></g>
+              <g class="e e-scheming"><path d="M107,101 C111,99 117,99 122,100 C117,103 111,103 107,101Z" fill="#fff" stroke-width="1.2"/><circle cx="117" cy="101" r="1.6" fill="#2a1b12"/><path d="M104,92 L123,97" fill="none" stroke-width="2"/></g>
+              <!-- earbud -->
+              <ellipse cx="91" cy="61" rx="3.2" ry="2.6" fill="#fff" stroke-width=".9"/><path d="M90,63 L87,73" stroke="#fff" stroke-width="2.4"/><path d="M90,63 L87,73" stroke-width=".5"/>
+              <!-- vest -->
+              <path d="M0,240 L0,212 C30,196 60,192 82,200 L130,200 C160,194 185,200 200,214 L200,240Z" fill="#f5eedb" stroke-width="1.5"/>
+              <path d="M0,240 L0,212 C30,196 60,192 82,200 L130,200 C160,194 185,200 200,214 L200,240Z" fill="url(#h2)" stroke="none"/>
+              <path d="M0,240 L0,212 C30,196 60,192 82,200 L130,200 C160,194 185,200 200,214 L200,240Z" fill="url(#h1)" stroke="none" opacity=".6"/>
+              <path d="M78,199 C86,210 96,214 106,214 C116,214 126,208 132,199" fill="#f5eedb" stroke-width="1.2"/>
+              <path d="M106,214 L106,240" stroke-width="1.4"/><path d="M104,216 L108,216 M104,222 L108,222 M104,228 L108,228 M104,234 L108,234" stroke-width=".6"/>
+              <rect x="122" y="222" width="22" height="10" fill="#f5eedb" stroke-width=".8"/>
+              <text x="133" y="230" font-family="Cormorant SC, serif" font-weight="700" font-size="8" text-anchor="middle" fill="#2a1b12" stroke="none">DMV</text>
+              <!-- cone, duct-taped -->
+              <g class="cone">
+                <path d="M99,80 L128,92 L127,97 L97,85Z" fill="#d9682a" stroke-width="1.2"/>
+                <path d="M102,78 L126,88 L128,30Z" fill="#e0742e" stroke-width="1.3"/>
+                <path d="M102,78 L126,88 L128,30Z" fill="url(#h1)" stroke="none" opacity=".8"/>
+                <path d="M114,76 L126,88 L128,30Z" fill="url(#h3)" stroke="none" opacity=".55"/>
+                <path d="M111.1,61.2 L126.7,67.7 L127,60.2 L114.5,55Z" fill="#f5eedb" stroke-width=".8"/>
+                <path d="M94,68 L102,64 L130,98 L122,102Z" fill="#cfc8ba" stroke-width="1"/>
+                <path d="M94,68 L102,64 L130,98 L122,102Z" fill="url(#h2)" stroke="none" opacity=".45"/>
+                <path d="M96,96 L124,70 L128,76 L101,101Z" fill="#cfc8ba" stroke-width="1"/>
+                <path d="M96,96 L124,70 L128,76 L101,101Z" fill="url(#hz)" stroke="none" opacity=".7"/>
+              </g>
+              <!-- props -->
+              <g class="pr pr-latte">
+                <path d="M150,240 L152,216 C152,210 166,210 166,216 L168,240Z" fill="url(#h2)" stroke-width="1.2"/>
+                <rect x="151" y="224" width="16" height="5" fill="#2a1b12"/><rect x="155" y="223" width="8" height="7" rx="1.5" fill="#f5eedb" stroke-width=".8"/>
+                <path d="M146,190 L172,190 L168,215 L150,215Z" fill="#fff" stroke-width="1.2"/>
+                <rect x="144" y="185" width="30" height="6" rx="1.5" fill="#f5eedb" stroke-width="1.1"/>
+                <rect x="149" y="199" width="20" height="8" fill="url(#h1)" stroke-width=".6"/>
+                <text x="159" y="205.5" font-family="Cormorant SC, serif" font-weight="700" font-size="6.5" text-anchor="middle" fill="#2a1b12" stroke="none">OAT</text>
+              </g>
+              <g class="pr pr-phone">
+                <path d="M150,240 L152,216 C152,210 166,210 166,216 L168,240Z" fill="url(#h2)" stroke-width="1.2"/>
+                <rect x="151" y="224" width="16" height="5" fill="#2a1b12"/><rect x="155" y="223" width="8" height="7" rx="1.5" fill="#f5eedb" stroke-width=".8"/>
+                <rect x="146" y="178" width="24" height="38" rx="3" fill="#2a1b12"/>
+                <rect x="149" y="182" width="18" height="30" fill="#f5eedb" stroke="none"/>
+                <svg x="149" y="182" width="18" height="30"><g class="scroll-lines" stroke-width=".9"><path d="M2,4 H16 M2,8 H12 M2,14 H16 M2,18 H10 M2,24 H16 M2,28 H13 M2,34 H16"/></g></svg>
+              </g>
+              <g class="pr pr-steeple">
+                <path d="M128,240 L146,198 L154,196 L148,240Z" fill="url(#h2)" stroke-width="1.2"/>
+                <path d="M176,240 L160,198 L152,196 L158,240Z" fill="url(#h2)" stroke-width="1.2"/>
+                <path d="M144,202 L146,194 L154,191 L153,199Z" fill="#2a1b12"/><path d="M162,202 L160,194 L152,191 L153,199Z" fill="#2a1b12"/>
+                <rect x="136" y="220" width="14" height="5" fill="#2a1b12" transform="rotate(-22 143 222)"/>
+              </g>
+            </g>
+          </svg>
+          <figcaption id="plate-cap">Brayden, Partner.<br>Currently: bored.</figcaption>
+        </figure>
+        <div>
+          <h1 class="firm">Dumb Money Ventures</h1>
+          <div class="firm-sub">We fund vibes.<span>·</span>Est. last Tuesday</div>
+          <div class="firm-addr">Brayden, Partner &amp; horse · reviewing 136,444 launches so you don't have to</div>
+        </div>
+      </header>
+
+      <!-- ================= SCREEN 1: PITCH ================= -->
+      <section class="screen on" id="s-pitch">
+        <h2 class="doc-title">Term Sheet</h2>
+        <p class="doc-sub">for a Proposed Investment in an Idea You Had in the Shower</p>
+        <div class="meta"><span>Ref. DMV/vibes/001</span><span>Non-binding. Non-sense.</span><span>Fake money only</span></div>
+
+        <div class="clause">
+          <span class="no">1.</span>
+          <div>
+            <h3>The Parties</h3>
+            <p>This term sheet is between <b>Dumb Money Ventures</b> (the “Fund”), acting through Brayden, Partner (the “Partner”), who is a horse, and you (the “Founder”).</p>
+          </div>
+          <div class="m small show" style="top:6px">he is a horse.<br>he is SO a horse.</div>
+        </div>
+
+        <div class="clause">
+          <span class="no">2.</span>
+          <div>
+            <h3>Due Diligence</h3>
+            <p>The Fund shall review <span class="circled">136,444 launches<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="ink draw" style="--len:1400;stroke-width:2.4" vector-effect="non-scaling-stroke" d="M8,22 C6,8 40,3 70,5 C95,7 99,20 92,30 C80,40 30,40 12,32 C4,28 6,18 20,12"/></svg></span> on Product Hunt, 2013 to 2026,<sup>1</sup> and shall offer a <i>larger</i> cheque the <i>fewer</i> of them resemble the Founder’s idea.</p>
+          </div>
+          <div class="m show" style="top:-6px">
+            <svg class="arrow" viewBox="0 0 60 34"><path class="ink draw" style="--len:90" d="M58,8 C40,2 20,6 4,22 M4,22 L14,22 M4,22 L6,12"/></svg>
+            i read ALL of them. (the titles)
+          </div>
+        </div>
+
+        <div class="clause">
+          <span class="no">3.</span>
+          <div>
+            <h3>Schedule of Cheques</h3>
+            <p>Funding is set by the numbers, not by the Partner’s mood:</p>
+            <table class="ledger">
+              <thead><tr><th>Tier</th><th>Range</th><th>The Partner says</th></tr></thead>
+              <tbody>
+                <tr><td>You owe ME money</td><td class="num">below $0</td><td class="q">“Bro, you’re paying for my latte.”</td></tr>
+                <tr><td>Lemonade Stand</td><td class="num">$0–50K</td><td class="q">“Here’s $40K and a vest.”</td></tr>
+                <tr><td>Friends &amp; Family</td><td class="num">$50K–500K</td><td class="q">“My cousin’s in.”</td></tr>
+                <tr><td>Seed</td><td class="num">$500K–5M</td><td class="q">“Okay okay OKAY.”</td></tr>
+                <tr><td>Series A</td><td class="num">$5M–50M</td><td class="q">“I’m calling my LPs from the bathroom.”</td></tr>
+                <tr><td>Unicorn</td><td class="num"><span class="circled">$1B<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="ink draw" style="--len:1400;stroke-width:2.2" vector-effect="non-scaling-stroke" d="M10,20 C8,6 50,2 80,6 C98,10 96,30 80,36 C50,42 8,36 6,22"/></svg></span></td><td class="q">“I searched 136,000 launches and found NOTHING.”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="m show" style="bottom:4px">
+            <svg class="arrow" viewBox="0 0 60 34" style="top:10px"><path class="ink draw" style="--len:90" d="M58,20 C40,26 20,24 4,14 M4,14 L12,20 M4,14 L14,10"/></svg>
+            PLEASE be this one
+          </div>
+          <svg class="doodle" style="left:-58px;top:40px;transform:rotate(-14deg)"><use href="#cone-doodle"/></svg>
+        </div>
+
+        <div class="clause">
+          <span class="no">4.</span>
+          <div>
+            <h3>Founder’s Statement</h3>
+            <p>The Founder shall state the idea in one (1) line. Adjectives may be held against the Founder.</p>
+            <form class="statement" id="pitch-form" autocomplete="off">
+              <label for="pitch">The Founder hereby proposes:</label>
+              <input class="typeline" id="pitch" maxlength="140" placeholder="an app that…" aria-label="Your one-line pitch">
+              <div class="sig-hint"><span>Founder’s idea, in one line</span><span id="chars">0 / 140</span></div>
+              <button class="pen-btn" type="submit">
+                <svg viewBox="0 0 38 18" aria-hidden="true"><path d="M0,9 L22,4 L22,14Z" fill="#c9a24b"/><path d="M22,4 L36,7 L36,11 L22,14Z" fill="#f3ead4"/><path d="M2,9 L18,9" stroke="#14112a" stroke-width="1"/><circle cx="14" cy="9" r="1.4" fill="#14112a"/></svg>
+                Submit for Diligence
+              </button>
+            </form>
+          </div>
+          <div class="m show" style="top:58px">
+            <svg class="arrow" viewBox="0 0 60 34"><path class="ink draw" style="--len:90" d="M58,6 C44,0 24,10 6,28 M6,28 L16,26 M6,28 L6,18"/></svg>
+            ONE line bro. ONE.
+          </div>
+          <div class="m small show" style="top:150px">is it AI? say it's AI</div>
+        </div>
+
+        <div class="clause">
+          <span class="no">S1.</span>
+          <div>
+            <h3>Schedule 1: Market Conditions</h3>
+            <p style="font-size:16px;color:var(--ink-soft)"><i>Launches per year mentioning the word, as read off the Partner’s phone.</i></p>
+            <table class="ledger">
+              <tbody>
+                <tr><td>NFT</td><td class="num">268 (2021) → 1 (2026)</td></tr>
+                <tr><td>Metaverse</td><td class="num">29 (2021) → 1 (2026)</td></tr>
+                <tr><td>Crypto</td><td class="num">451 (2022) → 28 (2026)</td></tr>
+                <tr><td>VR</td><td class="num">174 (2016) → 6 (2026)</td></tr>
+                <tr><td>“Uber for”</td><td class="num">23 (2014) → 0 since 2023</td></tr>
+                <tr><td>Vibe coding</td><td class="num">114 (2025) → 166 (2026)</td></tr>
+                <tr><td>AI agent</td><td class="num">193 (2024) → 783 (2025) → <span class="circled">2,060 (2026)<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="ink draw" style="--len:1400;stroke-width:2.2" vector-effect="non-scaling-stroke" d="M6,22 C4,6 50,2 82,6 C98,10 98,30 82,36 C50,42 4,36 8,18"/></svg></span></td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:15px;color:var(--ink-soft);margin-top:6px">Hottest since 2025, against the three years before: Menu Bar Apps 5.4x, Mac 4.6x, Open Source 3.6x, GitHub 3.2x.</p>
+          </div>
+          <div class="m small show" style="top:34px">NFT <s>268</s> → 1<br>LOL</div>
+          <div class="m show" style="top:178px">2,060!!!<br>bro is yours an agent??</div>
+        </div>
+
+        <div class="footnotes">
+          <p><sup>1</sup> 136,444 real launches. Brayden did not open any of them.</p>
+          <p><sup>2</sup> This draft only has two folders on the desk (A and B). Anything else you type gets filed under the closest one.</p>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN 2: DILIGENCE ================= -->
+      <section class="screen" id="s-dil">
+        <h2 class="doc-title" style="font-size:36px">Schedule of Diligence</h2>
+        <p class="doc-sub">in progress, allegedly · Re: “<span id="dil-pitch"></span>”</p>
+        <div class="clause" style="display:block">
+          <aside class="counter">
+            <div>Launches reviewed<b id="ctr">0</b>of 136,444</div>
+            <div class="mt">Look-alikes<b id="mctr">0</b></div>
+          </aside>
+          <p class="now">Now reading: <span id="ticker">opening folder…</span></p>
+          <div class="dil-notes" id="dil-notes"></div>
+          <h4 class="exh">Exhibit A <small>(draft, being typed by an intern who is also a horse)</small></h4>
+          <table class="comps" id="dil-table">
+            <thead><tr><th class="r">No.</th><th>Launch</th><th>Month</th><th style="text-align:right">Votes</th><th>Tagline</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button class="skip" id="skip">skip diligence (Brayden won’t notice)</button>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN 3: VERDICT ================= -->
+      <section class="screen" id="s-verdict"></section>
+
+      <div class="colophon">Fake money. Not advice. Brayden is a horse. · Launch data: Product Hunt, each comp links back.</div>
+    </article>
+  </div>
+
+  <p class="footer-desk">(desk belongs to Brayden. so does the latte.)</p>
+</div>
+
+<script>
+const PH = n => 'https://www.producthunt.com/search?q=' + encodeURIComponent(n);
+
+const DATA = {
+  A: {
+    pitch: 'An app that reminds you to drink water',
+    matches: 87,
+    matchNum: 'eighty-seven (87)', matchRest: 'matching launches',
+    tier: 'Lemonade Stand', amount: '$40,000', extra: '+ one (1) fleece vest',
+    says: 'Here’s $40K and a vest.',
+    stamp: 'PASS', stampSmall: '87 got there first', ink: 'red',
+    face: 'horrified', faceCap: 'horrified.',
+    comps: [
+      ['Waterful','2021-03',225,'Turn daily hydration into a fun habit'],
+      ['Daily Water Reminder','2025-09',174,'Hydration tracker for iOS & watchOS'],
+      ['Hydrate [Beta]','2017-07',144,'A water intake app for iOS'],
+      ['Waterllama','2019-12',117,'Drink water reminder & tracker. Stay hydrated & happy!'],
+      ['Hydrate NOW','2017-09',80,'Drink water, end hangovers.'],
+    ],
+    curve: [2,5,5,5,9,10,9,15,7,5,2,4,9],
+    amountNote: 'Bro. 87 people built this. That’s not a market, that’s a group chat.',
+    rowNote: { i:3, text:'Waterllama already has a LLAMA, bro. You’re not even the first animal.' },
+    dilNotes: ['wait, is it AI?', 'a LLAMA?? bro??', 'LOL. 87.'],
+    remarks: ['Bro. 87 people built this. That’s not a market, that’s a group chat.',
+              'Peak hydration was 2021. 15 launches. You’re late to the water cooler.'],
+    conds: [
+      ['Kill','The Founder shall forthwith cease and desist from building reminder notifications, the same having been built by each and every one of the eighty-seven (87) existing launches, notwithstanding the Founder’s feelings.','Kill: reminder notifications. All 87 already have them.','ALL 87 bro'],
+      ['Steal','The Founder is hereby licensed to borrow, without attribution, the approach of Waterful (225 votes, the top-voted comp), namely the conversion of drinking water into a game-like habit.','Steal: what Waterful did. It turned drinking water into a game-like habit.',''],
+      ['Pivot','In lieu of reminding persons, the Company shall remind teams, by way of an office water-cooler leaderboard.<sup>3</sup>','Pivot: remind teams, not people.','THIS one. re-pitch w/ this'],
+      ['Joke clause','The Founder must stop saying “disrupt hydration.” Any breach shall be remedied by one (1) awkward silence, to be observed by all parties.','The Founder must stop saying “disrupt hydration”.','PLEASE'],
+    ],
+    re: { amount: '$250K', tier: 'Friends & Family', says: 'My cousin’s in.' },
+  },
+  B: {
+    pitch: 'Grandmothers cook office lunches, delivered as a weekly tiffin subscription',
+    matches: 5,
+    matchNum: 'five (5)', matchRest: 'close lookalikes',
+    tier: 'Seed', amount: '$1.8M', extra: '',
+    says: 'Okay okay OKAY.',
+    stamp: 'FUNDED', stampSmall: 'only 5 lookalikes', ink: 'green',
+    face: 'hyped', faceCap: 'hyped. nostrils flared.',
+    comps: [
+      ['Homemade','2016-01',192,'Buy unique Homemade food from local cooks'],
+      ['Airbnb Cooking Experiences','2019-11',158,'Cook and eat meals with locals who treat you like family'],
+      ['Nonna MarIA','2023-07',156,'The first AI-powered Italian grandma'],
+      ['Feast','2019-09',90,'Home cooking delivered straight to your door'],
+      ['CookApp','2014-06',79,'Introducing the ‘Meet & Eat’: Airbnb meets homemade meals.'],
+    ],
+    amountNote: 'Only FIVE? And one’s an AI grandma? Okay okay OKAY.',
+    rowNote: { i:0, text:'Homemade tried random home cooks in 2016. You’ve got GRANDMAS. That’s a brand.' },
+    dilNotes: ['wait, is it AI?', 'an AI GRANDMA??', 'only FIVE?'],
+    remarks: ['Only FIVE? And one’s an AI grandma? Okay okay OKAY.',
+              'Homemade tried random home cooks in 2016. You’ve got GRANDMAS. That’s a brand.'],
+    conds: [
+      ['Kill','The Company shall not operate a marketplace of random home cooks, Homemade having attempted precisely that in 2016, with the results therein described.','Kill: a marketplace of random home cooks. Homemade tried that in 2016.',''],
+      ['Steal','The Company may appropriate the central insight of Nonna MarIA, to wit: that the grandmother is the brand.','Steal: Nonna MarIA made the grandma the brand.','GRANDMA = BRAND'],
+      ['Pivot','The Company shall sell office subscriptions and not one-off orders, recurring revenue being, in the Partner’s words, “the good kind.”','Pivot: office subscriptions, not one-off orders.','re-pitch w/ this'],
+      ['Joke clause','The Partner shall receive free lunch on Fridays, in perpetuity, public holidays included, and shall not be asked to bring a box back.','Brayden gets free lunch on Fridays.','FRIDAYS. non negotiable'],
+    ],
+    re: { amount: '$6M', tier: 'Series A', says: 'I’m calling my LPs from the bathroom.' },
+  }
+};
+
+const TICKER = [
+  'Waterful · 2021-03','Homemade · 2016-01','NFT · 268 launches in 2021','Hydrate [Beta] · 2017-07',
+  'Crypto · 451 launches in 2022','Nonna MarIA · 2023-07','VR · 174 launches in 2016','Waterllama · 2019-12',
+  '“Uber for” · 23 launches in 2014','Feast · 2019-09','Metaverse · 29 launches in 2021','Hydrate NOW · 2017-09',
+  'AI agent · 2,060 launches in 2026','CookApp · 2014-06','Vibe coding · 166 launches in 2026','Daily Water Reminder · 2025-09',
+  'Airbnb Cooking Experiences · 2019-11','Menu Bar Apps · 5.4x since 2025'
+];
+
+const $ = s => document.querySelector(s);
+const sheet = $('#sheet'), stack = $('#stack'), brayden = $('#brayden'), cap = $('#plate-cap');
+let run = 0; // cancels stale timelines
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+function face(exp, text){
+  brayden.dataset.exp = exp;
+  cap.innerHTML = 'Brayden, Partner.<br>Currently: ' + text;
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo({top: Math.max(0, stack.offsetTop - 10), behavior: 'smooth'});
+}
+function pickPitch(text){
+  return /grand|nani|tiffin|lunch|cook|meal|food/i.test(text) ? 'B' : 'A';
+}
+
+/* ---------- pitch input ---------- */
+const input = $('#pitch');
+input.addEventListener('input', () => { $('#chars').textContent = input.value.length + ' / 140'; });
+input.addEventListener('focus', () => face('scheming', 'scheming.'));
+input.addEventListener('blur', () => { if ($('#s-pitch').classList.contains('on')) face('bored', 'bored.'); });
+
+async function typeInto(el, text, speed, my){
+  el.value = '';
+  for (const ch of text){
+    if (my !== run) return;
+    el.value += ch; el.dispatchEvent(new Event('input'));
+    await wait(speed + Math.random()*speed);
+  }
+}
+
+$('#pitch-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = input.value.trim();
+  if (!t){ demo('A'); return; }
+  diligence(pickPitch(t), t);
+});
+
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => demo(b.dataset.demo)));
+$('#restart').addEventListener('click', reset);
+
+function reset(){
+  run++;
+  input.value=''; input.dispatchEvent(new Event('input'));
+  face('bored','bored.');
+  show('s-pitch');
+}
+
+async function demo(key){
+  const my = ++run;
+  show('s-pitch');
+  face('scheming','scheming.');
+  await wait(350);
+  input.scrollIntoView({behavior:'smooth', block:'center'});
+  await wait(350);
+  await typeInto(input, DATA[key].pitch, 22, my);
+  if (my !== run) return;
+  await wait(450);
+  diligence(key, DATA[key].pitch, my);
+}
+
+/* ---------- diligence ---------- */
+function flipPage(){
+  const f = document.createElement('div');
+  f.className = 'flipper';
+  stack.appendChild(f);
+  setTimeout(() => f.remove(), 800);
+}
+function note(text, top, cls){
+  const n = document.createElement('div');
+  n.className = 'm ' + (cls || '');
+  n.style.top = top + 'px';
+  n.textContent = text;
+  $('#dil-notes').appendChild(n);
+  requestAnimationFrame(() => n.classList.add('show'));
+}
+function rowHTML(c, i, key){
+  return `<td class="r">${i+1}.</td><td class="n"><a href="${PH(c[0])}" target="_blank" rel="noopener">${esc(c[0])}</a></td><td class="d">${c[1]}</td><td class="v">${c[2]}</td><td class="t">“${esc(c[3])}”</td>`;
+}
+
+async function diligence(key, text, my){
+  my = my || ++run;
+  if (my !== run) return;
+  const d = DATA[key];
+  $('#dil-pitch').textContent = text;
+  $('#dil-notes').innerHTML = '';
+  const tb = $('#dil-table tbody'); tb.innerHTML = '';
+  $('#ctr').textContent = '0'; $('#mctr').textContent = '0';
+  show('s-dil');
+  face('bored','pretending to read.');
+  flipPage();
+
+  const T = 4200, t0 = performance.now();
+  let tick = 0;
+  (function loop(now){
+    if (my !== run) return;
+    const p = Math.min(1, (now - t0) / (T - 600));
+    const e = 1 - Math.pow(1 - p, 3);
+    $('#ctr').textContent = Math.round(136444 * e).toLocaleString('en-US');
+    $('#mctr').textContent = Math.round(d.matches * Math.min(1, e * 1.08));
+    if (p < 1) requestAnimationFrame(loop);
+  })(t0);
+  const tickTimer = setInterval(() => {
+    if (my !== run) return clearInterval(tickTimer);
+    $('#ticker').textContent = TICKER[tick++ % TICKER.length];
+  }, 120);
+  const flipTimer = setInterval(() => { if (my !== run) return clearInterval(flipTimer); flipPage(); }, 760);
+
+  const done = () => { clearInterval(tickTimer); clearInterval(flipTimer); };
+  $('#skip').onclick = () => { done(); run++; verdict(key, run); };
+
+  await wait(650); if (my !== run) return done();
+  face('hyped','HYPED.'); note(d.dilNotes[0], 120);
+
+  for (let i = 0; i < d.comps.length; i++){
+    if (my !== run) return done();
+    const c = d.comps[i];
+    const tr = document.createElement('tr'); tr.className = 'typing';
+    tr.innerHTML = `<td class="r">${i+1}.</td><td class="n"></td><td class="d"></td><td class="v"></td><td class="t"></td>`;
+    tb.appendChild(tr);
+    const cells = tr.querySelectorAll('td');
+    const name = c[0];
+    for (let k = 1; k <= name.length; k += 2){ cells[1].textContent = name.slice(0,k); await wait(14); }
+    cells[1].textContent = name; cells[2].textContent = c[1]; cells[3].textContent = c[2];
+    cells[4].textContent = '“' + c[3] + '”';
+    await wait(170);
+    tr.className = ''; tr.innerHTML = rowHTML(c, i, key);
+    if (i === 1){ face('horrified', 'horrified.'); note(d.dilNotes[1], 230, 'small'); }
+    await wait(260);
+  }
+  await wait(380); if (my !== run) return done();
+  face(d.face, d.faceCap); note(d.dilNotes[2], 330);
+  await wait(900);
+  done();
+  if (my !== run) return;
+  verdict(key, my);
+}
+
+/* ---------- verdict ---------- */
+function circle(len){
+  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="ink draw" style="--len:${len||1400};stroke-width:2.4" vector-effect="non-scaling-stroke" d="M8,22 C6,8 40,3 70,5 C95,7 99,20 92,30 C80,40 30,40 12,32 C4,28 6,18 20,12"/></svg>`;
+}
+function strikeSVG(){
+  return `<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none"><path class="ink draw" style="--len:1400;stroke-width:3" vector-effect="non-scaling-stroke" d="M0,12 C20,6 40,14 60,8 C75,4 90,12 100,6 M4,16 C30,10 60,16 98,10"/></svg>`;
+}
+
+function chartSVG(vals){
+  const W=600,H=250,L=40,R=22,Tp=24,B=210, max=16;
+  const x = i => L + i*((W-L-R)/(vals.length-1));
+  const y = v => B - v/max*(B-Tp);
+  let grid='', labels='';
+  [0,5,10,15].forEach(v => {
+    grid += `<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="gl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  });
+  vals.forEach((v,i) => {
+    const yr = 2014 + i;
+    if (yr % 2 === 0 || yr === 2021) labels += `<text class="yr${yr===2021?' pk':''}" x="${x(i)}" y="${B+20}" text-anchor="middle">${yr}</text>`;
+  });
+  const pts = vals.map((v,i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const area = `M${x(0)},${B} L${pts.join(' L')} L${x(vals.length-1)},${B} Z`;
+  const dots = vals.map((v,i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i===7?3.6:2.4}" fill="${i===7?'#231710':'#f5eedb'}" stroke="#231710" stroke-width="1.2"/>`).join('');
+  const px = x(7), py = y(15);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Launches per year from 2014 to 2026, peaking at 15 in 2021">
+    <defs><pattern id="ch-h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#231710" stroke-width=".6"/></pattern></defs>
+    ${grid}
+    <path d="${area}" fill="url(#ch-h)" opacity=".45"/>
+    <line class="base" x1="${L}" x2="${W-R}" y1="${B}" y2="${B}"/>
+    <path class="line draw" style="--len:900" d="M${pts.join(' L')}"/>
+    ${dots}${labels}
+    <g class="pen">
+      <ellipse class="ink draw" style="--len:160;stroke-width:2.6" cx="${px}" cy="${py+2}" rx="21" ry="15" transform="rotate(-8 ${px} ${py})"/>
+      <path class="ink draw" style="--len:80;stroke-width:2.4" d="M${px-36},${py+20} C${px-31},${py+12} ${px-28},${py+8} ${px-23},${py+4} M${px-23},${py+4} l-9,0 M${px-23},${py+4} l-1,9"/>
+      <text x="${px-42}" y="${py+4}" text-anchor="end" font-family="Permanent Marker" font-size="17" fill="#c42419">PEAK HYDRATION: 2021</text>
+      <text x="${px-42}" y="${py+25}" text-anchor="end" font-family="Caveat Brush" font-size="19" fill="#c42419">15 launches. you’re late</text>
+      <text x="${px-42}" y="${py+44}" text-anchor="end" font-family="Caveat Brush" font-size="19" fill="#c42419">to the water cooler.</text>
+    </g>
+  </svg>`;
+}
+
+function verdict(key, my){
+  if (my !== run) return;
+  const d = DATA[key];
+  const A = key === 'A';
+  const rows = d.comps.map((c,i) => {
+    const rn = d.rowNote.i === i ? `<div class="m small" data-pen style="top:-4px">${esc(d.rowNote.text)}</div>` : '';
+    return `<tr>${rowHTML(c,i,key)}</tr>` + (rn ? `<tr class="note-row"><td colspan="5" style="padding:0;border:0;position:relative;height:0">${rn}</td></tr>` : '');
+  }).join('');
+
+  const conds = d.conds.map((c,i) => `
+    <div class="sub">
+      <span class="no">4.${i+1}</span>
+      <div class="legal"><em class="term">${c[0]}.</em> ${c[1]}<span class="plain">In plain words: ${esc(c[2])}</span></div>
+      ${c[3] ? `<div class="m" data-pen style="top:0">${esc(c[3])}</div>` : ''}
+    </div>`).join('');
+
+  const exhibitB = A ? `
+      <h4 class="exh">Exhibit B: The Vibe Curve <small>(launches per year, 2014–2026)</small></h4>
+      ${chartSVG(d.curve)}
+      <p class="caption">All 87 launches, plotted by year. Source: Product Hunt.</p>` : '';
+
+  const next = A ? `
+    <div class="clause">
+      <span class="no">5.</span>
+      <div>
+        <h3>Correspondence</h3>
+        <p>The Partner’s formal decline is stapled hereto and forms part of this sheet, emotionally.</p>
+        <div class="printout" id="email">
+          <span class="staple"></span>
+          <div class="hdr">
+            <div>From: Brayden, Partner, Dumb Money Ventures</div>
+            <div>To: The Founder</div>
+            <div>Re: ${esc(d.pitch)}</div>
+          </div>
+          <div id="email-body">Hey! Loved meeting you. Super impressed with your energy. Unfortunately it’s not a fit for our thesis right now (87 people got there first), but let’s 100% stay in touch.<br><br>Sent from my Vision Pro.<br>— Brayden, Partner, Dumb Money Ventures</div>
+          <div class="p-foot">Printed 1 of 1 · toner: low · vibes: lower</div>
+        </div>
+        <div class="actions">
+          <button class="pen-btn" id="repitch"><svg viewBox="0 0 38 18" aria-hidden="true"><path d="M0,9 L22,4 L22,14Z" fill="#c9a24b"/><path d="M22,4 L36,7 L36,11 L22,14Z" fill="#f3ead4"/></svg>Re-pitch with 4.3 applied</button>
+          <button class="pen-btn quiet" id="copy-email">Copy pass email</button>
+          <span class="copied" id="copied">copied. framed it yet?</span>
+        </div>
+      </div>
+      <div class="m small" data-pen style="top:40px">print it. frame it. learn from it bro</div>
+    </div>` : `
+    <div class="clause">
+      <span class="no">5.</span>
+      <div>
+        <h3>Execution</h3>
+        <p>Signed by the parties on the date first written above, or whenever the latte wears off.</p>
+        <div class="sigs">
+          <div class="sig">
+            <div class="line">
+              <svg class="hoof" viewBox="0 0 170 64" aria-label="Hoof-print signature">
+                <g fill="none" stroke="currentColor" stroke-linecap="round">
+                  <path d="M14,52 C6,38 10,16 26,14 C42,12 48,34 40,52 L34,52 C40,38 36,22 27,22 C18,22 16,38 20,52Z" fill="currentColor" opacity=".85" stroke="none" transform="rotate(-12 27 34)"/>
+                  <path d="M24,46 L27,32 L30,46" stroke="#f5eedb" stroke-width="1.6" transform="rotate(-12 27 34)"/>
+                  <path d="M56,44 C50,32 54,14 66,12 C78,10 84,28 78,44 L73,44 C78,32 74,19 67,19 C60,19 58,32 61,44Z" fill="currentColor" opacity=".7" stroke="none" transform="rotate(10 67 28)"/>
+                  <path class="draw show" style="--len:260;stroke:currentColor;stroke-width:2" d="M88,40 C96,20 104,20 102,38 C100,52 112,24 120,26 C128,28 118,44 128,40 C138,36 140,22 148,30 C152,34 156,40 166,32"/>
+                </g>
+              </svg>
+            </div>
+            <div class="who">Brayden <i>· Partner, Dumb Money Ventures</i></div>
+          </div>
+          <div class="sig">
+            <div class="line"><span class="x-here">x</span></div>
+            <div class="who">The Founder <i>· Grandmother-in-chief</i></div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:22px">
+          <button class="pen-btn green" id="repitch"><svg viewBox="0 0 38 18" aria-hidden="true"><path d="M0,9 L22,4 L22,14Z" fill="#c9a24b"/><path d="M22,4 L36,7 L36,11 L22,14Z" fill="#f3ead4"/></svg>Re-pitch with 4.3 applied</button>
+          <button class="pen-btn quiet" id="copy-post">Copy announcement</button>
+          <span class="copied" id="copied">copied. humbled. grateful.</span>
+        </div>
+        <div class="clipping" id="clipping">
+          <div class="mast"><span>For Immediate Release</span><span>Business · p. 4</span></div>
+          <h4>Founder Raises $1.8M From a Horse</h4>
+          <p id="post-text">Thrilled to announce we’ve raised $1.8M from Dumb Money Ventures to bring grandma’s cooking to the office. Humbled. Grateful. Hiring. #founderlife</p>
+          <div class="tag">Reposted 0 times · Brayden liked this</div>
+        </div>
+      </div>
+      <div class="m" data-pen style="top:96px">
+        <svg class="arrow" viewBox="0 0 60 34"><path class="ink draw" style="--len:90" d="M58,8 C40,2 20,6 4,22 M4,22 L14,22 M4,22 L6,12"/></svg>
+        that’s my hoof. legally binding (probably)
+      </div>
+    </div>`;
+
+  $('#s-verdict').innerHTML = `
+    <h2 class="doc-title">Term Sheet: Decision</h2>
+    <p class="doc-sub">Re: “${esc(d.pitch)}”</p>
+    <div class="meta"><span>Ref. DMV/vibes/${A?'087':'005'}</span><span>Diligence: complete-ish</span><span>Partner: ${A?'disappointed':'sweating'}</span></div>
+    <div class="verdict">
+      <div class="stamp ${d.ink}" id="stamp"><span class="big">${d.stamp}</span><span class="small">DMV · ${d.stampSmall}</span></div>
+
+      <div class="clause">
+        <span class="no">1.</span>
+        <div>
+          <h3>Decision</h3>
+          <div class="amount-block" id="amount-block">
+            <div class="tier">${d.tier}<span class="strike-wrap"></span><span class="rewrite">${d.re.tier}</span></div><br>
+            <div class="amount"><span class="amt">${d.amount}</span>${d.extra ? ` <span class="extra">${d.extra}</span>` : ''}<span class="rewrite">${d.re.amount}!!</span></div>
+            <p class="says" id="says">The Partner says: “${d.says}”</p>
+          </div>
+        </div>
+        <div class="m" data-pen style="top:150px">${esc(d.amountNote)}</div>
+      </div>
+
+      <div class="clause">
+        <span class="no">2.</span>
+        <div>
+          <h3>Findings</h3>
+          <p>Having reviewed 136,444 launches, the Fund found <span class="circled" data-pen>${d.matchNum}${circle()}</span> ${d.matchRest}, the top five of which are set out in Exhibit A${A ? ' and plotted, with regret, in Exhibit B' : ''}.</p>
+          <h4 class="exh">Exhibit A: Comparable Launches <small>(top-voted)</small></h4>
+          <table class="comps">
+            <thead><tr><th class="r">No.</th><th>Launch</th><th>Month</th><th style="text-align:right">Votes</th><th>Tagline</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          ${exhibitB}
+        </div>
+        ${A ? '<svg class="doodle" style="left:-60px;top:150px;transform:rotate(12deg)"><use href="#cone-doodle"/></svg>' : ''}
+      </div>
+
+      <div class="clause">
+        <span class="no">3.</span>
+        <div>
+          <h3>Remarks of the Partner</h3>
+          <p>Recorded verbatim, at the Partner’s insistence:</p>
+          ${d.remarks.map(r => `<p class="remark">“${esc(r)}”</p>`).join('')}
+        </div>
+      </div>
+
+      <div class="clause">
+        <span class="no">4.</span>
+        <div>
+          <h3>Conditions Precedent</h3>
+          <p>The cheque in Clause 1 goes up if the Founder complies with any of the following:</p>
+          ${conds}
+        </div>
+      </div>
+
+      ${next}
+
+      <div class="footnotes">
+        <p><sup>3</sup> Sample output. The Fund’s analyst is also a horse.</p>
+        <p>Votes and launch months as listed on Product Hunt. Names link to the launch search.</p>
+      </div>
+    </div>`;
+
+  show('s-verdict');
+  face(d.face, d.faceCap);
+
+  // stamp slam + pen
+  setTimeout(() => {
+    if (my !== run) return;
+    $('#stamp').classList.add('slam');
+    setTimeout(() => { sheet.classList.remove('thud'); void sheet.offsetWidth; sheet.classList.add('thud'); }, 230);
+  }, 450);
+  const pens = [...document.querySelectorAll('#s-verdict [data-pen]')];
+  pens.forEach((el, i) => setTimeout(() => { if (my === run) el.classList.add('show'); }, 1100 + i * 420));
+  document.querySelectorAll('#s-verdict .chart .line, #s-verdict .chart .pen .draw').forEach((el,i) =>
+    setTimeout(() => el.classList.add('show'), 1300 + i*250));
+
+  // re-pitch
+  $('#repitch').addEventListener('click', () => {
+    const ab = $('#amount-block');
+    if (ab.classList.contains('repitched')) return;
+    face('scheming', 'scheming. hooves steepled.');
+    ab.scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(() => {
+      ab.querySelector('.amount').insertAdjacentHTML('beforeend', strikeSVG());
+      ab.querySelector('.tier').insertAdjacentHTML('beforeend', strikeSVG());
+      ab.querySelectorAll('.strike .draw').forEach(p => p.classList.add('show'));
+      ab.classList.add('repitched');
+      $('#says').innerHTML = `The Partner says: <s>“${d.says}”</s> <span class="scrawl-inline">“${d.re.says}”</span>`;
+      setTimeout(() => face('hyped','HYPED again.'), 900);
+    }, 500);
+  });
+
+  // share / copy
+  const copied = $('#copied');
+  const copy = txt => {
+    const okay = () => { copied.classList.add('on'); setTimeout(() => copied.classList.remove('on'), 2200); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(okay, okay);
+    else { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy')}catch(e){} t.remove(); okay(); }
+  };
+  if (A){
+    $('#copy-email').addEventListener('click', () => copy($('#email-body').innerText));
+  } else {
+    $('#copy-post').addEventListener('click', () => {
+      $('#clipping').classList.add('on');
+      copy($('#post-text').textContent);
+      setTimeout(() => $('#clipping').scrollIntoView({behavior:'smooth', block:'center'}), 100);
+    });
+  }
+}
+</script>
+</body>
+</html>

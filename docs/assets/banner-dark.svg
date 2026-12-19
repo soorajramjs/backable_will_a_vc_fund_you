@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" font-family="Georgia, serif">
+  <rect width="1200" height="300" rx="18" fill="#17150f"/>
+  <circle cx="128" cy="150" r="56" fill="#f4f1ea"/>
+  <text x="128" y="158" text-anchor="middle" font-family="monospace" font-weight="700" font-size="22" fill="#17150f" letter-spacing="2">DMV</text>
+  <text x="222" y="150" font-size="84" font-weight="700" fill="#f4f1ea">Backable<tspan fill="#e8641c">.</tspan></text>
+  <text x="226" y="200" font-family="monospace" font-size="20" fill="#a8a196" letter-spacing="3">AN INVESTMENT COMMITTEE FOR YOUR IDEA · BY SOORAJ RAM</text>
+  <g transform="translate(1040 150)">
+    <circle r="78" fill="#e6d2ad"/>
+    <ellipse cy="10" rx="34" ry="44" fill="#8b5a3c"/>
+    <ellipse cy="38" rx="24" ry="18" fill="#d6ab85"/>
+    <circle cx="-14" cy="0" r="8" fill="#fffdf7"/><circle cx="14" cy="0" r="8" fill="#fffdf7"/>
+    <circle cx="-14" cy="1" r="4" fill="#1b120c"/><circle cx="14" cy="1" r="4" fill="#1b120c"/>
+    <path d="M-10 -38 L10 -38 L0 -82 Z" fill="#ff7a1a"/>
+    <path d="M-30 -30 L-18 -56 L-8 -34 Z M30 -30 L18 -56 L8 -34 Z" fill="#8b5a3c"/>
+  </g>
+</svg>

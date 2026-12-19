@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitch, Please · Unhinged</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1d1a16;--paper:#fffaf0;--cone:#ff7a1a;--coneD:#d4600d;--green:#2f8f57;--greenL:#dff2e2;--soft:#7a7166;--glass:rgba(20,18,15,.72)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font:15px/1.4 Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden;
+    background:#1a1714 radial-gradient(60% 50% at 30% 20%, #3a2c20 0, transparent 70%);
+    display:grid;place-items:center}
+  .desk-note{position:fixed;left:24px;bottom:22px;color:#a89a87;font:500 12px Fredoka;max-width:260px;line-height:1.4}
+  @media(max-width:600px){.desk-note{display:none}}
+  #phone{position:relative;width:390px;height:min(844px,96vh);border-radius:46px;background:#0e0d0c;padding:10px;box-shadow:0 0 0 2px #3a342d,0 30px 60px rgba(0,0,0,.5)}
+  @media(max-width:600px){#phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}}
+  #scr{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#222}
+  @media(max-width:600px){#scr{border-radius:0}}
+  .status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;color:#fff;font:600 14px Fredoka;z-index:40;pointer-events:none}
+  .status .bat{font:600 12px Fredoka}
+  .status .bat b{color:#ff5a4f}
+  .screen{position:absolute;inset:0}
+  .screen[hidden]{display:none}
+
+  /* LOCK / INCOMING */
+  #lock{background:linear-gradient(#2b2219,#120f0c);color:#fff;display:flex;flex-direction:column;align-items:center;padding:90px 24px 50px;text-align:center}
+  #lock .time{font:300 76px/1 Fredoka;letter-spacing:-2px}
+  #lock .date{font:500 15px Fredoka;opacity:.8;margin-top:6px}
+  #lock .who{margin-top:auto;font:600 13px Fredoka;letter-spacing:.12em;opacity:.7}
+  #lock h1{font:600 30px Fredoka;margin:6px 0 2px}
+  #lock .sub{opacity:.75;font-size:14px}
+  #lock .av{width:120px;height:120px;border-radius:50%;margin:22px auto 0;overflow:hidden;background:#d9c6a8;border:3px solid rgba(255,255,255,.3);position:relative}
+  #lock .av canvas{width:100%;height:100%}
+  #lock .ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,122,26,.6);animation:ring 1.6s infinite}
+  @keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+  #lock .btns{display:flex;justify-content:space-between;width:100%;max-width:280px;margin:44px auto 0}
+  .rbtn{display:flex;flex-direction:column;align-items:center;gap:8px;font:500 13px Fredoka;color:#fff;background:none;border:0;cursor:pointer}
+  .rbtn i{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:26px;transition:transform .12s}
+  .rbtn:active i{transform:scale(.92)}
+  .rbtn.no i{background:#e5484d}.rbtn.yes i{background:#30a46c;animation:wig 1.2s infinite}
+  @keyframes wig{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-12deg)}80%{transform:rotate(12deg)}90%{transform:rotate(-8deg)}}
+  #lock .missed{margin-top:18px;font-size:12px;opacity:.6;min-height:16px}
+
+  /* CALL */
+  #call{background:#111}
+  #feed{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;transition:all .45s cubic-bezier(.3,1.3,.5,1);z-index:5;
+    background:
+      radial-gradient(38% 30% at 78% 22%, rgba(255,240,210,.85) 0, rgba(255,240,210,0) 70%),
+      linear-gradient(180deg,#e9d6b8 0 62%, #b98a5c 62% 100%)}
+  #feed::before{content:"";position:absolute;left:12%;top:14%;width:74px;height:92px;border:6px solid #6b4a2f;background:#f7efe0 linear-gradient(135deg,transparent 45%,#ff7a1a 45% 55%,transparent 55%);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+  #feed::after{content:"WE FUND VIBES";position:absolute;right:8%;top:40%;font:700 11px Fredoka;letter-spacing:.14em;color:#6b4a2f;opacity:.55;transform:rotate(-4deg)}
+  #feed canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+  #feed.small{left:auto;right:14px;top:56px;bottom:auto;width:112px;height:150px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.7)}
+  #feed.small::before,#feed.small::after{display:none}
+  #feed .tag{position:absolute;left:14px;top:54px;z-index:3;background:var(--glass);color:#fff;font:600 12px Fredoka;padding:5px 10px;border-radius:20px;display:flex;gap:6px;align-items:center}
+  #feed .tag em{width:8px;height:8px;border-radius:50%;background:#30a46c;font-style:normal}
+  #feed.small .tag{display:none}
+  #pip{position:absolute;right:14px;top:56px;width:92px;height:124px;border-radius:16px;background:#2b2724;z-index:6;display:grid;place-items:center;color:#aaa;font:500 11px Fredoka;text-align:center;border:2px solid rgba(255,255,255,.25);transition:opacity .3s}
+  #pip b{display:block;font-size:26px;color:#666;margin-bottom:4px}
+  .sharing #pip,.sharing #timer{opacity:0;pointer-events:none}
+  #timer{position:absolute;left:14px;top:86px;z-index:7;color:#fff;font:600 12px "JetBrains Mono";background:var(--glass);padding:3px 9px;border-radius:12px}
+
+  /* screen share */
+  #share{position:absolute;left:0;right:0;top:44px;bottom:0;background:#f4efe6;z-index:4;padding:16px 16px 0;overflow:auto;display:none}
+  .sharing #share{display:block}
+  .sharebar{display:flex;align-items:center;gap:8px;font:600 11px Fredoka;color:#fff;background:#30a46c;border-radius:10px;padding:6px 10px;margin:0 132px 12px 0}
+  .sharebar em{width:8px;height:8px;border-radius:50%;background:#fff;font-style:normal;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .sh h3{margin:2px 0 4px;font:700 20px Fredoka}
+  .sh .sub{font-size:13px;color:var(--soft);margin-bottom:10px}
+  .cnts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .cnts div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px}
+  .cnts b{display:block;font:700 20px "JetBrains Mono"}
+  .cnts small{font-size:11px;color:var(--soft)}
+  .cnts .hot{background:var(--cone);color:#fff}.cnts .hot small{color:#fff}
+  .pbar{height:8px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}.pbar i{display:block;height:100%;width:0;background:var(--ink)}
+  .log{font:12px/1.6 "JetBrains Mono";color:var(--soft);margin-top:8px;min-height:80px}
+  .log .hit{color:var(--coneD)}
+  .lk{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 4px 0 var(--ink)}
+  .lk .top{display:flex;justify-content:space-between;font:700 11px "JetBrains Mono";color:var(--soft)}
+  .lk h4{margin:4px 0 2px;font:700 18px Fredoka}
+  .lk p{margin:0;font-size:13px;color:var(--soft)}
+  .lk .badge{display:inline-block;margin-top:6px;font:700 11px Fredoka;padding:2px 8px;border-radius:10px;background:#fde3cf;color:var(--coneD)}
+  .lk a{font-size:12px;color:var(--ink)}
+  .curve{display:flex;align-items:flex-end;gap:4px;height:70px;border-bottom:2px solid var(--ink);margin:6px 0 20px}
+  .curve span{flex:1;background:var(--ink);border-radius:3px 3px 0 0;position:relative}
+  .curve span.pk{background:var(--cone)}
+  .curve em{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font:9px "JetBrains Mono";font-style:normal;color:var(--soft)}
+  .map{display:grid;grid-template-columns:62px repeat(4,1fr);gap:4px;font:600 10px/1.15 Fredoka}
+  .map .h{color:var(--soft);padding:2px;display:flex;align-items:flex-end}
+  .map .c{min-height:42px;border-radius:8px;padding:4px;background:#e9e1d3}
+  .map .full{background:#c9b8a0}
+  .map .open{background:var(--greenL);border:2px dashed var(--green);color:var(--green)}
+  .map .you{background:var(--cone);color:#fff;border:2px solid var(--ink)}
+  .mv{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 4px 0 var(--ink);cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;display:block}
+  .mv:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .mv .k{font:700 11px "JetBrains Mono";color:var(--green)}
+  .mv .w{font-size:13px;color:var(--soft);margin:4px 0}
+  .mv .l{font:600 16px/1.3 Fredoka}
+  .mv.used{opacity:.4;pointer-events:none}
+
+  /* captions + choices + controls */
+  #cap{position:absolute;left:12px;right:12px;bottom:104px;z-index:20;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:18px;padding:12px 14px 14px;min-height:76px;cursor:pointer}
+  #cap .nm{font:700 11px Fredoka;letter-spacing:.08em;color:#ffb27a}
+  #cap .nm.you{color:#9fe0c0}
+  #cap p{margin:4px 0 0;font:500 16px/1.35 Fredoka}
+  #cap .arr{position:absolute;right:14px;bottom:8px;font-size:12px;opacity:0;animation:bob .8s infinite}
+  #cap .arr.on{opacity:1}
+  @keyframes bob{50%{transform:translateY(3px)}}
+  #choices{position:absolute;left:12px;right:12px;bottom:190px;z-index:21;display:flex;flex-direction:column;gap:8px}
+  .ch{font:600 15px Fredoka;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:11px 14px;text-align:left;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+  .ch:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .ch.pri{background:var(--cone);color:#fff}
+  #ctrl{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:22;display:flex;justify-content:space-evenly;align-items:center;padding-bottom:10px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+  .cb{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 11px Fredoka;cursor:pointer;display:grid;place-items:center;line-height:1.1}
+  .cb.end{background:#e5484d;width:64px;height:64px;font-size:12px}
+  .cb.on{background:#fff;color:var(--ink)}
+
+  /* chat sheet */
+  #sheet{position:absolute;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-radius:22px 22px 0 0;padding:14px 16px 22px;transform:translateY(105%);transition:transform .35s cubic-bezier(.3,1.2,.5,1);box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+  #sheet.on{transform:none}
+  #sheet .grab{width:40px;height:5px;border-radius:3px;background:#d8cfc0;margin:0 auto 10px}
+  #sheet .q{font:700 12px Fredoka;letter-spacing:.06em;color:var(--coneD);margin-bottom:4px}
+  #sheet .qq{font:600 16px Fredoka;margin-bottom:10px}
+  #sheet textarea{width:100%;font:500 16px/1.35 Fredoka;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;resize:none;background:#fff;color:var(--ink)}
+  #sheet .row{display:flex;gap:10px;margin-top:10px}
+  #sheet button{font:700 15px Fredoka;border:2.5px solid var(--ink);border-radius:14px;padding:10px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+  #sheet .send{flex:1;background:var(--cone);color:#fff}
+  #sheet .skip{background:#fff;color:var(--ink);width:90px}
+  #sheet .demo{font-size:11px;color:var(--soft);margin-top:8px}
+
+  /* notification */
+  #notif{position:absolute;left:10px;right:10px;top:-120px;z-index:45;background:rgba(250,246,238,.97);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:top .45s cubic-bezier(.3,1.4,.5,1)}
+  #notif.on{top:46px}
+  #notif .ic{width:40px;height:40px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font:700 13px Fredoka;flex:0 0 40px}
+  #notif small{display:block;font:600 11px Fredoka;color:var(--soft)}
+  #notif b{display:block;font:600 14px/1.3 Fredoka}
+
+  /* ended */
+  #ended{background:var(--paper);overflow:auto;padding:60px 18px 30px}
+  #ended .tt{font:700 12px Fredoka;letter-spacing:.1em;color:var(--soft);text-align:center}
+  #ended h2{font:700 26px Fredoka;text-align:center;margin:4px 0 2px}
+  #ended .dur{text-align:center;color:var(--soft);font:500 13px "JetBrains Mono";margin-bottom:16px}
+  .stamp{display:block;width:max-content;margin:0 auto 14px;font:700 13px Fredoka;letter-spacing:.08em;border:3px solid var(--green);color:var(--green);border-radius:10px;padding:4px 12px;transform:rotate(-3deg)}
+  .evo{list-style:none;padding:0;margin:0 0 14px}
+  .evo li{display:grid;grid-template-columns:30px 1fr;gap:8px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:8px}
+  .evo li b{font:700 13px "JetBrains Mono";color:var(--coneD)}
+  .evo li small{display:block;color:var(--soft);font:600 12px "JetBrains Mono";margin-top:4px}
+  .big{display:block;width:100%;font:700 16px Fredoka;border:2.5px solid var(--ink);border-radius:16px;padding:12px;margin-top:10px;cursor:pointer;box-shadow:0 4px 0 var(--ink);background:#fff;color:var(--ink)}
+  .big.go{background:var(--cone);color:#fff}
+  .fine{font-size:11px;color:var(--soft);text-align:center;margin-top:14px;line-height:1.5}
+  .shake{animation:shk .35s}
+  @keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+</style>
+</head>
+<body>
+<div class="desk-note">Pitch, Please · Unhinged mode. Everything happens on your phone. Brayden is calling. <a href="index.html" style="color:#d9c6a8">Switch mode</a></div>
+<div id="phone"><div id="scr">
+  <div class="status"><span id="clock">2:14</span><span class="bat">5G · <b>4%</b></span></div>
+
+  <section class="screen" id="lock">
+    <div class="time">2:14</div>
+    <div class="date">Saturday · you should be asleep</div>
+    <div class="who">INCOMING VIDEO CALL</div>
+    <h1>Brayden (Dumb Money)</h1>
+    <div class="sub">"bro pick up. 2 mins. i have a slot"</div>
+    <div class="av"><span class="ring"></span><canvas id="avc" width="240" height="240"></canvas></div>
+    <div class="btns">
+      <button class="rbtn no" id="decline"><i>✕</i>Decline</button>
+      <button class="rbtn yes" id="accept"><i>✆</i>Accept</button>
+    </div>
+    <div class="missed" id="missed"></div>
+  </section>
+
+  <section class="screen" id="call" hidden>
+    <div id="feed"><canvas id="bc"></canvas><div class="tag"><em></em>Brayden · DMV HQ (his bedroom)</div></div>
+    <div id="pip"><div><b>●</b>camera off<br>(good call)</div></div>
+    <div id="timer">00:00</div>
+    <div id="share"><div class="sharebar"><em></em>Brayden is sharing his screen</div><div class="sh" id="shc"></div><div style="height:220px"></div></div>
+    <div id="choices"></div>
+    <div id="cap"><div class="nm" id="capn">BRAYDEN</div><p id="capt"></p><span class="arr" id="arr">tap ▼</span></div>
+    <div id="ctrl">
+      <button class="cb" id="bmute">mute</button>
+      <button class="cb" id="bcam">cam</button>
+      <button class="cb" id="bsnd">sound<br>off</button>
+      <button class="cb end" id="bend">end</button>
+    </div>
+    <div id="sheet"><div class="grab"></div><div class="q" id="sq">IN-CALL CHAT</div><div class="qq" id="sqq"></div>
+      <textarea id="sin" rows="3"></textarea>
+      <div class="row"><button class="send" id="ssend">Send</button><button class="skip" id="sskip">Skip</button></div>
+      <div class="demo" id="sdemo">Demo: Brayden's replies follow a sample idea, whatever you type.</div>
+    </div>
+  </section>
+
+  <section class="screen" id="ended" hidden></section>
+
+  <div id="notif"><div class="ic">DMV</div><div><small id="nt">DMV BANK · now</small><b id="nb"></b></div></div>
+</div></div>
+
+<script src="https://unpkg.com/zdog@1.1.3/dist/zdog.dist.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+(() => {
+'use strict';
+const TAU = Zdog.TAU, $ = s => document.querySelector(s);
+const COL = {
+  brown:'#8b5a3c', brownD:'#6f4530', brownL:'#a8724f', muzzle:'#d6ab85', muzzleD:'#b98d68', mane:'#3b2417', hoof:'#3a2a20',
+  vest:'#8f969d', vestD:'#6f767e', vestL:'#a9b0b6', shirt:'#a9cdef', shirtD:'#86b0d8', orange:'#ff7a1a', orangeD:'#d4600d',
+  tape:'#c9cbc2', white:'#fffdf7', ink:'#2a1f17', pink:'#e8a19a',
+};
+function setVis(node, v){ node.visible = v; node.children.forEach(c => setVis(c, v)); }
+const A = (addTo, t) => new Zdog.Anchor({ addTo, translate: t || {} });
+
+/* ===== 3D Brayden (lifted from the office build) ===== */
+const bc = $('#bc');
+const illo = new Zdog.Illustration({ element: bc, resize: false });
+const bray = new Zdog.Anchor({ addTo: illo, translate:{y:95} });
+const brSquash = A(bray); brSquash.scale = new Zdog.Vector({x:1,y:1,z:1});
+const brBody = A(brSquash);
+// legs + sneakers
+[-1,1].forEach(s => {
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9,y:-5},{x:s*9,y:-26}], stroke:12, color:COL.brown });
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9,y:-4,z:-2},{x:s*9.5,y:-4,z:6}], stroke:10.5, color:COL.white });
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9,y:-.6,z:-3},{x:s*9.5,y:-.6,z:8}], stroke:3, color:'#c9c2b6' });
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9-2.5,y:-6,z:5},{x:s*9+2.5,y:-6,z:5}], stroke:1.4, color:COL.orange });
+});
+// tail
+const tail = A(brBody, {y:-32, z:-19});
+new Zdog.Shape({ addTo: tail, path:[{x:0,y:0,z:0},{bezier:[{x:0,y:-6,z:-12},{x:4,y:10,z:-16},{x:2,y:24,z:-11}]}], stroke:8, color:COL.mane, closed:false });
+// torso
+new Zdog.Shape({ addTo: brBody, path:[{y:-40},{y:-62}], stroke:40, color:COL.brown });
+// vest (grey fleece) + shirt V + DMV logo
+new Zdog.Shape({ addTo: brBody, path:[{y:-36,z:.5},{y:-55,z:.5}], stroke:43, color:COL.vest });
+new Zdog.Shape({ addTo: brBody, path:[{x:-14,y:-60,z:14},{x:-16,y:-44,z:16}], stroke:5, color:COL.vestL }); // highlight
+new Zdog.Shape({ addTo: brBody, path:[{x:-8,y:-75,z:13},{x:8,y:-75,z:13},{x:0,y:-58,z:20}], closed:true, fill:true, stroke:3, color:COL.shirt });
+new Zdog.Shape({ addTo: brBody, path:[{x:0,y:-58,z:21.2},{x:0,y:-22,z:21.2}], stroke:1.3, color:COL.vestD });
+new Zdog.Shape({ addTo: brBody, path:[{x:-4,y:-76,z:14},{x:0,y:-70,z:17},{x:4,y:-76,z:14}], stroke:2, color:'#fff', closed:false }); // collar
+const logo = A(brBody, {x:8, y:-52, z:21.4});
+new Zdog.Rect({ addTo: logo, width:16, height:8, color:COL.ink, fill:true, stroke:1 });
+const L = (p) => new Zdog.Shape({ addTo: logo, path:p, stroke:.8, color:'#fff', closed:false, translate:{x:-6.4, y:-2.4, z:.3} });
+L([{x:0,y:0},{x:0,y:4.8},{x:1.6,y:4.8},{x:2.8,y:3.6},{x:2.8,y:1.2},{x:1.6,y:0},{x:0,y:0}]);
+L([{x:4.4,y:4.8},{x:4.4,y:0},{x:6,y:2.6},{x:7.6,y:0},{x:7.6,y:4.8}]);
+L([{x:9.2,y:0},{x:10.6,y:4.8},{x:12,y:0}]);
+// arms
+const armL = A(brBody, {x:-22, y:-66, z:2});
+new Zdog.Shape({ addTo: armL, path:[{x:0,y:0,z:0},{x:-4,y:20,z:3}], stroke:11, color:COL.shirt });
+new Zdog.Shape({ addTo: armL, translate:{x:-4.4, y:23, z:3.4}, stroke:10, color:COL.hoof });
+const watch = new Zdog.Cylinder({ addTo: armL, diameter:12, length:3.6, translate:{x:-3.8, y:17, z:3}, rotate:{x:TAU/4}, color:'#22262b', stroke:false });
+new Zdog.Rect({ addTo: armL, width:4, height:3.6, translate:{x:-3.8, y:17, z:9.2}, color:'#7ef0a0', fill:true, stroke:.6 });
+const phone = new Zdog.Group({ addTo: armL, translate:{x:-3, y:27, z:6}, rotate:{x:-.3} });
+new Zdog.Box({ addTo: phone, width:8, height:13, depth:1.6, color:'#1c1f24', stroke:false, frontFace:'#5b8def' });
+const armR = A(brBody, {x:22, y:-66, z:2});
+new Zdog.Shape({ addTo: armR, path:[{x:0,y:0,z:0},{x:4,y:14,z:5},{x:2,y:14,z:15}], stroke:11, color:COL.shirt, closed:false });
+new Zdog.Shape({ addTo: armR, translate:{x:2, y:15, z:17}, stroke:10, color:COL.hoof });
+const latte = A(armR, {x:2, y:8, z:22});
+new Zdog.Cylinder({ addTo: latte, diameter:9, length:13, rotate:{x:TAU/4}, color:'#fbf7ee', backface:'#e5ddce', stroke:false });
+new Zdog.Cylinder({ addTo: latte, diameter:9.8, length:5, rotate:{x:TAU/4}, color:'#b98a56', backface:'#9b7044', stroke:false });
+new Zdog.Cylinder({ addTo: latte, diameter:10.2, length:2, translate:{y:-7}, rotate:{x:TAU/4}, color:'#efe7da', backface:'#d6cbb8', stroke:false });
+new Zdog.Shape({ addTo: latte, translate:{x:2, y:-8.3, z:1}, stroke:1.6, color:'#6b4a2f' });
+// neck + mane
+new Zdog.Shape({ addTo: brBody, path:[{y:-76,z:2},{y:-92,z:6}], stroke:22, color:COL.brown });
+[[-80,-9,9],[-86,-7,9],[-92,-5,9]].forEach(([y,z,s]) => new Zdog.Shape({ addTo: brBody, translate:{y,z}, stroke:s, color:COL.mane }));
+// head
+const head = A(brBody, {y:-104, z:8});
+const headTilt = A(head);
+const H_ = headTilt;
+new Zdog.Shape({ addTo: H_, stroke:34, color:COL.brown });
+new Zdog.Shape({ addTo: H_, path:[{y:2,z:6},{y:16,z:10}], stroke:26, color:COL.brown });
+new Zdog.Shape({ addTo: H_, translate:{x:-6, y:-8, z:11}, stroke:8, color:COL.brownL });
+const muzzle = new Zdog.Shape({ addTo: H_, translate:{y:22, z:11}, stroke:24, color:COL.muzzle });
+new Zdog.Shape({ addTo: H_, translate:{x:-4, y:17, z:19}, stroke:6, color:'#e6c19f' });
+const nostrils = [-1,1].map(s => {
+  const n = A(H_, {x:s*4.6, y:21.5, z:22.4}); n.rotate.y = s*0.25;
+  new Zdog.Ellipse({ addTo: n, width:3.4, height:4.6, color:'#5a3a26', fill:true, stroke:.8 });
+  n.scale = new Zdog.Vector({x:1,y:1,z:1}); return n;
+});
+// mouths
+const mouths = {
+  smile: new Zdog.Shape({ addTo: H_, path:[{x:-6,y:27,z:20},{bezier:[{x:-2,y:30.5,z:21.6},{x:2,y:30.5,z:21.6},{x:6,y:27,z:20}]}], stroke:1.6, color:'#4a2c1c', closed:false }),
+  flat: new Zdog.Shape({ addTo: H_, path:[{x:-5,y:28.5,z:20.6},{x:5,y:28.5,z:20.6}], stroke:1.6, color:'#4a2c1c' }),
+  smirk: new Zdog.Shape({ addTo: H_, path:[{x:-5,y:28.5,z:20.6},{bezier:[{x:0,y:29.5,z:21.4},{x:3,y:28.5,z:21.4},{x:6.5,y:25.5,z:19.8}]}], stroke:1.6, color:'#4a2c1c', closed:false }),
+  open: A(H_),
+  o: A(H_),
+};
+new Zdog.Shape({ addTo: mouths.open, path:[{x:-6,y:26.5,z:20.4},{x:6,y:26.5,z:20.4},{bezier:[{x:5,y:33,z:21},{x:-5,y:33,z:21},{x:-6,y:26.5,z:20.4}]}], closed:true, fill:true, stroke:1.4, color:'#4a2c1c' });
+new Zdog.Shape({ addTo: mouths.open, path:[{x:-3,y:30.5,z:21.3},{x:3,y:30.5,z:21.3}], stroke:2.4, color:COL.pink });
+new Zdog.Shape({ addTo: mouths.open, path:[{x:-4,y:27.2,z:21.4},{x:4,y:27.2,z:21.4}], stroke:1.4, color:'#fff' });
+new Zdog.Ellipse({ addTo: mouths.o, width:6, height:7.5, translate:{y:29, z:21.2}, color:'#4a2c1c', fill:true, stroke:1 });
+new Zdog.Ellipse({ addTo: mouths.o, width:3, height:2.2, translate:{y:31, z:21.6}, color:COL.pink, fill:true, stroke:.5 });
+// eyes
+const eyes = [-1,1].map(s => {
+  const e = A(H_, {x:s*8.6, y:-2, z:13}); e.scale = new Zdog.Vector({x:1,y:1,z:1});
+  new Zdog.Shape({ addTo: e, stroke:11, color:'#fffdf7' });
+  const pupil = A(e, {z:3.6}); pupil.scale = new Zdog.Vector({x:1,y:1,z:1});
+  new Zdog.Shape({ addTo: pupil, stroke:5.6, color:'#1b120c' });
+  new Zdog.Shape({ addTo: e, translate:{x:-1.3, y:-1.4, z:5.2}, stroke:1.7, color:'#ffffff' });
+  const lid = new Zdog.Shape({ addTo: e, translate:{z:5.8}, path:[{x:-5.6,y:0},{arc:[{x:-5.6,y:-5.6},{x:0,y:-5.6}]},{arc:[{x:5.6,y:-5.6},{x:5.6,y:0}]}], closed:true, fill:true, stroke:1.2, color:COL.brownD });
+  const brow = new Zdog.Shape({ addTo: e, translate:{y:-8, z:4}, path:[{x:-3.6},{x:3.6}], stroke:2.5, color:COL.mane });
+  return { e, pupil, lid, brow, s };
+});
+// ears
+[-1,1].forEach(s => {
+  const ear = A(H_, {x:s*10, y:-13, z:-2}); ear.rotate.z = s*0.38;
+  new Zdog.Shape({ addTo: ear, path:[{x:-4,y:0},{x:0,y:-13},{x:4,y:0}], closed:true, fill:true, stroke:5, color:COL.brown });
+  new Zdog.Shape({ addTo: ear, path:[{x:-1.8,y:-1.5,z:1.5},{x:0,y:-9,z:1.5},{x:1.8,y:-1.5,z:1.5}], closed:true, fill:true, stroke:2, color:COL.pink });
+});
+// head mane
+[[-6,-15,5,8],[6,-15,4,7],[0,-10,-14,10],[0,-2,-16,9],[0,6,-14,8]].forEach(([x,y,z,s]) => new Zdog.Shape({ addTo: H_, translate:{x,y,z}, stroke:s, color:COL.mane }));
+// earbuds
+[-1,1].forEach(s => {
+  new Zdog.Shape({ addTo: H_, translate:{x:s*16.4, y:0, z:3}, stroke:5.5, color:'#ffffff' });
+  new Zdog.Shape({ addTo: H_, path:[{x:s*16.6,y:1,z:4},{x:s*17,y:7,z:4.5}], stroke:2.2, color:'#ffffff' });
+});
+// the CONE (duct-taped unicorn horn)
+const coneTilt = A(H_, {y:-12, z:9});
+const coneA = A(coneTilt); coneA.rotate.x = 1.12;
+new Zdog.RoundedRect({ addTo: coneA, width:18, height:18, cornerRadius:3, color:COL.orangeD, fill:true, stroke:2 });
+new Zdog.Cone({ addTo: coneA, diameter:14, length:26, translate:{z:.8}, color:COL.orange, backface:COL.orangeD, stroke:false });
+new Zdog.Ellipse({ addTo: coneA, diameter:8.4, translate:{z:12}, color:'#ffffff', stroke:2.6 });
+new Zdog.Ellipse({ addTo: coneA, diameter:4.6, translate:{z:19}, color:'#ffffff', stroke:1.6 });
+new Zdog.Shape({ addTo: coneA, path:[{x:-10,y:-10,z:1.6},{x:10,y:10,z:1.6}], stroke:3.4, color:COL.tape });
+new Zdog.Shape({ addTo: coneA, path:[{x:-10,y:10,z:1.6},{x:10,y:-10,z:1.6}], stroke:3.4, color:COL.tape });
+new Zdog.Shape({ addTo: H_, path:[{x:-6,y:-8,z:15},{x:-11,y:-1,z:13.5}], stroke:3.4, color:COL.tape });
+new Zdog.Shape({ addTo: H_, path:[{x:6,y:-8,z:15},{x:11,y:-1,z:13.5}], stroke:3.4, color:COL.tape });
+const B = { face:'neutral', talking:false, lookYaw:0, lookTarget:'player', pitch:0, wob:1 };
+function showMouth(name){ Object.entries(mouths).forEach(([k,m]) => setVis(m, k===name)); }
+const FACE = {
+  neutral:{eye:1, pup:1, lid:false, brow:[0,-8], cone:0, mouth:'smile', nos:1, L:{x:0,z:0}, R:{x:0,z:0}, phone:false, tilt:0},
+  hyped:{eye:1.28, pup:.78, lid:false, brow:[0.25,-10], cone:-0.08, mouth:'open', nos:1.6, L:{x:0,z:1.6}, R:{x:-0.2,z:-1.3}, phone:false, tilt:-0.05},
+  bored:{eye:1, pup:1, lid:true, brow:[0,-6.6], cone:0.12, mouth:'flat', nos:1, L:{x:1.25,z:-0.45}, R:{x:0,z:0}, phone:true, tilt:0.16},
+  horrified:{eye:1.4, pup:.5, lid:false, brow:[-0.35,-10.5], cone:0.62, mouth:'o', nos:1.3, L:{x:0,z:0.75}, R:{x:0,z:-0.75}, phone:false, tilt:-0.12},
+  scheming:{eye:1, pup:1.05, lid:'half', brow:[-0.45,-7], cone:0.04, mouth:'smirk', nos:1.1, L:{x:1.0,z:-0.65}, R:{x:0.35,z:0.35}, phone:false, tilt:0.08},
+};
+function setFace(name){
+  const f = FACE[name] || FACE.neutral; B.face = name;
+  eyes.forEach(o => {
+    gsap.to(o.e.scale, {x:f.eye, y:f.eye, z:f.eye, duration:.25, ease:'back.out(3)'});
+    gsap.to(o.pupil.scale, {x:f.pup, y:f.pup, z:f.pup, duration:.25});
+    o.lid.visible = !!f.lid;
+    o.lid.translate.y = f.lid === 'half' ? 1.6 : 0;
+    o.lid.rotate.z = f.lid === 'half' ? -o.s*0.25 : 0;
+    gsap.to(o.brow.rotate, {z: f.brow[0] * -o.s, duration:.25});
+    gsap.to(o.brow.translate, {y: f.brow[1], duration:.25});
+  });
+  nostrils.forEach(n => gsap.to(n.scale, {x:f.nos, y:f.nos, duration:.3, ease:'back.out(3)'}));
+  gsap.to(coneTilt.rotate, {z:f.cone, duration:name==='horrified'?.45:.3, ease:name==='horrified'?'elastic.out(1.2,.35)':'power2.out'});
+  gsap.to(armL.rotate, {x:f.L.x, z:f.L.z, duration:.35, ease:'back.out(2)'});
+  gsap.to(armR.rotate, {x:f.R.x, z:f.R.z, duration:.35, ease:'back.out(2)'});
+  gsap.to(headTilt.rotate, {z:f.tilt, duration:.3});
+  setVis(phone, f.phone);
+  if(!B.talking) showMouth(f.mouth);
+}
+function squash(power=1){
+  gsap.killTweensOf(brSquash.scale);
+  gsap.fromTo(brSquash.scale, {x:1+.14*power, y:1-.16*power, z:1+.14*power}, {x:1, y:1, z:1, duration:.7, ease:'elastic.out(1.1,.32)'});
+}
+function hop(){ gsap.fromTo(brSquash.translate, {y:0}, {y:-14, duration:.18, yoyo:true, repeat:1, ease:'power2.out'}); }
+
+function sizeFeed(){
+  const r = bc.parentElement.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  illo.setSize(r.width, r.height);
+  bc.style.width = '100%'; bc.style.height = '100%';
+  illo.zoom = r.height / (feedSmall ? 150 : 185);
+}
+let feedSmall = false;
+addEventListener('resize', sizeFeed);
+
+/* avatar on the lock screen: same model rendered into a second canvas */
+const avc = $('#avc');
+const av = new Zdog.Illustration({ element: avc, zoom: 2.3, resize: false });
+const avCopy = bray.copyGraph({ addTo: av, translate:{y:118} });
+
+let t0 = performance.now(), talkT = 0, mouthOpen = false;
+function frame(now){
+  const t = (now - t0) / 1000;
+  bray.rotate.y = Math.sin(t * .7) * .18;
+  bray.translate.x = Math.sin(t * .9) * 2;
+  headTilt.rotate.x = Math.sin(t * 1.3) * .04;
+  if(B.talking){ if(now - talkT > 110){ talkT = now; mouthOpen = !mouthOpen; showMouth(mouthOpen ? 'open' : (FACE[B.face].mouth === 'open' ? 'o' : FACE[B.face].mouth)); } }
+  illo.updateRenderGraph();
+  if(!$('#lock').hidden){ avCopy.rotate.y = Math.sin(t * 1.1) * .3; av.updateRenderGraph(); }
+  requestAnimationFrame(frame);
+}
+
+/* ===== SAMPLE DATA. Real: launch names, years, votes, keyword hits, niche curve (Product Hunt index).
+   Sample output: true-lookalike counts, offers, open corners, moves. ===== */
+const SAMPLE = "A journaling app for couples, where both partners write a few lines every night and see each other's entries.";
+const COMPS = [
+  {n:'Appreciation Jar', d:'2023-06', v:60, t:'Gratitude journaling app for couples', c:'VERY CLOSE', say:{t:"“Gratitude journaling app for couples.” Bro. That's literally your app.", face:'horrified', beat:true}},
+  {n:'COUPLESY', d:'2023-11', v:190, t:'Relationship checkins and date ideas to nuture and grow love', c:'VERY CLOSE', say:{t:"They spelled nurture wrong and still got 190 votes. Humbling.", face:'bored', beat:true}},
+  {n:'Happy Couple', d:'2017-02', v:222, t:'Discover more about your partner via a daily quiz', c:'CLOSE', say:{t:"2017. A daily quiz. Your idea's older, more successful sibling.", face:'scheming', beat:true}},
+  {n:'Entie - Couple Assistant', d:'2025-02', v:341, t:'Personalized romantic relationship assistant for couples', c:'CLOSE', say:{t:"341 votes. An AI that does romance for you. Top of the board, bro.", face:'hyped', beat:true}},
+  {n:'Maia', d:'2023-10', v:113, t:'Relationship AI for couples, advice, date ideas, and more', c:'CLOSE', say:{t:"Another relationship AI. Everyone's dating a chatbot now.", face:'bored', beat:true}},
+];
+const VIBE = [10,17,26,17,41,32,30,50,28,48,20,12,8];
+const QUESTIONS = [
+  {q:"Who exactly? “Couples” is like, half of everyone.", pre:"Couples who just had their first baby", r:{t:"New parents. Tired people. Tired people pay for anything that saves time.", face:'scheming', beat:true}},
+  {q:"What do they do today instead?", pre:"Nothing. They text about diapers and forget to talk about themselves.", r:{t:"“They text about diapers.” Most real thing anyone's told me this week.", face:'hyped', beat:true}},
+  {q:"What's the ONE thing yours does that the others don't?", pre:"", r:{t:"Don't know yet? Fine. That's literally why you called. …I called. Whatever.", face:'scheming', beat:true}, said:{t:"Hm. Hold that thought. Let's see if the market agrees.", face:'scheming'}},
+];
+const MOVES = [
+  {k:'GO NARROW', w:"Small, specific audiences are where insurgents win, because the big players don't bother.", l:"A 2-minute nightly journal for couples in their first year as parents.", look:4, amt:1600000, tier:'SEED', line:"FOUR lookalikes. From 23. Okay okay OKAY."},
+  {k:'KILL THE FEATURES, OWN A STYLE', w:"Everyone here sells features: quizzes, AI coaches. Own one look and feel people remember.", l:"A couples journal that feels like passing notes under the table, not an AI coach.", look:7, amt:900000, tier:'SEED', line:"Seven left. Notes under the table. I hate that I like it."},
+  {k:'HABIT, NOT DOWNLOADS', w:"Apps like this die after week two. The ones that last build a ritual or a subscription.", l:"A shared journal that unlocks a printed keepsake book after 100 nights together.", look:3, amt:2200000, tier:'SEED', line:"A PHYSICAL BOOK? Grandmas will buy this. Three lookalikes."},
+];
+const BOOST = {look:1, amt:6000000, tier:'SERIES A', line:"ONE lookalike. I'm calling my LPs from the bathroom."};
+
+/* ===== sound (muted by default) ===== */
+const SND = {on:false, ctx:null};
+function tone(f, d=.08, type='square', v=.04){ if(!SND.on) return; SND.ctx = SND.ctx || new (window.AudioContext||window.webkitAudioContext)(); const c=SND.ctx, o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,c.currentTime); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime+d); }
+const sfx = { blip:()=>tone(520+Math.random()*80,.03,'square',.015), tap:()=>tone(880,.05), pop:()=>tone(660,.09,'triangle',.06), stamp:()=>tone(110,.25,'sawtooth',.08), ching:()=>{tone(1320,.12,'triangle',.06);setTimeout(()=>tone(1760,.18,'triangle',.05),90)}, sad:()=>{tone(392,.25,'sawtooth',.05);setTimeout(()=>tone(330,.4,'sawtooth',.05),260)} };
+
+/* ===== flow plumbing ===== */
+let flowId = 0; const CANCEL = Symbol('c');
+const guard = () => { const id = flowId; return async p => { const r = await p; if(id !== flowId) throw CANCEL; return r; }; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const capt = $('#capt'), capn = $('#capn'), arr = $('#arr'), choicesEl = $('#choices');
+let onTap = null;
+$('#cap').addEventListener('click', () => onTap && onTap());
+document.addEventListener('keydown', e => { if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') return; if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); onTap && onTap(); } });
+function say(line, choices){
+  if(typeof line === 'string') line = {t:line};
+  return new Promise(res => {
+    const you = line.who === 'you';
+    capn.textContent = you ? 'YOU' : 'BRAYDEN'; capn.className = 'nm' + (you ? ' you' : '');
+    if(!you && line.face) setFace(line.face);
+    choicesEl.innerHTML = ''; arr.classList.remove('on'); capt.textContent = '';
+    let i = 0, typed = false, ready = false; B.talking = !you;
+    const tick = setInterval(() => { i++; capt.textContent = line.t.slice(0, i); if(i % 2) sfx.blip(); if(i >= line.t.length) fin(); }, 24);
+    function fin(){ if(typed) return; typed = true; clearInterval(tick); capt.textContent = line.t; B.talking = false; showMouth(FACE[B.face].mouth);
+      if(line.beat){ squash(1.1); sfx.pop(); setTimeout(after, 800); } else after(); }
+    function after(){ ready = true; if(choices){ renderChoices(choices, k => { onTap = null; choicesEl.innerHTML=''; res(k); }); } else arr.classList.add('on'); }
+    onTap = () => { if(!typed) return fin(); if(ready && !choices){ sfx.tap(); onTap = null; arr.classList.remove('on'); res(); } };
+  });
+}
+function renderChoices(opts, cb){
+  choicesEl.innerHTML = '';
+  opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'ch' + (i === 0 ? ' pri' : ''); b.textContent = o; b.onclick = e => { e.stopPropagation(); sfx.tap(); cb(i); }; choicesEl.appendChild(b); });
+  gsap.from(choicesEl.children, {y:30, opacity:0, stagger:.07, duration:.3, ease:'back.out(2)'});
+}
+function type(label, q, pre, skip){
+  return new Promise(res => {
+    $('#sq').textContent = label; $('#sqq').textContent = q; $('#sin').value = pre || '';
+    $('#sskip').style.display = skip ? '' : 'none'; $('#sdemo').style.display = skip ? 'none' : '';
+    $('#sheet').classList.add('on'); onTap = null; arr.classList.remove('on');
+    setTimeout(() => { const t = $('#sin'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 380);
+    const done = v => { $('#sheet').classList.remove('on'); $('#ssend').onclick = $('#sskip').onclick = null; sfx.pop(); res(v); };
+    $('#ssend').onclick = () => { const v = $('#sin').value.trim(); if(!v && !skip){ $('#sin').classList.remove('shake'); void $('#sin').offsetWidth; $('#sin').classList.add('shake'); return; } done(v); };
+    $('#sskip').onclick = () => done('');
+  });
+}
+function notify(title, body){
+  $('#nt').textContent = title; $('#nb').textContent = body; const n = $('#notif'); n.classList.add('on'); sfx.ching();
+  clearTimeout(notify.t); notify.t = setTimeout(() => n.classList.remove('on'), 3800);
+}
+function shake(){ const s = $('#scr'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
+const money = n => n >= 1e6 ? '$' + (n/1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n/1000) + 'K';
+function shareOn(html){ $('#shc').innerHTML = html; $('#call').classList.add('sharing'); $('#feed').classList.add('small'); feedSmall = true; setTimeout(sizeFeed, 470); $('#share').scrollTop = 0; }
+function shareOff(){ $('#call').classList.remove('sharing'); $('#feed').classList.remove('small'); feedSmall = false; setTimeout(sizeFeed, 470); }
+
+/* ===== the call ===== */
+let IDEA = SAMPLE, VERS = [], rounds = 0, used = new Set(), secs = 0, timerI = null, declines = 0;
+function startTimer(){ secs = 0; clearInterval(timerI); timerI = setInterval(() => { secs++; $('#timer').textContent = String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0'); }, 1000); }
+
+$('#decline').onclick = () => {
+  declines++; sfx.sad();
+  const m = ["Missed call · Brayden (Dumb Money)", "2 missed calls · Brayden: \"bro.\"", "3 missed calls · Brayden: \"i can see you're online\""][Math.min(declines-1, 2)];
+  $('#missed').textContent = m; gsap.fromTo('#lock .av', {scale:.85}, {scale:1, duration:.5, ease:'elastic.out(1,.4)'});
+};
+$('#accept').onclick = () => {
+  sfx.pop(); $('#lock').hidden = true; $('#call').hidden = false; sizeFeed(); startTimer();
+  run().catch(e => { if(e !== CANCEL) console.error(e); });
+};
+$('#bend').onclick = () => { flowId++; hangUp(true); };
+$('#bmute').onclick = e => { e.currentTarget.classList.toggle('on'); if(e.currentTarget.classList.contains('on')) notify('BRAYDEN · now', "bro you're muted. i can still read your face. wait your camera's off. respect"); };
+$('#bcam').onclick = e => { e.currentTarget.classList.toggle('on'); $('#pip').innerHTML = e.currentTarget.classList.contains('on') ? '<div><b>☺</b>looking<br>founder-y</div>' : '<div><b>●</b>camera off<br>(good call)</div>'; };
+$('#bsnd').onclick = e => { SND.on = !SND.on; e.currentTarget.innerHTML = 'sound<br>' + (SND.on ? 'on' : 'off'); e.currentTarget.classList.toggle('on', SND.on); sfx.pop(); };
+
+async function run(){
+  const g = guard(); VERS = []; rounds = 0; used = new Set();
+  setFace('hyped'); squash(1.3);
+  await g(sleep(500));
+  await g(say({t:"YO. You picked up. Brayden. Partner, Dumb Money Ventures.", face:'hyped'}));
+  await g(say({t:"We fund vibes. I've got 136,444 Product Hunt launches on my other screen and a 2:30.", face:'scheming', beat:true}));
+  await g(say({t:"So. What are you building? Type it in the chat.", face:'neutral'}));
+  IDEA = await g(type('IN-CALL CHAT', 'What are you building?', SAMPLE, false));
+  await g(say({who:'you', t:`“${IDEA}”`}));
+  if(IDEA !== SAMPLE) await g(say({t:"(Demo mode, bro. I'm going to pretend you pitched the couples journal.)", face:'scheming'}));
+  await g(say({t:"Couples. Journaling. Two of my favourite words.", face:'hyped'}));
+  await g(say({t:"Separately.", face:'bored', beat:true}));
+  /* the grill */
+  await g(say({t:"Three questions. Then I check the market. Don't lie, the laptop knows.", face:'scheming'}));
+  for(let i = 0; i < QUESTIONS.length; i++){
+    const Q = QUESTIONS[i];
+    await g(say({t:Q.q, face:'neutral'}));
+    const a = await g(type(`QUESTION ${i+1} OF 3`, Q.q, Q.pre, true));
+    if(a){ await g(say({who:'you', t:`“${a}”`})); await g(say(Q.said || Q.r)); }
+    else await g(say(Q.said ? Q.r : {t:"Skipping. Mysterious. Respect.", face:'scheming', beat:true}));
+  }
+  await scan(g);
+  await lookalikes(g);
+  await niche(g);
+  await offer(g);
+}
+
+async function scan(g){
+  await g(say({t:"Okay. Sharing my screen. Don't look at my tabs.", face:'scheming'}));
+  shareOn(`<h3>DMV Due Diligence v0.1</h3><div class="sub">Searching every Product Hunt launch since 2013</div>
+    <div class="pbar"><i id="pb"></i></div>
+    <div class="cnts"><div><b id="k1">0</b><small>scanned</small></div><div><b id="k2">0</b><small>keyword hits</small></div><div class="hot"><b id="k3">–</b><small>true lookalikes</small></div></div>
+    <div class="log" id="lg"></div>`);
+  const lines = ['› searching names, taglines, descriptions, topics…','› couples · journal · partner · nightly…','› <span class="hit">1,805 keyword hits</span> (way too loose)','› checking how close each one REALLY is…','› grouping by who it serves + how it works…'];
+  const o = {a:0, b:0}; let li = 0;
+  await g(new Promise(res => gsap.to(o, {a:136444, b:1805, duration:3, ease:'power2.out', onUpdate:() => {
+    $('#k1').textContent = Math.round(o.a).toLocaleString(); $('#k2').textContent = Math.round(o.b).toLocaleString(); $('#pb').style.width = (o.a/1364.44) + '%';
+    if(o.a > li * 30000 && li < lines.length){ $('#lg').innerHTML += lines[li++] + '<br>'; sfx.blip(); }
+  }, onComplete:res})));
+  while(li < lines.length) $('#lg').innerHTML += lines[li++] + '<br>';
+  setFace('horrified');
+  await g(say({t:"Wait. WAIT. Is it AI?", face:'horrified'}, null).then(()=>{}));
+  const c = await g(say({t:"Seriously. Is it AI?", face:'horrified'}, ['Yes', 'No', '…it could be']));
+  await g(say([{t:"AI couples journal. So is Maia. And Entie. Hold that thought.", face:'scheming', beat:true},{t:"No AI? In THIS economy? “AI agent” launches went 193 in 2024 to 2,060 in 2026, bro.", face:'horrified', beat:true},{t:"“It could be.” That's what I tell my LPs about everything.", face:'scheming', beat:true}][c]));
+  const k = {n:1805};
+  await g(new Promise(res => gsap.to(k, {n:23, duration:1.2, ease:'power3.out', onUpdate:() => $('#k3').textContent = Math.round(k.n), onComplete:res})));
+  sfx.stamp(); shake();
+  await g(say({t:"1,805 hits. I checked every one for how close it really is. 23 are basically you.", face:'bored'}));
+  await g(say({t:"23, bro. That's not a market. That's a group chat.", face:'bored', beat:true}));
+}
+
+async function lookalikes(g){
+  await g(say({t:"Meet the competition. Tap through. I'll narrate. Emotionally.", face:'scheming'}));
+  for(let i = 0; i < COMPS.length; i++){
+    const c = COMPS[i];
+    $('#shc').innerHTML = `<h3>Closest launches · ${i+1} of 5</h3><div class="sub">From 23 true lookalikes</div>` + COMPS.slice(0, i+1).reverse().map((x, j) => `<div class="lk"><div class="top"><span>${x.d}</span><span>▲ ${x.v}</span></div><h4>${x.n}</h4><p>“${x.t}”</p><span class="badge">${x.c}</span> <a target="_blank" rel="noopener" href="https://www.producthunt.com/search?q=${encodeURIComponent(x.n)}">on Product Hunt ↗</a></div>`).join('');
+    gsap.from('#shc .lk:first-of-type', {y:-30, opacity:0, scale:.95, duration:.4, ease:'back.out(2)'}); sfx.pop(); $('#share').scrollTop = 0;
+    await g(say(c.say));
+  }
+}
+
+async function niche(g){
+  $('#shc').innerHTML = `<h3>The niche over time</h3><div class="sub">Couples-app launches per year, 2014–2026</div><div class="curve" id="cv">${VIBE.map((v,i) => `<span class="${v===50?'pk':''}" style="height:0"><em>${String(14+i)}</em></span>`).join('')}</div>`;
+  $('#cv').querySelectorAll('span').forEach((s,i) => gsap.to(s, {height:(VIBE[i]/50*100)+'%', duration:.45, delay:i*.05, ease:'power2.out'}));
+  await g(say({t:"Peaked in 2021. Fifty launches. Now? Eight. The niche is cooling, bro.", face:'neutral'}));
+  await g(say({t:"Which is either a warning… or an opening.", face:'scheming', beat:true}));
+  $('#shc').innerHTML = `<h3>The niche map</h3><div class="sub">Grey = crowded. Dashed green = nobody's there.</div>
+    <div class="map"><div class="h"></div><div class="h">QUIZ</div><div class="h">CHECK-IN</div><div class="h">JOURNAL</div><div class="h">AI COACH</div>
+    <div class="h">ALL COUPLES</div><div class="c full">Happy Couple, Coupl</div><div class="c full">COUPLESY</div><div class="c full">Appreciation Jar</div><div class="c full">Entie, Maia</div>
+    <div class="h">DATING</div><div class="c">1</div><div class="c">–</div><div class="c">–</div><div class="c">2</div>
+    <div class="h">NEW PARENTS</div><div class="c open">open</div><div class="c open">open</div><div class="c you">YOU · open</div><div class="c">1</div>
+    <div class="h">LONG DIST.</div><div class="c">2</div><div class="c open">open</div><div class="c">1</div><div class="c">–</div></div>`;
+  gsap.from('#shc .map .c', {scale:0, stagger:.025, duration:.3, ease:'back.out(2)'});
+  await g(say({t:"Top row? Packed. Everyone builds for “all couples”.", face:'bored', beat:true}));
+  await g(say({t:"But NEW PARENTS? Wide open. And you're standing in it. Accidentally. Like a genius.", face:'hyped', beat:true}));
+}
+
+async function offer(g){
+  shareOff();
+  await g(say({t:"Okay. I consulted my gut. And my watch.", face:'scheming'}));
+  await g(say({t:"Sending you something. Check your phone.", face:'hyped'}));
+  notify('DMV BANK · now', 'Brayden sent you $180,000 (pending) + one (1) fleece vest');
+  sfx.sad();
+  VERS = [{v:'v1', text:IDEA, look:23, amt:180000, tier:'FRIENDS & FAMILY'}];
+  await g(sleep(900));
+  await g(say({t:"Friends and family round. My cousin's in. Barely.", face:'bored', beat:true}));
+  while(true){
+    const q = rounds === 0 ? "23 lookalikes, but that corner's open. Take the money, sharpen it, or hang up on me?" : "Better. Take it, sharpen again, or hang up?";
+    const c = await g(say({t:q, face:'scheming'}, ['Sharpen it', 'Take the money', 'Hang up (walk out)']));
+    if(c === 1){ await g(say({t:"Smart. Money's money. The vest ships Tuesday.", face:'scheming', beat:true})); return hangUp(false); }
+    if(c === 2){ return hangUp(true); }
+    await sharpen(g);
+    if(rounds >= 2){ await g(say({t:"Two sharpens. That's a real pitch now. Paperwork's coming.", face:'hyped', beat:true})); return hangUp(false); }
+  }
+}
+
+async function sharpen(g){
+  await g(say({t: rounds === 0 ? "Sharing again. Three ways to find your edge. Pick one." : "Pick another one. Go.", face:'hyped'}));
+  shareOn(`<h3>Three ways to find your edge</h3><div class="sub">Each one: an open corner + a principle that works. Tap one.</div>` +
+    MOVES.map((m, i) => `<button class="mv ${used.has(i)?'used':''}" data-i="${i}"><div class="k">${m.k}</div><div class="w">${m.w}</div><div class="l">“${m.l}”</div></button>`).join(''));
+  capn.textContent = 'BRAYDEN'; capt.textContent = 'Tap a move on my screen, bro.'; arr.classList.remove('on'); onTap = null;
+  const i = await g(new Promise(res => document.querySelectorAll('#shc .mv').forEach(b => b.onclick = () => { sfx.tap(); res(+b.dataset.i); })));
+  const M = MOVES[i]; used.add(i); rounds++;
+  await g(say({who:'you', t:`“${M.l}”`}));
+  const A2 = rounds === 1 ? M : BOOST, prev = VERS[VERS.length-1];
+  $('#shc').innerHTML = `<h3>Re-running the scan</h3><div class="sub">Same 136,444 launches. Your new pitch.</div><div class="cnts"><div><b>${prev.look}</b><small>before</small></div><div><b>→</b><small>&nbsp;</small></div><div class="hot"><b id="k4">${prev.look}</b><small>now</small></div></div><div class="log">› re-searching…<br>› re-checking closeness…</div>`;
+  const o = {n:prev.look};
+  await g(new Promise(res => gsap.to(o, {n:A2.look, duration:1.4, ease:'power2.out', onUpdate:() => $('#k4').textContent = Math.round(o.n), onComplete:res})));
+  sfx.stamp(); shake();
+  VERS.push({v:'v'+(rounds+1), text:M.l, look:A2.look, amt:A2.amt, tier:A2.tier});
+  shareOff();
+  notify('DMV BANK · now', `Brayden upped it to ${money(A2.amt)} · ${A2.tier}`);
+  if(typeof confetti === 'function') confetti({particleCount:70, spread:70, origin:{y:.3}, colors:['#ff7a1a','#2f8f57','#ffd84d','#fffaf0'], disableForReducedMotion:true});
+  squash(1.5);
+  await g(say({t:A2.line, face:'hyped', beat:true}));
+}
+
+function hangUp(walked){
+  clearInterval(timerI); onTap = null; choicesEl.innerHTML = ''; $('#sheet').classList.remove('on'); shareOff();
+  const best = VERS[VERS.length-1];
+  const dur = $('#timer').textContent;
+  const e = $('#ended');
+  e.innerHTML = `<div class="tt">CALL ENDED</div><h2>${walked ? 'You hung up on Brayden' : 'Brayden is “circling back”'}</h2><div class="dur">${dur} · Brayden (Dumb Money)</div>` +
+    (best ? `<span class="stamp">${best.tier} · ${money(best.amt)}</span><h3 style="margin:0 0 8px;font:700 17px Fredoka">How your idea got sharper</h3><ul class="evo">${VERS.map(v => `<li><b>${v.v}</b><div>${v.text.replace(/</g,'&lt;')}<small>${v.look} lookalikes · ${money(v.amt)}</small></div></li>`).join('')}</ul><button class="big go" id="cp">Copy my best pitch</button>`
+          : `<p style="text-align:center;color:var(--soft)">You left before the scan. Brayden is now texting you voice notes.</p>`) +
+    `<button class="big" id="again">Call Brayden back</button><a class="big" style="text-align:center;text-decoration:none" href="serious.html">Try the serious checker</a>
+     <div class="fine">${walked ? '3 missed calls from Brayden. 1 voicemail: “bro.”<br>' : ''}Fake money. Not advice. Brayden is a horse.<br>Launch data: Product Hunt. Demo: lookalike counts, offers and moves are sample output.</div>`;
+  $('#call').hidden = true; e.hidden = false; e.scrollTop = 0;
+  gsap.from(e.children, {y:20, opacity:0, stagger:.05, duration:.35, ease:'back.out(2)'});
+  const cp = $('#cp'); if(cp) cp.onclick = () => { try{ navigator.clipboard.writeText(best.text); }catch(_){} cp.textContent = 'Copied!'; sfx.ching(); };
+  $('#again').onclick = () => { e.hidden = true; $('#lock').hidden = false; $('#missed').textContent = ''; declines = 0; };
+}
+
+/* boot */
+setFace('neutral'); sizeFeed();
+if(/preview/.test(location.search)){ $('.desk-note').style.display = 'none'; }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

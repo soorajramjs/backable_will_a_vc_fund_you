@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitch, Please · The Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2a1f17; --ink2:#5a4a3c; --paper:#fffaf0; --cream:#f6ecd6; --orange:#ff7a1a; --orangeD:#d95f0b;
+  --green:#2f8f57; --greenL:#dff2e2; --sage:#c9dccf; --sageD:#a9c4b3; --grey:#8f969d; --red:#d9433b;
+  --shadow:#2a1f17;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:#b9cfc4;
+  background-image:radial-gradient(#9fb8ab 1.2px, transparent 1.3px);
+  background-size:18px 18px;
+  font-family:Fredoka, system-ui, sans-serif; color:var(--ink);
+  display:flex; align-items:center; justify-content:center;
+}
+#frame{
+  position:relative; width:100%; height:100%; max-width:440px; max-height:900px;
+  background:#d7e6dd;
+  background-image:
+    linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px);
+  background-size:24px 24px;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+@media (min-width:520px) and (min-height:700px){
+  #frame{ height:min(880px, calc(100% - 40px)); border:6px solid var(--ink); border-radius:28px;
+    box-shadow:0 10px 0 var(--ink), 0 30px 60px rgba(42,31,23,.25); }
+}
+/* ---------- HUD ---------- */
+#hud{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px 6px; z-index:20}
+.fund{display:flex; align-items:center; gap:8px; min-width:0}
+.badge{font-weight:700; font-size:12px; letter-spacing:.08em; background:var(--ink); color:var(--paper); padding:5px 8px; border-radius:8px; transform:rotate(-3deg)}
+#round{font-weight:600; font-size:12.5px; letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud-r{display:flex; gap:6px; flex-shrink:0}
+.hbtn{font:600 12px Fredoka, sans-serif; color:var(--ink); background:var(--paper); border:2.5px solid var(--ink); border-radius:999px;
+  padding:6px 10px; box-shadow:0 3px 0 var(--ink); cursor:pointer; transition:transform .08s, box-shadow .08s}
+.hbtn:hover{transform:translateY(-1px); box-shadow:0 4px 0 var(--ink)}
+.hbtn:active{transform:translateY(3px); box-shadow:0 0 0 var(--ink)}
+.hbtn[aria-pressed="true"]{background:#ffe1c7}
+/* ---------- Stage ---------- */
+#stage{position:relative; flex:1; min-height:0; touch-action:none; user-select:none; -webkit-user-select:none}
+#stage canvas{position:absolute; left:0; top:0; display:block}
+#fg{cursor:grab}
+#fg:active{cursor:grabbing}
+#pins,#labels{position:absolute; inset:0; pointer-events:none}
+.pin{position:absolute; left:0; top:0; pointer-events:auto; transform:translate(-50%,-100%);
+  font:600 12px Fredoka, sans-serif; color:var(--ink); background:var(--paper); border:2.5px solid var(--ink); border-radius:12px;
+  padding:6px 10px 6px; box-shadow:0 3px 0 var(--ink); cursor:pointer; white-space:nowrap; min-height:34px; display:none}
+.pin::after{content:""; position:absolute; left:50%; bottom:-9px; width:10px; height:10px; background:var(--paper); border-right:2.5px solid var(--ink); border-bottom:2.5px solid var(--ink); transform:translateX(-50%) rotate(45deg)}
+.pin.on{display:block; animation:pinIn .35s cubic-bezier(.3,1.6,.5,1)}
+.pin.main{background:#ffd84d; animation:pinIn .35s cubic-bezier(.3,1.6,.5,1), bob 1.1s ease-in-out .35s infinite}
+.pin.main::after{background:#ffd84d}
+.pin.cond{font-size:13px; letter-spacing:.06em}
+.pin.kill{background:#ffb3ab}.pin.kill::after{background:#ffb3ab}
+.pin.steal{background:#bfe3ff}.pin.steal::after{background:#bfe3ff}
+.pin.pivot{background:#c9f0c5}.pin.pivot::after{background:#c9f0c5}
+.pin:hover{filter:brightness(1.05)}
+.pin:active{box-shadow:0 0 0 var(--ink)}
+@keyframes pinIn{from{opacity:0; scale:.4}to{opacity:1; scale:1}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+#dragHint{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); font:500 12px Fredoka; color:var(--ink2);
+  background:rgba(255,250,240,.85); border:2px dashed var(--ink2); border-radius:999px; padding:4px 10px; pointer-events:none; transition:opacity .5s}
+/* cheque pill + labels */
+.tag{position:absolute; left:0; top:0; transform:translate(-50%,-100%); pointer-events:none; white-space:nowrap}
+#pill{font:700 15px 'Space Mono', monospace; background:var(--greenL); color:var(--green); border:2.5px solid var(--green); border-radius:10px; padding:3px 8px; box-shadow:0 3px 0 var(--green); display:none}
+.ghost{font:700 13px Fredoka; background:var(--paper); border:2.5px solid var(--ink); border-radius:10px; padding:4px 8px; box-shadow:0 3px 0 var(--ink)}
+.ghost b{color:var(--red)}
+.curvelab{font:18px 'Patrick Hand', cursive; color:#1f5fbf; background:rgba(255,255,255,.9); padding:0 6px; border-radius:6px}
+/* ---------- Dialogue ---------- */
+#dlg{position:relative; margin:0 10px 12px; min-height:138px; background:var(--paper); border:3px solid var(--ink); border-radius:18px;
+  box-shadow:0 6px 0 var(--ink); padding:20px 16px 14px; cursor:pointer; z-index:15; transition:transform .1s}
+#dlg:active{transform:translateY(2px)}
+.nametag{position:absolute; top:-15px; left:14px; background:var(--orange); color:#fff; border:3px solid var(--ink); border-radius:10px;
+  font-weight:700; font-size:13px; letter-spacing:.06em; padding:3px 10px; transform:rotate(-2deg)}
+.nametag small{font-weight:500; opacity:.9; letter-spacing:0}
+.nametag.you{background:#5b8def}
+#dtext{margin:0; font-size:18px; line-height:1.38; font-weight:500; min-height:75px}
+#dtext .hint{color:var(--ink2); font-weight:500}
+#arrow{position:absolute; right:14px; bottom:8px; font-size:16px; color:var(--orange); opacity:0}
+#arrow.on{opacity:1; animation:arr .7s ease-in-out infinite}
+@keyframes arr{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+#choices{position:absolute; left:10px; right:10px; bottom:8px; display:flex; flex-direction:column; gap:8px; z-index:14}
+.choice{font:600 16px Fredoka; color:var(--ink); background:#fff; border:3px solid var(--ink); border-radius:14px; padding:12px 14px; text-align:left;
+  box-shadow:0 5px 0 var(--ink); cursor:pointer; min-height:50px; display:flex; align-items:center; gap:10px; transition:transform .08s, box-shadow .08s, background .1s}
+.choice .k{display:inline-grid; place-items:center; width:24px; height:24px; border-radius:7px; background:var(--ink); color:var(--paper); font-size:13px; flex-shrink:0}
+.choice:hover{background:#fff3d6; transform:translateY(-2px); box-shadow:0 7px 0 var(--ink)}
+.choice:active{transform:translateY(5px); box-shadow:0 0 0 var(--ink)}
+/* ---------- Overlays ---------- */
+.ov{position:absolute; z-index:12}
+#folderPick{left:12px; right:12px; top:50%; transform:translateY(-50%); background:#e9c46a; border:3px solid var(--ink); border-radius:6px 18px 14px 14px;
+  box-shadow:0 7px 0 var(--ink); padding:28px 14px 16px}
+#folderPick::before{content:"PITCHES · DO NOT SPILL LATTE"; position:absolute; top:-3px; left:-3px; background:#e9c46a; border:3px solid var(--ink); border-bottom:none;
+  border-radius:10px 10px 0 0; font:700 11px Fredoka; letter-spacing:.08em; padding:4px 10px; transform:translateY(-100%)}
+.slip{display:block; width:100%; text-align:left; background:#fffdf6; border:2.5px solid var(--ink); border-radius:8px; padding:12px 12px 12px; margin:0 0 12px;
+  font:22px/1.15 'Patrick Hand', cursive; color:var(--ink); cursor:pointer; box-shadow:0 4px 0 var(--ink); transition:transform .1s, box-shadow .1s;
+  background-image:repeating-linear-gradient(transparent 0 25px, #cfe0f0 25px 26px)}
+.slip:nth-child(2){transform:rotate(1.2deg)}
+.slip:hover{transform:translateY(-3px) rotate(-.6deg); box-shadow:0 7px 0 var(--ink)}
+.slip:active{transform:translateY(3px); box-shadow:0 0 0 var(--ink)}
+.slip small{display:block; font:700 11px Fredoka; letter-spacing:.08em; color:var(--orangeD); margin-bottom:4px}
+.slip:last-child{margin-bottom:0}
+#folderPick::before{content:"PITCH · DO NOT SPILL LATTE"}
+#folderPick .fq{display:block; font:700 12px Fredoka; letter-spacing:.08em; color:var(--ink); margin:0 0 8px}
+#fin{width:100%; font:20px/1.25 'Patrick Hand', cursive; color:var(--ink); background:#fffdf6; border:2.5px solid var(--ink); border-radius:8px; padding:10px; resize:none; box-shadow:0 4px 0 var(--ink)}
+#folderPick .frow{display:flex; gap:10px; margin-top:12px}
+#folderPick .frow .slip{margin:0; text-align:center; font:700 15px Fredoka; padding:10px; background-image:none; transform:none}
+#folderPick .frow .go{background:var(--orange); color:#fff}
+#folderPick .frow .skipb{flex:0 0 84px}
+#folderPick .fnote{font:500 11px Fredoka; color:var(--ink2); margin-top:8px}
+#mapOv{left:10px; right:10px; top:50%; transform:translateY(-50%); background:var(--paper); border:3px solid var(--ink); border-radius:16px; box-shadow:0 7px 0 var(--ink); padding:14px; z-index:14}
+#mapOv h3{margin:0 0 2px; font:700 18px Fredoka}
+#mapOv .sub{font:500 12px Fredoka; color:var(--ink2); margin-bottom:10px}
+#mapOv .g{display:grid; grid-template-columns:72px repeat(4,1fr); gap:4px; font:600 10px/1.15 Fredoka}
+#mapOv .h{color:var(--ink2); padding:3px; display:flex; align-items:flex-end}
+#mapOv .c{min-height:44px; border-radius:7px; padding:4px; background:var(--cream); border:2px solid transparent}
+#mapOv .full{background:#c9b8a0}
+#mapOv .open{background:var(--greenL); border:2px dashed var(--green); color:var(--green)}
+#mapOv .you{background:var(--orange); color:#fff; border:2px solid var(--ink)}
+#final .evo{list-style:none; padding:0; margin:10px 0}
+#final .evo li{display:grid; grid-template-columns:30px 1fr auto; gap:8px; padding:8px 0; border-top:2px dashed var(--sageD); font:500 14px/1.3 Fredoka}
+#final .evo b{font-weight:700}
+#final .evo .n{font:700 12px Fredoka; color:var(--orangeD); white-space:nowrap}
+#laptop{left:14px; right:14px; top:16px; background:#2b2f36; border:3px solid var(--ink); border-radius:18px; padding:12px; box-shadow:0 7px 0 var(--ink)}
+#laptop .scr{background:#0f2a1f; border-radius:9px; padding:10px 12px; font-family:'Space Mono', monospace; color:#9ff0b8; overflow:hidden; position:relative}
+#laptop .hd{font-size:10.5px; letter-spacing:.06em; color:#6fc48d; display:flex; justify-content:space-between}
+#cnt{font-size:38px; font-weight:700; line-height:1.1; margin:6px 0 2px; color:#d8ffe3}
+#laptop .of{font-size:11px; color:#6fc48d}
+#bar{height:10px; border:2px solid #6fc48d; border-radius:6px; margin:8px 0; overflow:hidden}
+#bar i{display:block; height:100%; width:0; background:#9ff0b8}
+#feed{height:92px; overflow:hidden; font-size:12px; line-height:18px; color:#9ff0b8; mask-image:linear-gradient(transparent, #000 25%, #000 75%, transparent)}
+#feed div{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#feed .hit{color:#ffd84d}
+#stampRes{position:absolute; left:50%; top:52%; transform:translate(-50%,-50%) rotate(-8deg); font:700 22px Fredoka; color:#ff6a5a; border:4px solid #ff6a5a;
+  border-radius:10px; padding:4px 12px; background:rgba(15,42,31,.92); white-space:nowrap; letter-spacing:.04em; display:none}
+#laptop .hinge{height:10px; margin:10px -22px -18px; background:#c7ccd1; border:3px solid var(--ink); border-radius:0 0 14px 14px}
+#sticky{left:50%; top:44%; width:236px; margin-left:-118px; padding:16px 16px 14px; border:2.5px solid var(--ink); box-shadow:0 7px 0 rgba(42,31,23,.85);
+  font-family:'Patrick Hand', cursive; border-radius:3px}
+#sticky::before{content:""; position:absolute; top:-12px; left:50%; width:70px; height:22px; margin-left:-35px; background:rgba(214,214,200,.85); border:1.5px solid rgba(42,31,23,.3); transform:rotate(-4deg)}
+#sticky .no{font:700 11px Fredoka; letter-spacing:.08em; opacity:.75}
+#sticky .nm{font-size:30px; line-height:1; margin:4px 0 6px}
+#sticky .meta{font:700 13px 'Space Mono', monospace}
+#sticky .tl{font-size:19px; line-height:1.15; margin-top:6px}
+#sticky .top{position:absolute; right:-10px; top:-12px; background:var(--orange); color:#fff; font:700 11px Fredoka; letter-spacing:.06em; border:2.5px solid var(--ink); border-radius:999px; padding:3px 8px; transform:rotate(8deg)}
+#sticky a{font:600 12px Fredoka; color:var(--ink); pointer-events:auto}
+#banner{left:12px; right:12px; top:12px; text-align:center; background:var(--paper); border:3.5px solid var(--ink); border-radius:16px; padding:10px 10px 12px;
+  box-shadow:0 7px 0 var(--ink); transform-origin:50% 0}
+#banner .tier{display:inline-block; font:700 13px Fredoka; letter-spacing:.12em; background:var(--ink); color:var(--paper); padding:4px 12px; border-radius:999px}
+#banner .amt{font:700 40px/1.05 'Space Mono', monospace; color:var(--green); margin-top:6px}
+#banner .sub{font:600 15px Fredoka; color:var(--ink2)}
+#banner.mini{left:auto; right:10px; top:8px; padding:4px 10px 6px; border-width:2.5px; box-shadow:0 3px 0 var(--ink); border-radius:12px}
+#banner.mini .amt{font-size:16px; margin-top:2px}
+#banner.mini .sub,#banner.mini .tier{font-size:10px}
+#banner.mini .sub{display:none}
+#final{inset:10px; overflow:auto; background:var(--paper); border:3px solid var(--ink); border-radius:18px; box-shadow:0 7px 0 var(--ink); padding:16px; z-index:16}
+#final h2{margin:0 0 2px; font-size:22px}
+#final .stamp{display:inline-block; font:700 12px Fredoka; letter-spacing:.1em; border:2.5px solid var(--green); color:var(--green); border-radius:8px; padding:2px 8px; transform:rotate(-3deg); margin-bottom:8px}
+.card{border:2.5px solid var(--ink); border-radius:12px; padding:12px; margin:10px 0; background:#fff; font-size:15px; line-height:1.4}
+.card .from{font:600 12px Fredoka; color:var(--ink2); border-bottom:2px dashed #d8ccb6; padding-bottom:6px; margin-bottom:8px}
+.post .who{display:flex; gap:10px; align-items:center; margin-bottom:8px}
+.post .av{width:36px; height:36px; border-radius:50%; background:#5b8def; border:2.5px solid var(--ink); flex-shrink:0}
+.post .who b{display:block; font-size:14px}.post .who span{font-size:12px; color:var(--ink2)}
+.row{display:flex; gap:10px; margin-top:12px}
+.big{flex:1; font:700 16px Fredoka; border:3px solid var(--ink); border-radius:14px; padding:13px 10px; box-shadow:0 5px 0 var(--ink); cursor:pointer; min-height:52px;
+  transition:transform .08s, box-shadow .08s; color:var(--ink)}
+.big.go{background:var(--orange); color:#fff}
+.big.alt{background:#fff}
+.big:hover{transform:translateY(-2px); box-shadow:0 7px 0 var(--ink)}
+.big:active{transform:translateY(5px); box-shadow:0 0 0 var(--ink)}
+.comps{font-size:13px; margin:8px 0 0; padding:0; list-style:none}
+.comps li{display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1.5px dotted #d8ccb6}
+.comps a{color:var(--ink); font-weight:600}
+.comps span{font-family:'Space Mono', monospace; font-size:12px; color:var(--ink2); white-space:nowrap}
+.foot{font-size:11.5px; color:var(--ink2); text-align:center; margin-top:12px; line-height:1.5}
+#toast{position:absolute; left:50%; top:10px; z-index:30; transform:translate(-50%,-160%); display:flex; align-items:center; gap:10px; background:var(--ink); color:var(--paper);
+  border-radius:14px; padding:8px 14px 8px 8px; box-shadow:0 5px 0 rgba(42,31,23,.4); white-space:nowrap; max-width:94%}
+#toast .ic{width:34px; height:34px; border-radius:10px; background:#ffd84d; display:grid; place-items:center; flex-shrink:0}
+#toast .ic i{width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-bottom:18px solid var(--orange); display:block; margin-top:-3px}
+#toast small{display:block; font:700 10px Fredoka; letter-spacing:.12em; color:#ffd84d}
+#toast b{font-size:14px}
+/* ---------- Title ---------- */
+#title{position:absolute; inset:0; z-index:40; display:flex; flex-direction:column; justify-content:flex-end; padding:16px; pointer-events:none}
+#title .tc{pointer-events:auto; background:var(--paper); border:3.5px solid var(--ink); border-radius:22px; box-shadow:0 8px 0 var(--ink); padding:18px 18px 16px; text-align:center}
+#title h1{margin:0; font:700 46px/0.95 Fredoka; letter-spacing:-.01em}
+#title h1 span{color:var(--orange)}
+#title .dmv{display:inline-block; margin:10px 0 8px; font:700 12px Fredoka; letter-spacing:.1em; background:var(--ink); color:var(--paper); padding:4px 10px; border-radius:8px; transform:rotate(-2deg)}
+#title p{margin:6px 0 14px; font-size:15.5px; line-height:1.4; color:var(--ink2)}
+#title p b{color:var(--ink); font-family:'Space Mono', monospace}
+#title .foot{margin-top:10px}
+.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,4px)}30%{transform:translate(6px,-5px)}45%{transform:translate(-5px,-3px)}60%{transform:translate(4px,4px)}80%{transform:translate(-2px,1px)}}
+[hidden]{display:none !important}
+@media (max-height:690px){ #dtext{font-size:16.5px; min-height:66px} #dlg{min-height:122px; padding-top:18px} #title h1{font-size:38px} }
+</style>
+</head>
+<body>
+<div id="frame">
+  <header id="hud">
+    <div class="fund"><span class="badge">DMV</span><span id="round">THE OFFICE</span></div>
+    <div class="hud-r">
+      <button class="hbtn" id="skip" hidden>Skip to verdict</button>
+      <button class="hbtn" id="snd" aria-pressed="false">Sound: off</button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="bg"></canvas>
+    <canvas id="fg"></canvas>
+    <div id="labels"><div id="pill" class="tag"></div></div>
+    <div id="pins"></div>
+    <div id="dragHint">drag to turn the room</div>
+    <div id="laptop" class="ov" hidden>
+      <div class="scr">
+        <div class="hd"><span>DMV DUE DILIGENCE v0.1</span><span id="scanYr">2013</span></div>
+        <div id="cnt">0</div>
+        <div class="of">of 136,444 Product Hunt launches scanned</div>
+        <div id="bar"><i></i></div>
+        <div id="feed"></div>
+        <div id="stampRes"></div>
+      </div>
+      <div class="hinge"></div>
+    </div>
+    <div id="sticky" class="ov" hidden></div>
+    <div id="folderPick" class="ov" hidden>
+      <small class="fq" id="fq">YOUR PITCH</small>
+      <textarea id="fin" rows="4"></textarea>
+      <div class="frow"><button class="slip go" id="fok">Hand it over</button><button class="slip skipb" id="fskip">Skip</button></div>
+      <div class="fnote" id="fnote">Demo: Brayden's replies use a sample idea, whatever you type.</div>
+    </div>
+    <div id="mapOv" class="ov" hidden></div>
+    <div id="banner" class="ov" hidden><div class="tier"></div><div class="amt"></div><div class="sub"></div></div>
+    <div id="final" class="ov" hidden></div>
+    <div id="choices"></div>
+    <div id="toast"><div class="ic"><i></i></div><div><small>ACHIEVEMENT</small><b id="toastT"></b></div></div>
+  </main>
+  <section id="dlg" aria-live="polite">
+    <div class="nametag" id="nametag">BRAYDEN <small>· Partner</small></div>
+    <p id="dtext"></p>
+    <span id="arrow">▼</span>
+  </section>
+  <div id="title">
+    <div class="tc">
+      <h1>Pitch,<br><span>Please</span></h1>
+      <div class="dmv">DUMB MONEY VENTURES · WE FUND VIBES.</div>
+      <p>Walk into Brayden's office. Tell him your idea. He grills you, checks it against <b>136,444</b> Product Hunt launches, finds the empty corners of your niche and writes you a cheque. Sharpen it, and the cheque grows.</p>
+      <button class="big go" id="start" style="width:100%">Walk into the office</button>
+      <div class="foot">Fake money. Not advice. Brayden is a horse.</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/zdog@1.1.3/dist/zdog.dist.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+(() => {
+'use strict';
+const TAU = Zdog.TAU;
+const $ = s => document.querySelector(s);
+
+/* =========================================================
+   DATA (verbatim from the brief)
+   ========================================================= */
+/* SAMPLE meeting. Launch names, years, votes, the 1,805 keyword hits and the niche curve are REAL
+   (Product Hunt index). Lookalike counts after checking, offers, open corners and moves are SAMPLE output. */
+const SAMPLE_IDEA = "A journaling app for couples, where both partners write a few lines every night and see each other's entries.";
+const P0 = {
+  key:'S', text: SAMPLE_IDEA, found:23, hits:1805, stamp:'23 TRUE LOOKALIKES',
+  tier:'FRIENDS & FAMILY', amount:180000, sub:'+ one (1) fleece vest', tierLine:"My cousin's in. Barely.",
+  feed:['keyword hits: 1,805 (way too loose)','checking how close each one is…','Happy Couple · 2017-02 · 222 votes','{THE AND} StoryDeck · 2016-05','Coupl App · 2020-09','couples launches peaked 2021: 50','Appreciation Jar · 2023-06 · "journaling for couples"','COUPLESY · 2023-11 · 190 votes','Maia · 2023-10 · relationship AI','Entie - Couple Assistant · 2025-02 · 341 votes','2026: only 8 couples launches'],
+  comps:[
+    {n:'Appreciation Jar', d:'2023-06', v:60, t:'Gratitude journaling app for couples', top:false,
+      line:{t:"Appreciation Jar. “Gratitude journaling app for couples.” Bro. That's literally your app.", face:'horrified', beat:true}},
+    {n:'COUPLESY', d:'2023-11', v:190, t:'Relationship checkins and date ideas to nuture and grow love',
+      line:{t:"COUPLESY. Check-ins AND date ideas. They spelled nurture wrong and still got 190 votes.", face:'bored', beat:true}},
+    {n:'Happy Couple', d:'2017-02', v:222, t:'Discover more about your partner via a daily quiz',
+      line:{t:"Happy Couple. 2017. A daily quiz. Your idea's older sibling.", face:'scheming'}},
+    {n:'Entie - Couple Assistant', d:'2025-02', v:341, t:'Personalized romantic relationship assistant for couples', top:true,
+      line:{t:"Entie. 341 votes. Top of the board. An AI that does romance for you. Wild.", face:'hyped', beat:true}},
+    {n:'Maia', d:'2023-10', v:113, t:'Relationship AI for couples, advice, date ideas, and more',
+      line:{t:"Maia. Another relationship AI. Everyone's dating a chatbot now, bro.", face:'bored', beat:true}},
+  ],
+};
+const QUESTIONS = [
+  {q:"Who exactly? “Couples” is like, half of everyone.", prefill:"Couples who just had their first baby",
+   r:{t:"New parents. Okay. Tired people. Tired people pay for anything that saves time.", face:'scheming', beat:true}},
+  {q:"What do they do today instead?", prefill:"Nothing. They text about diapers and forget to talk about themselves.",
+   r:{t:"“They text about diapers.” Bro, that's the most real thing anyone's said in this office.", face:'hyped', beat:true}},
+  {q:"What's the ONE thing yours does that the others don't?", prefill:"",
+   r:{t:"You don't know yet? That's fine. That's literally why you're here. Laptop.", face:'scheming', beat:true},
+   rSaid:{t:"Hm. Hold that thought. Let's see if the market agrees.", face:'scheming'}},
+];
+const MAP = {
+  cols:['QUIZ / GAME','CHECK-IN','JOURNAL','AI COACH'],
+  rows:[
+    {h:'ALL COUPLES', c:[['full','Happy Couple, Coupl, StoryDeck'],['full','COUPLESY'],['full','Appreciation Jar'],['full','Entie, Maia']]},
+    {h:'DATING / NEW', c:[['','1'],['','—'],['','—'],['','2']]},
+    {h:'NEW PARENTS', c:[['open','open'],['open','open'],['you','YOU · open'],['','1']]},
+    {h:'LONG DISTANCE', c:[['','2'],['open','open'],['','1'],['','—']]},
+  ]
+};
+/* three moves = the three objects in the office. why = plain principle (from the reading library, no names shown). */
+const MOVES = {
+  pivot:{label:'GO NARROW', obj:'the spinning chair',
+    why:"Go narrow on purpose. Small, specific audiences are where insurgents win, because the big players don't bother.",
+    line:"A 2-minute nightly journal for couples in their first year as parents.", short:'first-year parents only',
+    after:{found:4, tier:'SEED', amount:1600000, line:"FOUR lookalikes. From 23. Okay okay OKAY."}},
+  kill:{label:'KILL THE FEATURES, OWN A STYLE', obj:'the shredder',
+    why:"Everyone here sells features: quizzes, AI coaches. Pick one distinctive look and feel people remember instead.",
+    line:"A couples journal that feels like passing notes under the table, not an AI coach.", short:'passing notes, not an AI coach',
+    after:{found:7, tier:'SEED', amount:900000, line:"Seven left. Notes under the table. Cute. I hate that I like it."}},
+  steal:{label:'BUILD A HABIT, NOT A DOWNLOAD', obj:'the magnifying glass',
+    why:"Apps like this die after week two. The ones that last build a ritual or a subscription, not a bigger launch.",
+    line:"A shared journal that unlocks a printed keepsake book after 100 nights together.", short:'a printed book after 100 nights',
+    after:{found:3, tier:'SEED', amount:2200000, line:"A PHYSICAL BOOK? Bro. Grandmas will buy this. Three lookalikes."}},
+};
+const FINAL_BOOST = {found:1, tier:'SERIES A', amount:6000000, line:"ONE lookalike. I'm calling my LPs from the bathroom."};
+const VIBE = [10,17,26,17,41,32,30,50,28,48,20,12,8]; // couples-app launches per year, 2014 -> 2026 (real)
+const STICKY_COLORS = ['#ffd84d','#ff9fb2','#9fe0c0','#ffb45c','#9cc8ff'];
+
+/* =========================================================
+   SOUND (WebAudio, muted by default)
+   ========================================================= */
+const SND = {on:false, ctx:null};
+function ac(){ if(!SND.ctx){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return null; SND.ctx = new A(); } return SND.ctx; }
+function tone(f, dur, type='square', vol=.05, to=null, delay=0){
+  if(!SND.on) return; const c = ac(); if(!c) return;
+  const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if(to) o.frequency.exponentialRampToValueAtTime(to, t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.03);
+}
+function noise(dur, vol=.08, delay=0, freq=1200){
+  if(!SND.on) return; const c = ac(); if(!c) return;
+  const t = c.currentTime + delay, len = Math.max(1, Math.floor(c.sampleRate*dur));
+  const b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = b; f.type='bandpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+const sfx = {
+  blip(){ tone(480+Math.random()*180, .035, 'square', .018); },
+  click(){ tone(900, .04, 'square', .03); },
+  pop(){ tone(360, .12, 'sine', .12, 900); },
+  slap(){ noise(.09, .22, 0, 1700); tone(240, .08, 'triangle', .08, 120); },
+  thud(){ tone(150, .28, 'sine', .28, 45); noise(.14, .1, 0, 380); },
+  whoosh(){ noise(.35, .07, 0, 700); },
+  ching(){ tone(1318, .15, 'triangle', .1); tone(1760, .4, 'triangle', .1, null, .09); noise(.05, .06, 0, 5000); },
+  trombone(){ [392,370,349,330].forEach((f,i)=>tone(f, i===3?.9:.3, 'sawtooth', .05, i===3?280:null, i*.33)); },
+  tick(){ tone(1900, .015, 'square', .012); },
+  stamp(){ noise(.16, .3, 0, 300); tone(95, .3, 'sine', .3, 40); },
+  shred(){ for(let i=0;i<9;i++) noise(.05, .09, i*.06, 2600); },
+  boing(){ tone(180, .35, 'sine', .14, 620); },
+  achieve(){ [784,988,1175,1568].forEach((f,i)=>tone(f, .14, 'square', .04, null, i*.08)); },
+  fanfare(){ [523,659,784,1047].forEach((f,i)=>tone(f, i===3?.5:.2, 'triangle', .1, null, i*.12)); },
+  creak(){ tone(220, .3, 'sawtooth', .025, 160); },
+  hmm(){ tone(160, .25, 'triangle', .07, 120); },
+  gasp(){ tone(700, .18, 'sine', .09, 1300); },
+};
+
+/* =========================================================
+   ZDOG SCENE
+   ========================================================= */
+const stage = $('#stage');
+const bgC = $('#bg'), fgC = $('#fg');
+const bg = new Zdog.Illustration({ element: bgC });
+const fg = new Zdog.Illustration({ element: fgC });
+const BASE_YAW = 0.62, BASE_PITCH = -0.5;
+const cam = { yaw: BASE_YAW, z: 1, tx: 0, ty: 0, focus: null, fz: 1, fy: 0, autoSpin: true };
+let baseZoom = 1, W = 375, H = 500;
+
+function sizeIllo(illo, w, h){
+  const pr = Math.min(2, window.devicePixelRatio || 1);
+  illo.width = w; illo.height = h; illo.pixelRatio = pr;
+  illo.element.width = illo.canvasWidth = Math.round(w*pr);
+  illo.element.height = illo.canvasHeight = Math.round(h*pr);
+  illo.element.style.width = w + 'px'; illo.element.style.height = h + 'px';
+}
+function resize(){
+  W = stage.clientWidth; H = stage.clientHeight;
+  sizeIllo(bg, W, H); sizeIllo(fg, W, H);
+  baseZoom = Math.min(W/315, H/300);
+}
+window.addEventListener('resize', resize);
+
+const COL = {
+  brown:'#8b5a3c', brownD:'#6f4530', brownL:'#a8724f', muzzle:'#d6ab85', muzzleD:'#b98d68', mane:'#3b2417', hoof:'#3a2a20',
+  vest:'#8f969d', vestD:'#6f767e', vestL:'#a9b0b6', shirt:'#a9cdef', shirtD:'#86b0d8', orange:'#ff7a1a', orangeD:'#d4600d',
+  tape:'#c9cbc2', white:'#fffdf7', ink:'#2a1f17', pink:'#e8a19a', wood:'#c98d58', woodD:'#a96f40', woodL:'#ddae7c',
+};
+
+/* ----- background layer: slab, walls, rug ----- */
+const room = new Zdog.Anchor({ addTo: bg });
+new Zdog.Box({ addTo: room, width:250, height:18, depth:210, translate:{y:9}, stroke:false,
+  color:'#c08752', topFace:'#e3b783', leftFace:'#a8703f', rightFace:'#9c6638', frontFace:'#b27a46', rearFace:false, bottomFace:false });
+// floor planks
+for(let i=-4;i<=4;i++){
+  new Zdog.Shape({ addTo: room, path:[{x:i*26, y:-.1, z:-101},{x:i*26, y:-.1, z:104}], stroke:1, color:'#d4a46f' });
+}
+// back wall
+new Zdog.Box({ addTo: room, width:250, height:150, depth:8, translate:{y:-75, z:-101}, stroke:false,
+  color:'#efe0c2', frontFace:'#f3e6cb', topFace:'#cdb994', rearFace:false, bottomFace:false, leftFace:'#d8c6a2', rightFace:'#d8c6a2' });
+// left wall
+new Zdog.Box({ addTo: room, width:8, height:150, depth:202, translate:{x:-121, y:-75, z:4}, stroke:false,
+  color:'#e6d4b2', rightFace:'#e9d8b8', topFace:'#cdb994', leftFace:false, bottomFace:false, frontFace:'#d8c6a2', rearFace:false });
+// wainscot (sage lower walls)
+new Zdog.Rect({ addTo: room, width:242, height:38, translate:{x:4, y:-19, z:-96.8}, color:'#a9c4b3', fill:true, stroke:false });
+new Zdog.Rect({ addTo: room, width:198, height:38, translate:{x:-116.8, y:-19, z:6}, rotate:{y:TAU/4}, color:'#9fbcab', fill:true, stroke:false });
+new Zdog.Shape({ addTo: room, path:[{x:-117,y:-38,z:-96.6},{x:125,y:-38,z:-96.6}], stroke:2.5, color:'#f8f1e2' });
+new Zdog.Shape({ addTo: room, path:[{x:-116.6,y:-38,z:-96},{x:-116.6,y:-38,z:105}], stroke:2.5, color:'#f8f1e2' });
+// window on left wall
+const win = new Zdog.Anchor({ addTo: room, translate:{x:-116.6, y:-92, z:52}, rotate:{y:TAU/4} });
+new Zdog.Rect({ addTo: win, width:56, height:40, color:'#bfe3f2', fill:true, stroke:4 });
+new Zdog.Rect({ addTo: win, width:56, height:40, color:'#fffaf0', fill:false, stroke:4 });
+new Zdog.Shape({ addTo: win, path:[{x:0,y:-20},{x:0,y:20}], stroke:3, color:'#fffaf0' });
+new Zdog.Shape({ addTo: win, path:[{x:-28,y:0},{x:28,y:0}], stroke:3, color:'#fffaf0' });
+new Zdog.Shape({ addTo: win, path:[{x:-18,y:-8},{x:-8,y:-12},{x:4,y:-9}], stroke:5, color:'#ffffff' }); // cloud
+// rug
+new Zdog.Ellipse({ addTo: room, width:150, height:96, translate:{x:-8, y:-.3, z:2}, rotate:{x:TAU/4}, color:'#d9654a', fill:true, stroke:false });
+new Zdog.Ellipse({ addTo: room, width:132, height:80, translate:{x:-8, y:-.4, z:2}, rotate:{x:TAU/4}, color:'#f0c27a', fill:false, stroke:3 });
+// floor shadows
+function shadow(x,z,w,h){ new Zdog.Ellipse({ addTo: room, width:w, height:h, translate:{x, y:-.5, z}, rotate:{x:TAU/4}, color:'rgba(42,31,23,.2)', fill:true, stroke:false }); }
+shadow(68,36,46,30); shadow(-15,-10,104,58); shadow(-95,55,28,24); shadow(92,-78,40,34); shadow(-100,-80,24,22);
+
+/* ----- foreground layer ----- */
+const world = new Zdog.Anchor({ addTo: fg });
+const A = (addTo, t) => new Zdog.Anchor({ addTo, translate: t || {} });
+function setVis(node, v){ node.visible = v; node.children.forEach(c => setVis(c, v)); }
+
+// --- Desk ---
+const desk = new Zdog.Group({ addTo: world, translate:{x:-15, z:-10} });
+[[-46,-22],[46,-22],[-46,22],[46,22]].forEach(([x,z]) => new Zdog.Box({ addTo: desk, width:5, height:36, depth:5, translate:{x, y:-18, z}, color:COL.woodD, stroke:false }));
+new Zdog.Box({ addTo: desk, width:30, height:30, depth:44, translate:{x:-32, y:-21}, color:'#b7beb9', frontFace:'#cfd5d0', topFace:'#cfd5d0', stroke:false });
+new Zdog.Shape({ addTo: desk, path:[{x:-38,y:-26,z:22.2},{x:-26,y:-26,z:22.2}], stroke:2, color:COL.ink });
+new Zdog.Shape({ addTo: desk, path:[{x:-38,y:-14,z:22.2},{x:-26,y:-14,z:22.2}], stroke:2, color:COL.ink });
+new Zdog.Box({ addTo: desk, width:102, height:5, depth:54, translate:{y:-38.5}, color:COL.wood, topFace:COL.woodL, frontFace:COL.wood, leftFace:COL.woodD, rightFace:COL.woodD, stroke:false });
+const DESK_TOP = -41;
+
+// --- Laptop (faces camera) ---
+const laptop = new Zdog.Anchor({ addTo: world, translate:{x:-14, y:DESK_TOP, z:-16}, rotate:{y:-0.62} });
+const lapG = new Zdog.Group({ addTo: laptop });
+new Zdog.Box({ addTo: lapG, width:36, height:2, depth:24, translate:{y:-1}, color:'#c7ccd1', topFace:'#dfe3e6', stroke:false });
+new Zdog.Rect({ addTo: lapG, width:26, height:9, translate:{y:-2.1, z:2}, rotate:{x:TAU/4}, color:'#aab0b6', fill:true, stroke:false });
+const hinge = A(laptop, {y:-2, z:-11}); hinge.rotate.x = 0.22;
+const lapScrG = new Zdog.Group({ addTo: hinge });
+new Zdog.Rect({ addTo: lapScrG, width:36, height:24, translate:{y:-12}, color:'#2b2f36', fill:true, stroke:1.5 });
+const lapScreen = new Zdog.Rect({ addTo: lapScrG, width:31, height:19, translate:{y:-12, z:.4}, color:'#2e6f4f', fill:true, stroke:false });
+const lapLines = [];
+for(let i=0;i<4;i++) lapLines.push(new Zdog.Shape({ addTo: lapScrG, path:[{x:-12,y:-18+i*4,z:.8},{x:4+(i%2)*6,y:-18+i*4,z:.8}], stroke:1.2, color:'#9ff0b8' }));
+new Zdog.Shape({ addTo: lapScrG, path:[{x:0,y:-10},{x:0,y:-10}], translate:{z:-.6}, stroke:4, color:COL.orange }); // cone sticker on lid back
+const laptopPin = A(world, {x:-14, y:-78, z:-16});
+
+// --- Folder (pitch) ---
+const folder = new Zdog.Group({ addTo: world, translate:{x:-46, y:DESK_TOP, z:4}, rotate:{y:0.25} });
+new Zdog.Rect({ addTo: folder, width:26, height:18, translate:{y:-0.8}, rotate:{x:TAU/4}, color:'#fffdf6', fill:true, stroke:.8 });
+new Zdog.Box({ addTo: folder, width:26, height:1.6, depth:19, translate:{y:-1.8, z:1}, color:'#e9c46a', topFace:'#f0cf7a', stroke:false });
+new Zdog.Rect({ addTo: folder, width:9, height:3, translate:{x:-7, y:-2.7, z:-9}, rotate:{x:TAU/4}, color:'#e3b752', fill:true, stroke:false });
+const folderPin = A(world, {x:-46, y:-50, z:4});
+
+// --- Office chair (PIVOT) ---
+const chair = new Zdog.Anchor({ addTo: world, translate:{x:-12, z:-62} });
+const chairSpin = A(chair);
+for(let i=0;i<5;i++){ const a = i*TAU/5;
+  new Zdog.Shape({ addTo: chairSpin, path:[{x:0,y:-4,z:0},{x:Math.sin(a)*13, y:-3, z:Math.cos(a)*13}], stroke:3, color:'#3a3f46' });
+  new Zdog.Shape({ addTo: chairSpin, translate:{x:Math.sin(a)*13, y:-1.5, z:Math.cos(a)*13}, stroke:4, color:'#22262b' }); }
+new Zdog.Shape({ addTo: chairSpin, path:[{y:-4},{y:-22}], stroke:3.5, color:'#9aa1a8' });
+new Zdog.Ellipse({ addTo: chairSpin, diameter:24, translate:{y:-25}, rotate:{x:TAU/4}, color:'#2f7f86', fill:true, stroke:6 });
+new Zdog.Shape({ addTo: chairSpin, path:[{y:-26,z:-10},{y:-38,z:-13}], stroke:3, color:'#3a3f46' });
+new Zdog.RoundedRect({ addTo: chairSpin, width:24, height:24, cornerRadius:8, translate:{y:-48, z:-13}, rotate:{x:-0.15}, color:'#2f7f86', fill:true, stroke:6, backface:'#256a70' });
+new Zdog.Shape({ addTo: chairSpin, path:[{x:-6,y:-52,z:-9.6},{x:6,y:-52,z:-9.6}], stroke:1.5, color:'#5bb3ba' });
+const chairPin = A(world, {x:-12, y:-72, z:-62});
+
+// --- Whiteboard ---
+const wb = new Zdog.Group({ addTo: world, translate:{x:-22, y:-86, z:-96} });
+new Zdog.Rect({ addTo: wb, width:112, height:64, color:'#ffffff', fill:true, stroke:4 });
+new Zdog.Rect({ addTo: wb, width:112, height:64, color:'#9aa1a8', fill:false, stroke:4, translate:{z:.2} });
+new Zdog.Shape({ addTo: wb, path:[{x:-40,y:35,z:3},{x:40,y:35,z:3}], stroke:4, color:'#9aa1a8' });
+new Zdog.Shape({ addTo: wb, path:[{x:18,y:33,z:4},{x:30,y:33,z:4}], stroke:2.5, color:'#1f5fbf' }); // marker
+new Zdog.Shape({ addTo: wb, path:[{x:-50,y:-27,z:.4},{x:-34,y:-27,z:.4}], stroke:1.4, color:'#c8ccd0' });
+const wbPin = A(world, {x:-22, y:-125, z:-96});
+const stickies = [];
+const STICKY_POS = [[-40,-14],[-20,-11],[0,-15],[20,-11],[40,-14]];
+STICKY_POS.forEach(([x,y],i) => {
+  const s = new Zdog.Anchor({ addTo: wb, translate:{x, y, z:.8}, rotate:{z:(i%2?.08:-.07)} });
+  new Zdog.Rect({ addTo: s, width:16, height:16, color:STICKY_COLORS[i], fill:true, stroke:1 });
+  new Zdog.Shape({ addTo: s, path:[{x:-5,y:-3,z:.3},{x:5,y:-3,z:.3}], stroke:1.2, color:'#4a3c30' });
+  new Zdog.Shape({ addTo: s, path:[{x:-5,y:1,z:.3},{x:3,y:1,z:.3}], stroke:1, color:'#4a3c30' });
+  new Zdog.Shape({ addTo: s, path:[{x:-5,y:4.5,z:.3},{x:1,y:4.5,z:.3}], stroke:1, color:'#4a3c30' });
+  setVis(s, false); s.scale = new Zdog.Vector({x:.01,y:.01,z:.01}); stickies.push(s);
+});
+const curveAnchor = A(wb, {z:.9});
+const curve = new Zdog.Shape({ addTo: curveAnchor, path:[{x:-48,y:27}], stroke:2.2, color:'#1f5fbf', closed:false });
+const curveAxis = new Zdog.Shape({ addTo: curveAnchor, path:[{x:-50,y:28},{x:50,y:28}], stroke:1, color:'#7a8590' });
+const curvePeak = new Zdog.Ellipse({ addTo: curveAnchor, diameter:7, translate:{x:-48+7*8, y:27-50*.45}, color:'#d9433b', stroke:1.6 });
+setVis(curveAnchor, false);
+const CURVE_PTS = VIBE.map((v,i) => ({x:-48+i*8, y:27-v*.45}));
+
+// --- Poster ---
+const poster = new Zdog.Group({ addTo: world, translate:{x:72, y:-92, z:-96} });
+new Zdog.Rect({ addTo: poster, width:34, height:44, color:'#ffe7c9', fill:true, stroke:3 });
+new Zdog.Rect({ addTo: poster, width:34, height:44, color:COL.ink, fill:false, stroke:2.5, translate:{z:.2} });
+new Zdog.Shape({ addTo: poster, path:[{x:-9,y:8},{x:0,y:-14},{x:9,y:8}], closed:true, fill:true, stroke:2, color:COL.orange, translate:{z:.4} });
+new Zdog.Shape({ addTo: poster, path:[{x:-4.5,y:-3},{x:4.5,y:-3}], stroke:2.5, color:'#fff', translate:{z:.6} });
+new Zdog.Shape({ addTo: poster, path:[{x:-12,y:12},{x:12,y:12}], stroke:2.5, color:COL.orangeD, translate:{z:.4} });
+new Zdog.Shape({ addTo: poster, path:[{x:-10,y:17},{x:10,y:17}], stroke:1.4, color:COL.ink, translate:{z:.4} });
+
+// --- Trophy shelf (unicorns = horses with cones) ---
+const shelf = new Zdog.Anchor({ addTo: world, translate:{x:-106, y:-70, z:-48} });
+new Zdog.Box({ addTo: shelf, width:20, height:4, depth:74, color:COL.woodD, topFace:COL.wood, stroke:false });
+new Zdog.Shape({ addTo: shelf, path:[{x:-8,y:2,z:-30},{x:-8,y:10,z:-30}], stroke:2, color:'#7a5a3c' });
+new Zdog.Shape({ addTo: shelf, path:[{x:-8,y:2,z:30},{x:-8,y:10,z:30}], stroke:2, color:'#7a5a3c' });
+const trophies = [];
+[-24,0,24].forEach((z,i) => {
+  const t = new Zdog.Anchor({ addTo: shelf, translate:{x:1, y:-2, z}, rotate:{y:TAU/4 + (i-1)*0.25} });
+  new Zdog.Box({ addTo: t, width:10, height:3, depth:8, translate:{y:-1.5}, color:'#4a3426', stroke:false });
+  new Zdog.Shape({ addTo: t, path:[{x:-2.5,y:-6},{x:2.5,y:-6}], stroke:7, color:'#e8b64c' });
+  new Zdog.Shape({ addTo: t, path:[{x:-2,y:-3.5},{x:-2,y:-5}], stroke:2, color:'#c99a33' });
+  new Zdog.Shape({ addTo: t, path:[{x:2,y:-3.5},{x:2,y:-5}], stroke:2, color:'#c99a33' });
+  new Zdog.Shape({ addTo: t, path:[{x:3.5,y:-8},{x:5.5,y:-11}], stroke:4.5, color:'#f0c661' });
+  new Zdog.Cone({ addTo: t, diameter:2.6, length:4.5, translate:{x:6, y:-13}, rotate:{x:TAU/4, z:-.5}, color:COL.orange, backface:COL.orangeD, stroke:false });
+  trophies.push(t);
+});
+const shelfPin = A(world, {x:-104, y:-96, z:-48});
+
+// --- Plant ("Fern") ---
+const plant = new Zdog.Anchor({ addTo: world, translate:{x:-100, z:-80} });
+new Zdog.Cylinder({ addTo: plant, diameter:18, length:18, translate:{y:-9}, rotate:{x:TAU/4}, color:'#c8643c', backface:'#a84f2d', stroke:false });
+new Zdog.Ellipse({ addTo: plant, diameter:19, translate:{y:-18}, rotate:{x:TAU/4}, color:'#d97a4f', stroke:2.5 });
+const leaves = A(plant);
+[[0,-30,0,16,'#4f9a5b'],[-7,-26,4,12,'#5fae69'],[7,-27,-3,12,'#3f8a4c'],[-3,-38,-2,11,'#6bbb74'],[5,-36,4,10,'#4f9a5b'],[0,-44,1,8,'#7dc985']]
+  .forEach(([x,y,z,s,c]) => new Zdog.Shape({ addTo: leaves, translate:{x,y,z}, stroke:s, color:c }));
+const plantPin = A(world, {x:-100, y:-60, z:-80});
+
+// --- Mini fridge of oat milk ---
+const fridge = new Zdog.Anchor({ addTo: world, translate:{x:92, z:-78} });
+new Zdog.Box({ addTo: fridge, width:36, height:44, depth:32, translate:{y:-22}, color:'#e9e4d8', topFace:'#f6f2ea', leftFace:'#dcd6c8', rightFace:'#d2ccbd', frontFace:false, rearFace:'#9aa39c', stroke:false });
+const cartons = A(fridge, {y:-22, z:6});
+[-10,0,10].forEach((x,i) => {
+  new Zdog.Box({ addTo: cartons, width:8, height:14, depth:6, translate:{x, y:8}, color:'#fffdf6', topFace:'#5b8def', stroke:false });
+  new Zdog.Box({ addTo: cartons, width:8, height:14, depth:6, translate:{x, y:-10}, color:'#fffdf6', topFace:'#5b8def', stroke:false });
+});
+const doorHinge = A(fridge, {x:18, y:-22, z:16.2});
+const door = new Zdog.Group({ addTo: doorHinge });
+new Zdog.Rect({ addTo: door, width:35, height:43, translate:{x:-17.5}, color:'#f4f0e6', fill:true, stroke:1.5, backface:'#d8d2c4' });
+new Zdog.Shape({ addTo: door, path:[{x:-31,y:-12,z:1.5},{x:-31,y:4,z:1.5}], stroke:2.5, color:'#9aa1a8' });
+new Zdog.Ellipse({ addTo: door, diameter:9, translate:{x:-15, y:-6, z:.6}, color:'#5b8def', fill:true, stroke:1 }); // oat sticker
+new Zdog.Shape({ addTo: door, path:[{x:-17,y:-6,z:1},{x:-13,y:-6,z:1}], stroke:1.5, color:'#fff' });
+// a carton on top
+new Zdog.Box({ addTo: fridge, width:9, height:15, depth:7, translate:{x:-6, y:-51.5, z:4}, rotate:{y:.4}, color:'#fffdf6', topFace:'#5b8def', leftFace:'#e9e5dc', stroke:false });
+const fridgePin = A(world, {x:92, y:-68, z:-78});
+
+// --- Trash can ("the graveyard") ---
+const trash = new Zdog.Anchor({ addTo: world, translate:{x:-95, z:55} });
+new Zdog.Cylinder({ addTo: trash, diameter:22, length:26, translate:{y:-13}, rotate:{x:TAU/4}, color:'#7d858c', backface:'#5f666c', stroke:false });
+new Zdog.Ellipse({ addTo: trash, diameter:23, translate:{y:-26}, rotate:{x:TAU/4}, color:'#9aa1a8', stroke:2.5 });
+for(let i=0;i<3;i++) new Zdog.Shape({ addTo: trash, path:[{x:-6+i*6, y:-22, z:11.3},{x:-6+i*6, y:-5, z:11.3}], stroke:1.2, color:'#646b71' });
+const papers = [];
+[[-4,-27,2],[4,-28,-3],[0,-29,4]].forEach(([x,y,z]) => papers.push(new Zdog.Shape({ addTo: trash, translate:{x,y,z}, stroke:8, color:'#fffdf6' })));
+const trashPin = A(world, {x:-95, y:-44, z:55});
+
+// --- Condition objects (appear at verdict) ---
+const shredder = new Zdog.Anchor({ addTo: world, translate:{x:24, y:DESK_TOP, z:-22}, rotate:{y:-0.3} });
+const shredG = new Zdog.Group({ addTo: shredder });
+new Zdog.Box({ addTo: shredG, width:22, height:12, depth:13, translate:{y:-6}, color:'#3b3f45', topFace:'#4b5058', frontFace:'#454a51', stroke:false });
+new Zdog.Shape({ addTo: shredG, path:[{x:-8,y:-12.2,z:0},{x:8,y:-12.2,z:0}], stroke:1.5, color:'#111' });
+new Zdog.Shape({ addTo: shredG, translate:{x:8, y:-8, z:6.7}, stroke:2.2, color:'#ff5a4a' });
+const shredPaper = new Zdog.Rect({ addTo: shredder, width:14, height:18, translate:{y:-22}, color:'#fffdf6', fill:true, stroke:.8 });
+const strips = [];
+for(let i=0;i<6;i++) strips.push(new Zdog.Shape({ addTo: shredder, path:[{x:-6+i*2.4,y:0},{x:-6+i*2.4,y:6}], translate:{z:7, y:-6}, stroke:1.2, color:'#fffdf6' }));
+const shredPin = A(world, {x:24, y:-70, z:-22});
+
+const magnifier = new Zdog.Anchor({ addTo: world, translate:{x:-46, y:DESK_TOP-1.5, z:4} });
+const magInner = A(magnifier); magInner.rotate.x = TAU/4;
+new Zdog.Shape({ addTo: magInner, path:[{x:6,y:6},{x:15,y:15}], stroke:3.4, color:'#6b4a2f' });
+new Zdog.Ellipse({ addTo: magInner, diameter:13, color:'rgba(190,230,255,.75)', fill:true, stroke:false });
+new Zdog.Ellipse({ addTo: magInner, diameter:13, color:'#c99a33', stroke:2.4, translate:{z:.2} });
+new Zdog.Shape({ addTo: magInner, path:[{x:-3,y:-3,z:.4},{x:-1,y:-4.5,z:.4}], stroke:1.4, color:'#fff' });
+const magPin = A(world, {x:-46, y:-58, z:4});
+
+// --- Cheque + vest + term sheet (drop from ceiling) ---
+const chequeA = new Zdog.Anchor({ addTo: world, translate:{x:6, y:DESK_TOP-.6, z:9}, rotate:{y:-0.35} });
+const chequeS = A(chequeA); chequeS.scale = new Zdog.Vector({x:1,y:1,z:1});
+const chequeG = new Zdog.Group({ addTo: chequeS, rotate:{x:TAU/4} });
+new Zdog.Rect({ addTo: chequeG, width:48, height:22, color:'#e6f5e1', fill:true, stroke:1.2 });
+new Zdog.Rect({ addTo: chequeG, width:48, height:22, color:'#2f8f57', fill:false, stroke:1.2 });
+new Zdog.Rect({ addTo: chequeG, width:44, height:18, color:'#7fc496', fill:false, stroke:.6 });
+new Zdog.Shape({ addTo: chequeG, path:[{x:-17,y:-4},{x:-12,y:-9},{x:-7,y:-4}], closed:true, fill:true, stroke:1, color:COL.orange });
+new Zdog.Shape({ addTo: chequeG, path:[{x:-3,y:-5},{x:18,y:-5}], stroke:1, color:'#2f8f57' });
+new Zdog.Shape({ addTo: chequeG, path:[{x:-18,y:2},{x:6,y:2}], stroke:1, color:'#2f8f57' });
+new Zdog.Rect({ addTo: chequeG, width:12, height:6, translate:{x:14, y:2}, color:'#2f8f57', stroke:1, fill:false });
+new Zdog.Shape({ addTo: chequeG, path:[{x:4,y:7},{bezier:[{x:7,y:3},{x:9,y:10},{x:12,y:6}]},{bezier:[{x:14,y:4},{x:16,y:9},{x:19,y:6}]}], stroke:.9, color:COL.ink, closed:false });
+const chequePin = A(chequeS, {y:-8});
+const vestA = new Zdog.Anchor({ addTo: world, translate:{x:27, y:DESK_TOP-.8, z:4}, rotate:{y:0.4} });
+const vestG = new Zdog.Group({ addTo: vestA, rotate:{x:TAU/4} });
+new Zdog.Shape({ addTo: vestG, path:[{x:-12,y:-12},{x:-5,y:-13},{x:0,y:-3},{x:5,y:-13},{x:12,y:-12},{x:13,y:11},{x:-13,y:11}], closed:true, fill:true, stroke:2.5, color:COL.vest });
+new Zdog.Shape({ addTo: vestG, path:[{x:0,y:-3},{x:0,y:11}], stroke:1, color:COL.vestD });
+new Zdog.Rect({ addTo: vestG, width:6, height:3.5, translate:{x:-6, y:-4}, color:COL.ink, fill:true, stroke:.5 });
+const sheetA = new Zdog.Anchor({ addTo: world, translate:{x:27, y:DESK_TOP-.8, z:4}, rotate:{y:0.3} });
+const sheetG = new Zdog.Group({ addTo: sheetA, rotate:{x:TAU/4} });
+new Zdog.Rect({ addTo: sheetG, width:22, height:28, color:'#fffdf6', fill:true, stroke:1 });
+new Zdog.Shape({ addTo: sheetG, path:[{x:-7,y:-10},{x:7,y:-10}], stroke:2, color:COL.orange });
+for(let i=0;i<4;i++) new Zdog.Shape({ addTo: sheetG, path:[{x:-7,y:-4+i*4},{x:i%2?3:6,y:-4+i*4}], stroke:.8, color:'#8a7d70' });
+
+/* ----- BRAYDEN ----- */
+const B_POS = {x:70, z:36};
+const bray = new Zdog.Anchor({ addTo: world, translate:{x:B_POS.x, z:B_POS.z}, rotate:{y:-BASE_YAW} });
+const brSquash = A(bray); brSquash.scale = new Zdog.Vector({x:1,y:1,z:1});
+const brBody = A(brSquash);
+// legs + sneakers
+[-1,1].forEach(s => {
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9,y:-5},{x:s*9,y:-26}], stroke:12, color:COL.brown });
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9,y:-4,z:-2},{x:s*9.5,y:-4,z:6}], stroke:10.5, color:COL.white });
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9,y:-.6,z:-3},{x:s*9.5,y:-.6,z:8}], stroke:3, color:'#c9c2b6' });
+  new Zdog.Shape({ addTo: brBody, path:[{x:s*9-2.5,y:-6,z:5},{x:s*9+2.5,y:-6,z:5}], stroke:1.4, color:COL.orange });
+});
+// tail
+const tail = A(brBody, {y:-32, z:-19});
+new Zdog.Shape({ addTo: tail, path:[{x:0,y:0,z:0},{bezier:[{x:0,y:-6,z:-12},{x:4,y:10,z:-16},{x:2,y:24,z:-11}]}], stroke:8, color:COL.mane, closed:false });
+// torso
+new Zdog.Shape({ addTo: brBody, path:[{y:-40},{y:-62}], stroke:40, color:COL.brown });
+// vest (grey fleece) + shirt V + DMV logo
+new Zdog.Shape({ addTo: brBody, path:[{y:-36,z:.5},{y:-55,z:.5}], stroke:43, color:COL.vest });
+new Zdog.Shape({ addTo: brBody, path:[{x:-14,y:-60,z:14},{x:-16,y:-44,z:16}], stroke:5, color:COL.vestL }); // highlight
+new Zdog.Shape({ addTo: brBody, path:[{x:-8,y:-75,z:13},{x:8,y:-75,z:13},{x:0,y:-58,z:20}], closed:true, fill:true, stroke:3, color:COL.shirt });
+new Zdog.Shape({ addTo: brBody, path:[{x:0,y:-58,z:21.2},{x:0,y:-22,z:21.2}], stroke:1.3, color:COL.vestD });
+new Zdog.Shape({ addTo: brBody, path:[{x:-4,y:-76,z:14},{x:0,y:-70,z:17},{x:4,y:-76,z:14}], stroke:2, color:'#fff', closed:false }); // collar
+const logo = A(brBody, {x:8, y:-52, z:21.4});
+new Zdog.Rect({ addTo: logo, width:16, height:8, color:COL.ink, fill:true, stroke:1 });
+const L = (p) => new Zdog.Shape({ addTo: logo, path:p, stroke:.8, color:'#fff', closed:false, translate:{x:-6.4, y:-2.4, z:.3} });
+L([{x:0,y:0},{x:0,y:4.8},{x:1.6,y:4.8},{x:2.8,y:3.6},{x:2.8,y:1.2},{x:1.6,y:0},{x:0,y:0}]);
+L([{x:4.4,y:4.8},{x:4.4,y:0},{x:6,y:2.6},{x:7.6,y:0},{x:7.6,y:4.8}]);
+L([{x:9.2,y:0},{x:10.6,y:4.8},{x:12,y:0}]);
+// arms
+const armL = A(brBody, {x:-22, y:-66, z:2});
+new Zdog.Shape({ addTo: armL, path:[{x:0,y:0,z:0},{x:-4,y:20,z:3}], stroke:11, color:COL.shirt });
+new Zdog.Shape({ addTo: armL, translate:{x:-4.4, y:23, z:3.4}, stroke:10, color:COL.hoof });
+const watch = new Zdog.Cylinder({ addTo: armL, diameter:12, length:3.6, translate:{x:-3.8, y:17, z:3}, rotate:{x:TAU/4}, color:'#22262b', stroke:false });
+new Zdog.Rect({ addTo: armL, width:4, height:3.6, translate:{x:-3.8, y:17, z:9.2}, color:'#7ef0a0', fill:true, stroke:.6 });
+const phone = new Zdog.Group({ addTo: armL, translate:{x:-3, y:27, z:6}, rotate:{x:-.3} });
+new Zdog.Box({ addTo: phone, width:8, height:13, depth:1.6, color:'#1c1f24', stroke:false, frontFace:'#5b8def' });
+const armR = A(brBody, {x:22, y:-66, z:2});
+new Zdog.Shape({ addTo: armR, path:[{x:0,y:0,z:0},{x:4,y:14,z:5},{x:2,y:14,z:15}], stroke:11, color:COL.shirt, closed:false });
+new Zdog.Shape({ addTo: armR, translate:{x:2, y:15, z:17}, stroke:10, color:COL.hoof });
+const latte = A(armR, {x:2, y:8, z:22});
+new Zdog.Cylinder({ addTo: latte, diameter:9, length:13, rotate:{x:TAU/4}, color:'#fbf7ee', backface:'#e5ddce', stroke:false });
+new Zdog.Cylinder({ addTo: latte, diameter:9.8, length:5, rotate:{x:TAU/4}, color:'#b98a56', backface:'#9b7044', stroke:false });
+new Zdog.Cylinder({ addTo: latte, diameter:10.2, length:2, translate:{y:-7}, rotate:{x:TAU/4}, color:'#efe7da', backface:'#d6cbb8', stroke:false });
+new Zdog.Shape({ addTo: latte, translate:{x:2, y:-8.3, z:1}, stroke:1.6, color:'#6b4a2f' });
+// neck + mane
+new Zdog.Shape({ addTo: brBody, path:[{y:-76,z:2},{y:-92,z:6}], stroke:22, color:COL.brown });
+[[-80,-9,9],[-86,-7,9],[-92,-5,9]].forEach(([y,z,s]) => new Zdog.Shape({ addTo: brBody, translate:{y,z}, stroke:s, color:COL.mane }));
+// head
+const head = A(brBody, {y:-104, z:8});
+const headTilt = A(head);
+const H_ = headTilt;
+new Zdog.Shape({ addTo: H_, stroke:34, color:COL.brown });
+new Zdog.Shape({ addTo: H_, path:[{y:2,z:6},{y:16,z:10}], stroke:26, color:COL.brown });
+new Zdog.Shape({ addTo: H_, translate:{x:-6, y:-8, z:11}, stroke:8, color:COL.brownL });
+const muzzle = new Zdog.Shape({ addTo: H_, translate:{y:22, z:11}, stroke:24, color:COL.muzzle });
+new Zdog.Shape({ addTo: H_, translate:{x:-4, y:17, z:19}, stroke:6, color:'#e6c19f' });
+const nostrils = [-1,1].map(s => {
+  const n = A(H_, {x:s*4.6, y:21.5, z:22.4}); n.rotate.y = s*0.25;
+  new Zdog.Ellipse({ addTo: n, width:3.4, height:4.6, color:'#5a3a26', fill:true, stroke:.8 });
+  n.scale = new Zdog.Vector({x:1,y:1,z:1}); return n;
+});
+// mouths
+const mouths = {
+  smile: new Zdog.Shape({ addTo: H_, path:[{x:-6,y:27,z:20},{bezier:[{x:-2,y:30.5,z:21.6},{x:2,y:30.5,z:21.6},{x:6,y:27,z:20}]}], stroke:1.6, color:'#4a2c1c', closed:false }),
+  flat: new Zdog.Shape({ addTo: H_, path:[{x:-5,y:28.5,z:20.6},{x:5,y:28.5,z:20.6}], stroke:1.6, color:'#4a2c1c' }),
+  smirk: new Zdog.Shape({ addTo: H_, path:[{x:-5,y:28.5,z:20.6},{bezier:[{x:0,y:29.5,z:21.4},{x:3,y:28.5,z:21.4},{x:6.5,y:25.5,z:19.8}]}], stroke:1.6, color:'#4a2c1c', closed:false }),
+  open: A(H_),
+  o: A(H_),
+};
+new Zdog.Shape({ addTo: mouths.open, path:[{x:-6,y:26.5,z:20.4},{x:6,y:26.5,z:20.4},{bezier:[{x:5,y:33,z:21},{x:-5,y:33,z:21},{x:-6,y:26.5,z:20.4}]}], closed:true, fill:true, stroke:1.4, color:'#4a2c1c' });
+new Zdog.Shape({ addTo: mouths.open, path:[{x:-3,y:30.5,z:21.3},{x:3,y:30.5,z:21.3}], stroke:2.4, color:COL.pink });
+new Zdog.Shape({ addTo: mouths.open, path:[{x:-4,y:27.2,z:21.4},{x:4,y:27.2,z:21.4}], stroke:1.4, color:'#fff' });
+new Zdog.Ellipse({ addTo: mouths.o, width:6, height:7.5, translate:{y:29, z:21.2}, color:'#4a2c1c', fill:true, stroke:1 });
+new Zdog.Ellipse({ addTo: mouths.o, width:3, height:2.2, translate:{y:31, z:21.6}, color:COL.pink, fill:true, stroke:.5 });
+// eyes
+const eyes = [-1,1].map(s => {
+  const e = A(H_, {x:s*8.6, y:-2, z:13}); e.scale = new Zdog.Vector({x:1,y:1,z:1});
+  new Zdog.Shape({ addTo: e, stroke:11, color:'#fffdf7' });
+  const pupil = A(e, {z:3.6}); pupil.scale = new Zdog.Vector({x:1,y:1,z:1});
+  new Zdog.Shape({ addTo: pupil, stroke:5.6, color:'#1b120c' });
+  new Zdog.Shape({ addTo: e, translate:{x:-1.3, y:-1.4, z:5.2}, stroke:1.7, color:'#ffffff' });
+  const lid = new Zdog.Shape({ addTo: e, translate:{z:5.8}, path:[{x:-5.6,y:0},{arc:[{x:-5.6,y:-5.6},{x:0,y:-5.6}]},{arc:[{x:5.6,y:-5.6},{x:5.6,y:0}]}], closed:true, fill:true, stroke:1.2, color:COL.brownD });
+  const brow = new Zdog.Shape({ addTo: e, translate:{y:-8, z:4}, path:[{x:-3.6},{x:3.6}], stroke:2.5, color:COL.mane });
+  return { e, pupil, lid, brow, s };
+});
+// ears
+[-1,1].forEach(s => {
+  const ear = A(H_, {x:s*10, y:-13, z:-2}); ear.rotate.z = s*0.38;
+  new Zdog.Shape({ addTo: ear, path:[{x:-4,y:0},{x:0,y:-13},{x:4,y:0}], closed:true, fill:true, stroke:5, color:COL.brown });
+  new Zdog.Shape({ addTo: ear, path:[{x:-1.8,y:-1.5,z:1.5},{x:0,y:-9,z:1.5},{x:1.8,y:-1.5,z:1.5}], closed:true, fill:true, stroke:2, color:COL.pink });
+});
+// head mane
+[[-6,-15,5,8],[6,-15,4,7],[0,-10,-14,10],[0,-2,-16,9],[0,6,-14,8]].forEach(([x,y,z,s]) => new Zdog.Shape({ addTo: H_, translate:{x,y,z}, stroke:s, color:COL.mane }));
+// earbuds
+[-1,1].forEach(s => {
+  new Zdog.Shape({ addTo: H_, translate:{x:s*16.4, y:0, z:3}, stroke:5.5, color:'#ffffff' });
+  new Zdog.Shape({ addTo: H_, path:[{x:s*16.6,y:1,z:4},{x:s*17,y:7,z:4.5}], stroke:2.2, color:'#ffffff' });
+});
+// the CONE (duct-taped unicorn horn)
+const coneTilt = A(H_, {y:-12, z:9});
+const coneA = A(coneTilt); coneA.rotate.x = 1.12;
+new Zdog.RoundedRect({ addTo: coneA, width:18, height:18, cornerRadius:3, color:COL.orangeD, fill:true, stroke:2 });
+new Zdog.Cone({ addTo: coneA, diameter:14, length:26, translate:{z:.8}, color:COL.orange, backface:COL.orangeD, stroke:false });
+new Zdog.Ellipse({ addTo: coneA, diameter:8.4, translate:{z:12}, color:'#ffffff', stroke:2.6 });
+new Zdog.Ellipse({ addTo: coneA, diameter:4.6, translate:{z:19}, color:'#ffffff', stroke:1.6 });
+new Zdog.Shape({ addTo: coneA, path:[{x:-10,y:-10,z:1.6},{x:10,y:10,z:1.6}], stroke:3.4, color:COL.tape });
+new Zdog.Shape({ addTo: coneA, path:[{x:-10,y:10,z:1.6},{x:10,y:-10,z:1.6}], stroke:3.4, color:COL.tape });
+new Zdog.Shape({ addTo: H_, path:[{x:-6,y:-8,z:15},{x:-11,y:-1,z:13.5}], stroke:3.4, color:COL.tape });
+new Zdog.Shape({ addTo: H_, path:[{x:6,y:-8,z:15},{x:11,y:-1,z:13.5}], stroke:3.4, color:COL.tape });
+const brayPin = A(world, {x:B_POS.x, y:-150, z:B_POS.z});
+
+/* ----- Brayden: faces, poses, look ----- */
+const B = { face:'neutral', talking:false, lookYaw:0, lookTarget:'player', pitch:0, wob:1 };
+const LOOK = {
+  player:null, laptop:{x:-14,z:-16}, folder:{x:-46,z:4}, whiteboard:{x:-22,z:-96}, trash:{x:-95,z:55},
+  trophies:{x:-106,z:-48}, fridge:{x:92,z:-78}, plant:{x:-100,z:-80}, cheque:{x:6,z:9}, chair:{x:-12,z:-62}, shredder:{x:24,z:-22},
+};
+function look(t){ if(t) B.lookTarget = t; }
+function lookAngle(){
+  const t = LOOK[B.lookTarget];
+  if(!t) return -cam.yaw + BASE_YAW;
+  const dx = t.x - B_POS.x, dz = t.z - B_POS.z;
+  let a = Math.atan2(-dx, dz) + BASE_YAW;
+  while(a > Math.PI) a -= TAU; while(a < -Math.PI) a += TAU;
+  return a;
+}
+function showMouth(name){ Object.entries(mouths).forEach(([k,m]) => setVis(m, k===name)); }
+const FACE = {
+  neutral:{eye:1, pup:1, lid:false, brow:[0,-8], cone:0, mouth:'smile', nos:1, L:{x:0,z:0}, R:{x:0,z:0}, phone:false, tilt:0},
+  hyped:{eye:1.28, pup:.78, lid:false, brow:[0.25,-10], cone:-0.08, mouth:'open', nos:1.6, L:{x:0,z:1.6}, R:{x:-0.2,z:-1.3}, phone:false, tilt:-0.05},
+  bored:{eye:1, pup:1, lid:true, brow:[0,-6.6], cone:0.12, mouth:'flat', nos:1, L:{x:1.25,z:-0.45}, R:{x:0,z:0}, phone:true, tilt:0.16},
+  horrified:{eye:1.4, pup:.5, lid:false, brow:[-0.35,-10.5], cone:0.62, mouth:'o', nos:1.3, L:{x:0,z:0.75}, R:{x:0,z:-0.75}, phone:false, tilt:-0.12},
+  scheming:{eye:1, pup:1.05, lid:'half', brow:[-0.45,-7], cone:0.04, mouth:'smirk', nos:1.1, L:{x:1.0,z:-0.65}, R:{x:0.35,z:0.35}, phone:false, tilt:0.08},
+};
+function setFace(name){
+  const f = FACE[name] || FACE.neutral; B.face = name;
+  eyes.forEach(o => {
+    gsap.to(o.e.scale, {x:f.eye, y:f.eye, z:f.eye, duration:.25, ease:'back.out(3)'});
+    gsap.to(o.pupil.scale, {x:f.pup, y:f.pup, z:f.pup, duration:.25});
+    o.lid.visible = !!f.lid;
+    o.lid.translate.y = f.lid === 'half' ? 1.6 : 0;
+    o.lid.rotate.z = f.lid === 'half' ? -o.s*0.25 : 0;
+    gsap.to(o.brow.rotate, {z: f.brow[0] * -o.s, duration:.25});
+    gsap.to(o.brow.translate, {y: f.brow[1], duration:.25});
+  });
+  nostrils.forEach(n => gsap.to(n.scale, {x:f.nos, y:f.nos, duration:.3, ease:'back.out(3)'}));
+  gsap.to(coneTilt.rotate, {z:f.cone, duration:name==='horrified'?.45:.3, ease:name==='horrified'?'elastic.out(1.2,.35)':'power2.out'});
+  gsap.to(armL.rotate, {x:f.L.x, z:f.L.z, duration:.35, ease:'back.out(2)'});
+  gsap.to(armR.rotate, {x:f.R.x, z:f.R.z, duration:.35, ease:'back.out(2)'});
+  gsap.to(headTilt.rotate, {z:f.tilt, duration:.3});
+  setVis(phone, f.phone);
+  if(!B.talking) showMouth(f.mouth);
+}
+function squash(power=1){
+  gsap.killTweensOf(brSquash.scale);
+  gsap.fromTo(brSquash.scale, {x:1+.14*power, y:1-.16*power, z:1+.14*power}, {x:1, y:1, z:1, duration:.7, ease:'elastic.out(1.1,.32)'});
+}
+function hop(){ gsap.fromTo(brSquash.translate, {y:0}, {y:-14, duration:.18, yoyo:true, repeat:1, ease:'power2.out'}); }
+
+/* =========================================================
+   CAMERA + RENDER LOOP + PINS
+   ========================================================= */
+const focusAnchors = {
+  center: A(world, {x:-4, y:-52, z:0}),
+  laptop: laptopPin, whiteboard: A(world, {x:-22, y:-86, z:-96}), desk: A(world, {x:-4, y:-46, z:0}), brayden: A(world, {x:B_POS.x-10, y:-70, z:B_POS.z}),
+};
+function focus(name='center', zoom=1, offY=0){ cam.focus = focusAnchors[name]; cam.fz = zoom; cam.fy = offY; }
+focus('center');
+
+const PIN_DEFS = {
+  folder:{a:folderPin, label:'The pitch', cls:'main'},
+  whiteboard:{a:wbPin, label:'Whiteboard'},
+  trash:{a:trashPin, label:'The graveyard'},
+  trophies:{a:shelfPin, label:'Unicorns'},
+  fridge:{a:fridgePin, label:'Fridge'},
+  plant:{a:plantPin, label:'Fern'},
+  kill:{a:shredPin, label:'KILL · shredder', cls:'cond kill'},
+  steal:{a:magPin, label:'STEAL · magnifier', cls:'cond steal'},
+  pivot:{a:chairPin, label:'PIVOT · chair', cls:'cond pivot'},
+};
+const pinsEl = $('#pins');
+Object.entries(PIN_DEFS).forEach(([k,d]) => {
+  const b = document.createElement('button');
+  b.className = 'pin ' + (d.cls||''); b.textContent = d.label; b.dataset.k = k;
+  b.addEventListener('click', e => { e.stopPropagation(); onPin(k); });
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  pinsEl.appendChild(b); d.el = b;
+});
+function showPins(keys){ Object.entries(PIN_DEFS).forEach(([k,d]) => d.el.classList.toggle('on', keys.includes(k))); }
+function screenOf(anchor){
+  const z = baseZoom * cam.z, r = anchor.renderOrigin;
+  return { x: W/2 + r.x*z, y: H/2 + r.y*z };
+}
+const pill = $('#pill');
+let pillOn = false;
+const floating = []; // {el, anchor, dy}
+
+let t0 = performance.now();
+function frame(now){
+  const t = (now - t0) / 1000;
+  // camera
+  if(cam.autoSpin) cam.yaw = BASE_YAW + Math.sin(t*.35)*0.32;
+  const z = baseZoom * cam.z;
+  [bg, fg].forEach(il => { il.rotate.y = cam.yaw; il.rotate.x = BASE_PITCH; il.zoom = z; });
+  if(cam.focus){
+    const r = cam.focus.renderOrigin;
+    const px = r.x - fg.translate.x, py = r.y - fg.translate.y;
+    const tx = -px, ty = -py + cam.fy / z;
+    cam.tx += (tx - cam.tx) * .1; cam.ty += (ty - cam.ty) * .1;
+  }
+  cam.z += (cam.fz - cam.z) * .08;
+  [bg, fg].forEach(il => { il.translate.x = cam.tx; il.translate.y = cam.ty; });
+  // Brayden idle: bob, wobble, head look
+  brBody.translate.y = Math.sin(t*2.4) * 1.2 * B.wob;
+  brBody.rotate.z = Math.sin(t*1.7) * 0.035 * B.wob;
+  tail.rotate.y = Math.sin(t*3.1) * 0.35;
+  const want = lookAngle();
+  const bodyWant = Math.max(-0.9, Math.min(0.9, want*0.45));
+  const headWant = Math.max(-1.1, Math.min(1.1, want - bodyWant));
+  brBody.rotate.y += (bodyWant - brBody.rotate.y) * .08;
+  head.rotate.y += (headWant - head.rotate.y) * .12;
+  head.rotate.x = Math.sin(t*1.3)*0.04 + (B.talking ? Math.sin(t*16)*0.035 : 0);
+  if(B.talking){ showMouth(Math.floor(t*9)%2 ? 'open' : FACE[B.face].mouth === 'open' ? 'smile' : FACE[B.face].mouth); }
+  // blink
+  const blink = (t % 3.7) < .12 && !FACE[B.face].lid;
+  eyes.forEach(o => { if(!FACE[B.face].lid) o.lid.visible = blink; });
+  bg.updateRenderGraph(); fg.updateRenderGraph();
+  // pins + floating labels
+  Object.values(PIN_DEFS).forEach(d => { if(d.el.classList.contains('on')){ const p = screenOf(d.a); d.el.style.left = p.x+'px'; d.el.style.top = (p.y)+'px'; } });
+  if(pillOn){ const p = screenOf(chequePin); pill.style.left = p.x+'px'; pill.style.top = (p.y - 6)+'px'; }
+  floating.forEach(f => { const p = screenOf(f.anchor); f.el.style.left = (p.x + (f.dx||0))+'px'; f.el.style.top = (p.y + f.dy)+'px'; });
+  requestAnimationFrame(frame);
+}
+
+/* drag to rotate */
+let dragged = false;
+new Zdog.Dragger({
+  startElement: fgC,
+  onDragStart(){ this.startYaw = cam.yaw; cam.autoSpin = false; dragged = false; },
+  onDragMove(pointer, mx){
+    if(Math.abs(mx) > 6){ dragged = true; hideDragHint(); }
+    cam.yaw = Math.max(BASE_YAW-0.62, Math.min(BASE_YAW+0.55, this.startYaw - mx/180));
+  },
+});
+let hintHidden = false;
+function hideDragHint(){ if(hintHidden) return; hintHidden = true; $('#dragHint').style.opacity = 0; }
+// tap on the scene (not a drag) advances dialogue
+let downXY = null;
+fgC.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+fgC.addEventListener('pointerup', e => {
+  if(!downXY) return; const moved = Math.hypot(e.clientX-downXY[0], e.clientY-downXY[1]); downXY = null;
+  if(moved < 8 && mode !== 'explore') D.tap();
+});
+
+/* =========================================================
+   FLOW PLUMBING: cancel, dialogue, choices
+   ========================================================= */
+const CANCEL = Symbol('cancel');
+let flowId = 0; let resolvers = [];
+function guard(){ const id = flowId; return async p => { const r = await p; if(id !== flowId) throw CANCEL; return r; }; }
+function cancelAll(){ flowId++; const rs = resolvers; resolvers = []; rs.forEach(f => f()); }
+function hold(fn){ resolvers.push(fn); return () => { resolvers = resolvers.filter(x => x !== fn); }; }
+function sleep(ms){ return new Promise(res => { const t = setTimeout(done, ms); const un = hold(() => { clearTimeout(t); res(); }); function done(){ un(); res(); } }); }
+
+const dtext = $('#dtext'), arrow = $('#arrow'), nametag = $('#nametag'), choicesEl = $('#choices'), dlgEl = $('#dlg');
+const D = { onTap:null, tap(){ if(this.onTap) this.onTap(); } };
+dlgEl.addEventListener('click', () => D.tap());
+document.addEventListener('keydown', e => {
+  if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+  if(e.code === 'Space' || e.code === 'Enter'){ if(document.activeElement && document.activeElement.tagName === 'BUTTON' && e.code === 'Enter') return; e.preventDefault(); D.tap(); }
+  const n = parseInt(e.key, 10); if(n >= 1 && n <= 3){ const b = choicesEl.querySelectorAll('.choice')[n-1]; if(b) b.click(); }
+});
+function setSpeaker(who){
+  if(who === 'you'){ nametag.className = 'nametag you'; nametag.innerHTML = 'YOU <small>· founder</small>'; }
+  else { nametag.className = 'nametag'; nametag.innerHTML = 'BRAYDEN <small>· Partner, DMV</small>'; }
+}
+const REACT_SFX = { horrified:'gasp', hyped:'boing', scheming:'hmm', bored:'hmm', neutral:'pop' };
+function say(line, opts={}){
+  if(typeof line === 'string') line = { t: line };
+  return new Promise(resolve => {
+    setSpeaker(line.who);
+    if(line.who !== 'you'){ if(line.face) setFace(line.face); if(line.look) look(line.look); }
+    choicesEl.innerHTML = ''; arrow.classList.remove('on');
+    dtext.textContent = '';
+    const full = line.t; let i = 0, typed = false, ready = false, finished = false;
+    B.talking = line.who !== 'you';
+    const tick = setInterval(() => {
+      i++; dtext.textContent = full.slice(0, i);
+      if(i % 2 === 0 && full[i-1] !== ' ') sfx.blip();
+      if(i >= full.length) finishTyping();
+    }, 26);
+    function finishTyping(){
+      if(typed) return; typed = true; clearInterval(tick); dtext.textContent = full; B.talking = false; showMouth(FACE[B.face].mouth);
+      if(line.beat){
+        if(line.react) setFace(line.react);
+        squash(1.2); sfx[REACT_SFX[line.react || B.face] || 'pop']();
+        setTimeout(afterBeat, 800);
+      } else afterBeat();
+    }
+    function afterBeat(){
+      if(finished) return;
+      ready = true;
+      if(opts.choices){ renderChoices(opts.choices, idx => { end(); resolve(idx); }); }
+      else arrow.classList.add('on');
+    }
+    function end(){ finished = true; clearInterval(tick); D.onTap = null; arrow.classList.remove('on'); choicesEl.innerHTML = ''; B.talking = false; un(); }
+    D.onTap = () => {
+      if(!typed){ finishTyping(); return; }
+      if(ready && !opts.choices){ sfx.click(); end(); resolve(); }
+    };
+    const un = hold(() => { end(); resolve(-1); });
+  });
+}
+function renderChoices(opts, cb){
+  choicesEl.innerHTML = '';
+  opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'choice';
+    b.innerHTML = `<span class="k">${i+1}</span><span></span>`; b.lastChild.textContent = o;
+    b.addEventListener('click', e => { e.stopPropagation(); sfx.click(); cb(i); });
+    choicesEl.appendChild(b);
+  });
+  gsap.from(choicesEl.children, {y:40, opacity:0, duration:.35, stagger:.07, ease:'back.out(2)'});
+}
+function ask(line, choices){ return say(line, { choices }); }
+function hint(html){ setSpeaker('you'); dtext.innerHTML = `<span class="hint">${html}</span>`; arrow.classList.remove('on'); choicesEl.innerHTML=''; D.onTap = null; }
+
+/* toast */
+const toastEl = $('#toast'); let toastQ = Promise.resolve();
+const got = new Set();
+function achieve(name){
+  if(got.has(name)) return; got.add(name);
+  toastQ = toastQ.then(() => new Promise(res => {
+    $('#toastT').textContent = name; sfx.achieve();
+    gsap.timeline({onComplete:res}).to(toastEl, {y:'0%', yPercent:0, top:10, duration:.01})
+      .fromTo(toastEl, {transform:'translate(-50%,-160%)'}, {transform:'translate(-50%,0%)', duration:.45, ease:'back.out(2)'})
+      .to(toastEl, {transform:'translate(-50%,-160%)', duration:.35, ease:'power2.in', delay:2.2});
+  }));
+}
+
+/* screen shake */
+function shake(){ stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+function setRound(n, label){ $('#round').textContent = n ? `ROUND ${n}/7 · ${label}` : label; }
+
+/* =========================================================
+   EXPLORE MODE (point and click)
+   ========================================================= */
+let mode = 'idle'; const E = { kind:null, resolve:null };
+const SIDE = ['whiteboard','trash','trophies','fridge','plant'];
+function explore(kind){
+  return new Promise(res => {
+    E.kind = kind; E.resolve = res; enterExplore();
+    const un = hold(() => { E.resolve = null; mode = 'idle'; showPins([]); res(null); });
+    E.un = un;
+  });
+}
+function enterExplore(){
+  mode = 'explore'; focus('center', 1, 0); look('player'); cam.autoSpin = false;
+  if(E.kind === 'lobby'){ showPins(['folder', ...SIDE]); hint('Tap <b>The pitch</b> folder on the desk. Or poke around the office first.'); }
+  else { showPins(['kill','steal','pivot', ...SIDE]); hint('Pick up a condition: <b>KILL</b>, <b>STEAL</b> or <b>PIVOT</b>. Use it to re-pitch.'); }
+}
+async function onPin(k){
+  if(mode !== 'explore') return;
+  sfx.click();
+  const main = E.kind === 'lobby' ? ['folder'] : ['kill','steal','pivot'];
+  showPins([]);
+  if(main.includes(k)){ mode = 'idle'; const r = E.resolve; E.resolve = null; if(E.un) E.un(); r && r(k); return; }
+  mode = 'side';
+  try { await sideTalk(k); } catch(e){ if(e !== CANCEL) console.error(e); }
+  if(E.resolve) enterExplore();
+}
+
+let P = null;          // current pitch
+let stage_ = 'lobby';  // lobby | pitched | verdict
+async function sideTalk(k){
+  const g = guard();
+  if(k === 'trophies'){
+    focus('center', 1.25, 0);
+    trophies.forEach((t,i) => gsap.fromTo(t.translate, {y:-2}, {y:-9, duration:.22, yoyo:true, repeat:1, delay:i*.1, ease:'power2.out'}));
+    sfx.pop();
+    await g(say({t:"The trophy shelf. My unicorns.", face:'hyped', look:'trophies'}));
+    await g(say({t:"They're horses with traffic cones taped on. Same as me. Zero of them are real.", face:'scheming', beat:true}));
+    achieve('Inspected the unicorns');
+  } else if(k === 'fridge'){
+    sfx.creak(); gsap.to(doorHinge.rotate, {y:-1.9, duration:.6, ease:'back.out(1.6)'});
+    await g(say({t:"Mini fridge. Oat milk. Only oat milk.", face:'neutral', look:'fridge'}));
+    await g(say({t:"Six cartons. Bro, I'm diversified.", face:'hyped', beat:true}));
+    gsap.to(doorHinge.rotate, {y:0, duration:.4, ease:'power2.in', onComplete:()=>sfx.thud()});
+  } else if(k === 'plant'){
+    gsap.fromTo(leaves.rotate, {z:0}, {z:.18, duration:.12, yoyo:true, repeat:5});
+    await g(say({t:"That's Fern. Fern is pre-seed.", face:'neutral', look:'plant'}));
+    if(P && P.key === 'A') await g(say({t:"I keep forgetting to water her. Which, given your pitch, is awkward.", face:'scheming', beat:true}));
+    else await g(say({t:"I keep forgetting to water her. Somebody should build an app for that.", face:'scheming', beat:true}));
+  } else if(k === 'trash'){
+    sfx.whoosh();
+    papers.forEach((p,i) => gsap.fromTo(p.translate, {y:p.translate.y}, {y:p.translate.y-22, duration:.3, yoyo:true, repeat:1, delay:i*.08, ease:'power2.out'}));
+    floatTag(trashPin, 'NFT: <b>268</b> (2021) → <b>1</b> (2026)', -10, -30);
+    setTimeout(() => floatTag(trashPin, 'Metaverse: <b>29</b> (2021) → <b>1</b> (2026)', -46, 30), 450);
+    await g(say({t:"The graveyard. Where trends go to die.", face:'bored', look:'trash'}));
+    await g(say({t:"NFT: 268 launches in 2021. ONE in 2026.", face:'horrified', beat:true}));
+    await g(say({t:"Metaverse: 29 down to 1. Pour one out, bro.", face:'bored', beat:true}));
+    achieve('Visited the graveyard');
+  } else if(k === 'whiteboard'){
+    focus('whiteboard', 1.7, -20);
+    if(P && stage_ !== 'lobby'){
+      await g(drawCurve());
+      await g(say({t:"The vibe curve. Couples-app launches per year, 2014 to 2026.", face:'neutral', look:'whiteboard'}));
+      await g(say({t:"10, 17, 26… then FIFTY in 2021.", face:'hyped'}));
+      await g(say({t:"Then 12 in 2025. 8 this year. The niche is cooling, bro. That's either a warning or an opening.", face:'horrified', beat:true}));
+      achieve('Read the vibe curve');
+    } else if(P && P.key === 'B' && stage_ !== 'lobby'){
+      await g(say({t:"No vibe curve for grandmas, bro. Five lookalikes isn't a trend.", face:'neutral', look:'whiteboard'}));
+      await g(say({t:"It's a dinner party.", face:'scheming', beat:true}));
+    } else {
+      await g(say({t:"The whiteboard. Empty. Like my calendar.", face:'bored', look:'whiteboard'}));
+      await g(say({t:"Show me the pitch first, bro. Then we draw.", face:'neutral'}));
+    }
+  }
+  focus('center', 1, 0);
+}
+function floatTag(anchor, html, dy, dx){
+  const el = document.createElement('div'); el.className = 'tag ghost'; el.innerHTML = html; $('#labels').appendChild(el);
+  const f = { el, anchor, dy, dx }; floating.push(f);
+  gsap.fromTo(el, {opacity:0, scale:.4}, {opacity:1, scale:1, duration:.4, ease:'back.out(2.5)'});
+  gsap.to(f, {dy: dy-70, duration:3.6, ease:'power1.out'});
+  gsap.to(el, {opacity:0, duration:.5, delay:3.4, onComplete:() => { el.remove(); floating.splice(floating.indexOf(f),1); }});
+}
+let curveDrawn = false;
+async function drawCurve(){
+  setVis(curveAnchor, true);
+  if(curveDrawn) return;
+  curvePeak.visible = false;
+  for(let k=1;k<=CURVE_PTS.length;k++){
+    curve.path = CURVE_PTS.slice(0,k); curve.updatePath(); sfx.tick(); await sleep(90);
+  }
+  curvePeak.visible = true; sfx.pop(); curveDrawn = true;
+  const p1 = floatStatic(wbPin, '2014 → 2026 · peak 2021: 50', 'curvelab', 22);
+  setTimeout(() => { p1.el.remove(); floating.splice(floating.indexOf(p1),1); }, 7000);
+}
+function floatStatic(anchor, text, cls, dy){
+  const el = document.createElement('div'); el.className = 'tag ' + cls; el.textContent = text; $('#labels').appendChild(el);
+  const f = {el, anchor, dy}; floating.push(f); return f;
+}
+
+/* =========================================================
+   THE GAME FLOW
+   ========================================================= */
+/* ---------- typed input (pitch + Brayden's questions) ---------- */
+function typeIn(label, prefill, allowSkip, hintText){
+  return new Promise(res => {
+    const el = $('#folderPick'), ta = $('#fin');
+    $('#fq').textContent = label; ta.value = prefill || '';
+    $('#fskip').style.display = allowSkip ? '' : 'none';
+    $('#fnote').style.display = allowSkip ? 'none' : '';
+    el.hidden = false; sfx.whoosh();
+    gsap.fromTo(el, {y:60, rotate:-4, opacity:0}, {y:0, rotate:0, opacity:1, duration:.45, ease:'back.out(1.8)'});
+    setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch(e){} }, 350);
+    hint(hintText || (allowSkip ? 'Type an answer, or skip.' : 'Type your idea. Any idea.'));
+    const ok = () => { const v = ta.value.trim(); if(!v && !allowSkip){ gsap.fromTo(ta, {x:-6}, {x:6, duration:.06, repeat:5, yoyo:true}); return; } sfx.slap(); done(); res(v); };
+    const sk = () => { sfx.click(); done(); res(''); };
+    $('#fok').onclick = ok; $('#fskip').onclick = sk;
+    function done(){ $('#fok').onclick = null; $('#fskip').onclick = null; gsap.to(el, {y:-40, opacity:0, duration:.25, onComplete:()=>{ el.hidden = true; }}); un(); }
+    const un = hold(() => { el.hidden = true; res(null); });
+  });
+}
+
+let IDEA = SAMPLE_IDEA, VERS = [], rounds = 0; const USED = new Set();
+
+async function run(){
+  const g = guard();
+  stage_ = 'lobby'; P = Object.assign({}, P0); VERS = []; rounds = 0; USED.clear();
+  setRound(1, 'THE PITCH');
+  focus('brayden', 1.35, 30);
+  await g(sleep(400));
+  hop(); squash();
+  await g(say({t:"Yo. Brayden. Partner at Dumb Money Ventures.", face:'hyped', look:'player'}));
+  await g(say({t:"We fund vibes.", face:'scheming', beat:true}));
+  await g(say({t:"136,444 Product Hunt launches live in that laptop. Every one since 2013.", face:'neutral', look:'laptop'}));
+  await g(say({t:"So. What are you building? Yellow pad, on the desk. Write it down.", face:'hyped', look:'folder'}));
+  await g(explore('lobby'));
+  IDEA = await g(typeIn('WHAT ARE YOU BUILDING?', SAMPLE_IDEA, false));
+  stage_ = 'pitched';
+  $('#skip').hidden = false;
+  gsap.to(folder.translate, {y:DESK_TOP-40, duration:.35, ease:'power2.out', onComplete:()=>setVis(folder,false)});
+  focus('brayden', 1.35, 30);
+  await g(say({who:'you', t:`“${IDEA}”`}));
+  if(IDEA !== SAMPLE_IDEA) await g(say({t:"(Demo mode, bro. I'm going to pretend you pitched the couples journal.)", face:'scheming'}));
+  await g(say({t:"Couples. Journaling. Two of my favourite words.", face:'hyped'}));
+  await g(say({t:"Separately.", face:'bored', beat:true}));
+  await g(questions());
+  await g(dueDiligence());
+  await g(comps());
+  await g(nicheMap());
+  await g(offer());
+}
+
+async function questions(){
+  const g = guard();
+  setRound(2, 'THE GRILL');
+  await g(say({t:"Three questions. Then I check the market. Don't lie, the laptop knows.", face:'scheming', look:'player'}));
+  for(let i=0;i<QUESTIONS.length;i++){
+    const Q = QUESTIONS[i];
+    await g(say({t:Q.q, face:'neutral'}));
+    const a = await g(typeIn(`QUESTION ${i+1} OF 3`, Q.prefill, true, Q.q));
+    if(a){ await g(say({who:'you', t:`“${a}”`})); await g(say(Q.rSaid || Q.r)); }
+    else await g(say(Q.rSaid ? Q.r : {t:"Skipping. Mysterious. I respect it.", face:'scheming', beat:true}));
+  }
+  achieve('Survived the grill');
+}
+
+async function nicheMap(){
+  const g = guard();
+  setRound(5, 'THE NICHE MAP');
+  focus('whiteboard', 1.4, -60); look('whiteboard');
+  await g(say({t:"Now the fun part. Where do all these lookalikes actually sit?", face:'scheming'}));
+  const el = $('#mapOv');
+  el.innerHTML = `<h3>The niche map</h3><div class="sub">Grey = crowded. Dashed green = nobody's there yet.</div><div class="g"><div class="h"></div>${MAP.cols.map(c=>`<div class="h">${c}</div>`).join('')}${MAP.rows.map(r=>`<div class="h">${r.h}</div>`+r.c.map(([k,t])=>`<div class="c ${k}">${t}</div>`).join('')).join('')}</div>`;
+  el.hidden = false; sfx.whoosh();
+  gsap.fromTo(el, {scale:.3, opacity:0}, {scale:1, opacity:1, duration:.45, ease:'back.out(1.7)'});
+  gsap.from(el.querySelectorAll('.c'), {scale:0, duration:.3, stagger:.03, ease:'back.out(2)', delay:.2});
+  await g(sleep(900));
+  await g(say({t:"Top row? Packed. Everyone builds for “all couples”. Quizzes, check-ins, AI coaches.", face:'bored', beat:true}));
+  await g(say({t:"But NEW PARENTS? Wide open. Three empty corners. And you're standing in one.", face:'hyped', beat:true}));
+  achieve('Found an open corner');
+  gsap.to(el, {scale:.3, opacity:0, duration:.3, ease:'power2.in', onComplete:()=>{ el.hidden = true; }});
+}
+
+async function offer(){
+  const g = guard();
+  $('#skip').hidden = true;
+  setRound(6, 'THE OFFER');
+  focus('brayden', 1.35, 30); look('player');
+  await g(say({t:"Okay. I've consulted my gut. And my watch.", face:'scheming'}));
+  await g(say({t:"Drumroll, bro.", face:'hyped', look:'cheque'}));
+  focus('desk', 1.45, 70);
+  hint('…');
+  await g(dropMoney());
+  stage_ = 'verdict';
+  await g(say({t:P.tierLine, face:'bored', beat:true}));
+  bannerMini();
+  VERS = [{v:'v1', text:IDEA, found:P.found, amount:P.amount, tier:P.tier}];
+  await g(sharpenLoop());
+}
+
+async function sharpenLoop(){
+  const g = guard();
+  while(true){
+    const q = rounds === 0
+      ? "23 lookalikes, bro. But that corner's open. So: take the money, sharpen it, or walk?"
+      : "Better. Take it, sharpen again, or walk?";
+    const c = await g(ask({t:q, face:'scheming', look:'player'}, ['Take the money', 'Sharpen it', 'Walk out']));
+    if(c === 0){ await g(say({t:"Smart. Money's money. The vest is non-negotiable.", face:'scheming', beat:true})); achieve('Took the money'); break; }
+    if(c === 2){ await g(say({t:"Walking out? Fine. Go pitch the llama next door. He's got a whole app.", face:'horrified', beat:true})); achieve('Walked out'); break; }
+    const did = await g(sharpen());
+    if(did && rounds >= 2){ await g(say({t:"Two sharpens. That's a real pitch now. Paperwork's coming.", face:'hyped'})); break; }
+  }
+  await g(finalCard());
+}
+
+async function sharpen(){
+  const g = guard();
+  setRound(7, 'SHARPEN');
+  if(rounds === 0 && !USED.size){
+    await g(say({t:"Three moves are lying around my office. The chair, the shredder, the magnifying glass.", face:'scheming'}));
+    await g(say({t:"Each one is a way to find your edge. Pick one up.", face:'hyped'}));
+    [shredder, magnifier].forEach((o,i) => { setVis(o, true); strips.forEach(s=>s.visible=false); shredPaper.visible=false; gsap.fromTo(o.scale, {x:.01,y:.01,z:.01}, {x:1,y:1,z:1, duration:.6, delay:i*.15, ease:'elastic.out(1.2,.4)'}); });
+    sfx.pop();
+  }
+  while(true){
+    const k = await g(explore('terms'));
+    if(k == null) return false;
+    if(USED.has(k)){ await g(say({t:"Already used that one, bro. Pick another.", face:'bored'})); continue; }
+    if(await g(useMove(k))) return true;
+  }
+}
+
+async function useMove(k){
+  const g = guard(); const M = MOVES[k];
+  if(k === 'kill'){
+    focus('desk', 1.5, 60); look('shredder');
+    shredPaper.visible = true; shredPaper.translate.y = -26;
+    await g(new Promise(res => { gsap.to(shredPaper.translate, {y:-8, duration:.7, ease:'power1.in', onComplete:res}); hold(res); }));
+    shredPaper.visible = false; sfx.shred();
+    strips.forEach((s,i) => { s.visible = true; gsap.fromTo(s.translate, {y:-6}, {y:4, duration:.5, delay:i*.05, ease:'power1.out'}); });
+    gsap.fromTo(shredder.translate, {x:22}, {x:26, duration:.05, repeat:9, yoyo:true});
+    await g(sleep(600));
+  } else if(k === 'steal'){
+    focus('desk', 1.5, 60); look('folder'); sfx.boing();
+    await g(new Promise(res => { gsap.to(magnifier.translate, {y:DESK_TOP-30, duration:.4, ease:'back.out(2)'}); gsap.to(magnifier.rotate, {y:TAU, duration:.8, ease:'power2.out', onComplete:res}); gsap.to(magnifier.scale, {x:1.6,y:1.6,z:1.6, duration:.4}); hold(res); }));
+  } else {
+    focus('center', 1.2, 0); look('chair'); sfx.whoosh(); sfx.creak();
+    await g(new Promise(res => { gsap.to(chairSpin.rotate, {y:'+=' + (TAU*4), duration:1.4, ease:'power3.out', onComplete:res}); gsap.fromTo(chairSpin.translate, {y:0}, {y:-6, duration:.2, yoyo:true, repeat:3}); hold(res); }));
+  }
+  await g(say({t:`${M.label}. ${M.why}`, face:'scheming'}));
+  const c = await g(ask({t:`New pitch: “${M.line}”`, face:'hyped'}, ['Re-pitch with this', 'Put it down']));
+  if(k === 'steal'){ gsap.to(magnifier.translate, {y:DESK_TOP-1.5, duration:.35, ease:'bounce.out'}); gsap.to(magnifier.scale, {x:1,y:1,z:1, duration:.3}); }
+  strips.forEach(s => s.visible = false);
+  if(c !== 0){ await g(say({t:"Cool cool. Look around. I'll be here. Hydrating.", face:'bored'})); return false; }
+  USED.add(k); rounds++;
+  focus('brayden', 1.35, 30); look('player');
+  await g(say({who:'you', t:`“${M.line}”`}));
+  const A = rounds === 1 ? M.after : FINAL_BOOST;
+  await g(rescan(A.found));
+  focus('desk', 1.55, 70); look('cheque');
+  hint('…');
+  await g(growTo(A));
+  await g(say({t:A.line, face:'hyped', beat:true}));
+  achieve(rounds === 1 ? 'Sharpened' : 'Sharp as a cone');
+  bannerMini();
+  VERS.push({v:'v'+(rounds+1), text:M.line, found:A.found, amount:A.amount, tier:A.tier});
+  return true;
+}
+
+async function rescan(found){
+  const g = guard();
+  look('laptop'); focus('laptop', 1.6, 90);
+  const el = $('#laptop'), cnt = $('#cnt'), feed = $('#feed'), st = $('#stampRes'), of = $('#laptop .of'), bar = $('#bar i');
+  const prev = VERS[VERS.length-1].found;
+  of.textContent = 'true lookalikes for the new pitch';
+  feed.innerHTML = '<div>› re-running the search with your new pitch…</div><div>› re-checking how close each one is…</div>';
+  st.style.display = 'none'; bar.style.width = '100%'; el.hidden = false; sfx.whoosh();
+  gsap.fromTo(el, {scale:.2, opacity:0, transformOrigin:'50% 100%'}, {scale:1, opacity:1, duration:.4, ease:'back.out(1.6)'});
+  const o = {n:prev}; cnt.textContent = prev;
+  await g(new Promise(res => { gsap.to(o, {n:found, duration:1.6, ease:'power2.out', onUpdate:()=>{ cnt.textContent = Math.round(o.n); if(Math.random()<.5) sfx.tick(); }, onComplete:res}); hold(res); }));
+  st.textContent = `${prev} → ${found} LOOKALIKES`; st.style.display = 'block'; sfx.stamp(); shake();
+  gsap.fromTo(st, {scale:2.4, opacity:0}, {scale:1, opacity:1, duration:.35, ease:'back.out(2)'});
+  await g(sleep(1000));
+  gsap.to(el, {scale:.2, opacity:0, duration:.3, ease:'power2.in', onComplete:()=>{ el.hidden = true; of.textContent = 'of 136,444 Product Hunt launches scanned'; }});
+}
+
+async function growTo(A){
+  const from = VERS[VERS.length-1].amount; const n = {v:from};
+  sfx.boing();
+  const s = 1 + rounds * .35;
+  gsap.to(chequeS.scale, {x:s, y:s, z:s, duration:1.4, ease:'elastic.out(1,.35)'});
+  await new Promise(res => {
+    gsap.to(n, {v:A.amount, duration:1.4, ease:'power2.inOut', onUpdate:()=>{ pill.textContent = money(n.v); if(Math.random()<.4) sfx.tick(); }, onComplete:res});
+    hold(res);
+  });
+  pill.textContent = money(A.amount);
+  gsap.fromTo(pill, {scale:1.5}, {scale:1, duration:.4, ease:'back.out(3)'});
+  slamBanner(A.tier, A.amount, `up from ${money(from)} · ${A.found} lookalike${A.found===1?'':'s'}`);
+  sfx.ching(); sfx.fanfare(); confettiBurst(); squash(1.5); hop();
+  await sleep(800);
+}
+
+async function finalCard(){
+  mode = 'idle'; showPins([]);
+  hint('Fake money. Not advice. Brayden is a horse.');
+  const f = $('#final'); const best = VERS[VERS.length-1];
+  f.innerHTML = `<div class="stamp">${best.tier} · ${money(best.amount)}</div>
+    <h2>How your idea got sharper</h2>
+    <ul class="evo">${VERS.map(v => `<li><b>${v.v}</b><span></span><span class="n">${v.found} alike · ${money(v.amount)}</span></li>`).join('')}</ul>
+    <div class="row"><button class="big go" id="copyBtn">Copy my pitch</button><button class="big alt" id="replay">New idea</button></div>
+    <div class="foot" style="text-align:left;margin-top:14px"><b>Closest launches</b></div>
+    <ul class="comps">${P.comps.map(c => `<li><a target="_blank" rel="noopener" href="https://www.producthunt.com/search?q=${encodeURIComponent(c.n)}"></a><span>${c.d} · ▲${c.v}</span></li>`).join('')}</ul>
+    <div class="foot">Fake money. Not advice. Brayden is a horse.<br>Launch data: Product Hunt, each lookalike links back. Demo: lookalike counts, offers and moves are sample output.</div>`;
+  f.querySelectorAll('.evo li span:nth-of-type(1)').forEach((s,i) => s.textContent = VERS[i].text);
+  f.querySelectorAll('.comps a').forEach((a,i) => a.textContent = P.comps[i].n);
+  f.hidden = false; f.scrollTop = 0;
+  gsap.fromTo(f, {y:80, opacity:0, rotate:2}, {y:0, opacity:1, rotate:0, duration:.5, ease:'back.out(1.6)'});
+  sfx.slap();
+  f.querySelector('#copyBtn').addEventListener('click', e => { copy(best.text); e.currentTarget.textContent = 'Copied!'; sfx.ching(); });
+  f.querySelector('#replay').addEventListener('click', () => { sfx.click(); replay(); });
+}
+
+async function dueDiligence(){
+  const g = guard();
+  setRound(3, 'DUE DILIGENCE');
+  look('laptop'); setFace('neutral'); focus('laptop', 1.6, 90);
+  await g(sleep(500));
+  hint('Brayden is scanning…');
+  const el = $('#laptop'), cnt = $('#cnt'), bar = $('#bar i'), feed = $('#feed'), yr = $('#scanYr'), stampEl = $('#stampRes');
+  feed.innerHTML = ''; stampEl.style.display = 'none'; el.hidden = false;
+  gsap.fromTo(el, {scale:.2, opacity:0, transformOrigin:'50% 100%'}, {scale:1, opacity:1, duration:.45, ease:'back.out(1.6)'});
+  sfx.whoosh();
+  const st = {n:0}; let fi = 0, lastF = 0;
+  const colors = ['#2e6f4f','#3a8a62','#2a5f8a','#2e6f4f'];
+  const step = () => {
+    cnt.textContent = Math.round(st.n).toLocaleString('en-US');
+    bar.style.width = (st.n/136444*100) + '%';
+    yr.textContent = 2013 + Math.min(13, Math.floor(st.n/136444*14));
+    if(st.n - lastF > 136444/(P.feed.length+1) && fi < P.feed.length){
+      lastF = st.n; const d = document.createElement('div'); const txt = P.feed[fi++];
+      d.textContent = '› ' + txt; if(/votes|peak/.test(txt)) d.className = 'hit';
+      feed.appendChild(d); if(feed.children.length > 5) feed.firstChild.remove(); sfx.tick();
+      lapScreen.color = colors[fi % colors.length];
+    }
+  };
+  const tw1 = gsap.to(st, {n:64000, duration:1.5, ease:'power1.in', onUpdate:step});
+  await g(new Promise(res => { tw1.eventCallback('onComplete', res); hold(res); }));
+  // interrupt
+  squash(1.2); sfx.gasp();
+  const c = await g(ask({t:"Wait. WAIT. Is it AI?", face:'horrified', look:'player'}, ['Yes', 'No', '…it could be']));
+  const R = [{t:"AI couples journal. Okay. So does Maia. And Entie. Hold that thought.", face:'scheming', beat:true},
+       {t:"No AI? In THIS economy? “AI agent” launches went from 193 in 2024 to 2,060 in 2026, bro.", face:'horrified', beat:true},
+       {t:"“It could be.” That's what I tell my LPs about everything.", face:'scheming', beat:true}];
+  await g(say(R[Math.max(0,c)]));
+  await g(say({t:"Okay. Keep scanning.", face:'neutral', look:'laptop'}));
+  hint('Brayden is scanning…');
+  const tw2 = gsap.to(st, {n:136444, duration:1.6, ease:'power2.out', onUpdate:step});
+  await g(new Promise(res => { tw2.eventCallback('onComplete', res); hold(res); }));
+  step(); cnt.textContent = '136,444';
+  stampEl.textContent = P.stamp; stampEl.style.display = 'block'; sfx.stamp(); shake();
+  gsap.fromTo(stampEl, {scale:2.4, opacity:0}, {scale:1, opacity:1, duration:.35, ease:'back.out(2)'});
+  await g(sleep(500));
+  await g(say({t:"1,805 keyword hits. I checked every one for how close it really is. 23 are basically you.", face:'bored', look:'player'}));
+  await g(say({t:"23, bro. That's not a market, that's a group chat.", face:'bored', beat:true, react:'horrified'}));
+  gsap.to(el, {scale:.2, opacity:0, duration:.3, ease:'power2.in', onComplete:()=>{ el.hidden = true; }});
+  lapScreen.color = '#2e6f4f';
+}
+
+async function comps(){
+  const g = guard();
+  setRound(4, 'THE COMPS');
+  focus('whiteboard', 1.55, -95); look('whiteboard');
+  await g(say({t: P.key==='A' ? "Let's meet the competition. Five on the board. Tap, I slap." : "Five lookalikes. Board 'em. Tap, I slap.", face:'scheming'}));
+  const card = $('#sticky');
+  for(let i=0;i<P.comps.length;i++){
+    const c = P.comps[i];
+    card.style.background = STICKY_COLORS[i];
+    card.innerHTML = `${c.top?'<span class="top">TOP-VOTED</span>':''}<div class="no">COMP ${i+1} OF 5</div><div class="nm"></div><div class="meta">${c.d} · ▲ ${c.v} votes</div><div class="tl"></div><a target="_blank" rel="noopener" href="https://www.producthunt.com/search?q=${encodeURIComponent(c.n)}">on Product Hunt ↗</a>`;
+    card.querySelector('.nm').textContent = c.n; card.querySelector('.tl').textContent = `“${c.t}”`;
+    card.hidden = false;
+    gsap.killTweensOf(card);
+    gsap.fromTo(card, {y:-420, rotate:-25, scale:1.2, opacity:1, x:0}, {y:0, rotate:(i%2? 3 : -3), scale:1, duration:.5, ease:'back.out(1.4)'});
+    setTimeout(() => { sfx.slap(); shake(); }, 380);
+    await g(sleep(450));
+    await g(say(Object.assign({look:'whiteboard'}, c.line)));
+    // fly to whiteboard slot
+    const slot = screenOf(stickies[i]); const r = card.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const dx = slot.x - (r.left - sr.left + r.width/2), dy = slot.y - (r.top - sr.top + r.height/2);
+    sfx.whoosh();
+    await g(new Promise(res => { gsap.to(card, {x:dx, y:dy, scale:.08, rotate:0, duration:.35, ease:'power2.in', onComplete:res}); hold(res); }));
+    card.hidden = true;
+    setVis(stickies[i], true); sfx.pop();
+    gsap.fromTo(stickies[i].scale, {x:.01,y:.01,z:.01}, {x:1,y:1,z:1, duration:.5, ease:'elastic.out(1.2,.4)'});
+  }
+  card.hidden = true;
+  achieve('Literally your app');
+}
+
+function showAllStickies(){ stickies.forEach(s => { setVis(s, true); s.scale.set({x:1,y:1,z:1}); }); }
+
+async function dropMoney(){
+  // vest / term sheet first, then the cheque, from the ceiling
+  const extra = vestA;
+  setVis(extra, true); extra.translate.y = -260;
+  sfx.whoosh();
+  await new Promise(res => { gsap.to(extra.translate, {y:DESK_TOP-.8, duration:.8, ease:'bounce.out', onComplete:res}); setTimeout(()=>sfx.thud(), 330); hold(res); });
+  setVis(chequeA, true); chequeA.translate.y = -300; chequeS.scale.set({x:1,y:1,z:1});
+  gsap.fromTo(chequeA.rotate, {z:1.2}, {z:0, duration:.9, ease:'power2.out'});
+  sfx.whoosh();
+  await new Promise(res => { gsap.to(chequeA.translate, {y:DESK_TOP-.6, duration:.9, ease:'bounce.out', onComplete:res}); setTimeout(()=>{ sfx.thud(); shake(); }, 380); hold(res); });
+  squash(1.4); hop();
+  pill.textContent = '$' + P.amount.toLocaleString('en-US'); pill.style.display = 'block'; pillOn = true;
+  gsap.fromTo(pill, {scale:0}, {scale:1, duration:.4, ease:'back.out(3)'});
+  slamBanner(P.tier, P.amount, P.sub);
+  sfx.trombone();
+  await sleep(700);
+}
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function slamBanner(tier, amount, sub){
+  const b = $('#banner'); b.classList.remove('mini'); b.hidden = false;
+  b.querySelector('.tier').textContent = tier; b.querySelector('.amt').textContent = money(amount); b.querySelector('.sub').textContent = sub;
+  gsap.fromTo(b, {scale:2.6, opacity:0, rotate:-6}, {scale:1, opacity:1, rotate:0, duration:.42, ease:'back.out(1.7)', onComplete:()=>{ sfx.stamp(); shake(); }});
+}
+function bannerMini(){ const b = $('#banner'); b.classList.add('mini'); gsap.fromTo(b, {scale:1.3}, {scale:1, duration:.3, ease:'back.out(2)'}); }
+function confettiBurst(){
+  if(typeof confetti !== 'function') return;
+  const r = stage.getBoundingClientRect(), p = screenOf(chequePin);
+  confetti({ particleCount:90, spread:75, startVelocity:38, origin:{ x:(r.left+p.x)/innerWidth, y:(r.top+p.y)/innerHeight }, colors:['#ff7a1a','#2f8f57','#ffd84d','#fffaf0','#5b8def'], scalar:.9, disableForReducedMotion:true });
+}
+
+
+function copy(txt){
+  try { if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt); return; } } catch(e){}
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e){} ta.remove();
+}
+
+/* skip */
+$('#skip').addEventListener('click', e => {
+  e.stopPropagation(); if(!P) return; sfx.click();
+  cancelAll();
+  // clean up overlays from earlier rounds
+  $('#laptop').hidden = true; $('#sticky').hidden = true; $('#folderPick').hidden = true; $('#mapOv').hidden = true;
+  showAllStickies(); setVis(folder, false); lapScreen.color = '#2e6f4f';
+  start(offer);
+});
+
+/* reset / replay */
+function resetScene(){
+  P = null; VERS = []; rounds = 0; USED.clear(); stage_ = 'lobby'; mode = 'idle'; curveDrawn = false; got.clear();
+  stickies.forEach(s => { setVis(s, false); s.scale.set({x:.01,y:.01,z:.01}); });
+  setVis(curveAnchor, false); curve.path = [{x:-48,y:27}]; curve.updatePath();
+  setVis(folder, true); folder.translate.y = DESK_TOP;
+  [chequeA, vestA, sheetA, shredder, magnifier].forEach(o => setVis(o, false));
+  strips.forEach(s => s.visible = false);
+  chequeS.scale.set({x:1,y:1,z:1}); magnifier.translate.y = DESK_TOP-1.5; magnifier.rotate.y = 0; magnifier.scale.set({x:1,y:1,z:1});
+  pillOn = false; pill.style.display = 'none';
+  ['#banner','#final','#laptop','#sticky','#folderPick','#mapOv'].forEach(s => $(s).hidden = true);
+  $('#skip').hidden = true; showPins([]); choicesEl.innerHTML = '';
+  setFace('neutral'); look('player');
+}
+function start(fn){ fn().catch(e => { if(e !== CANCEL) console.error(e); }); }
+function replay(){ cancelAll(); resetScene(); start(run); }
+
+/* sound toggle */
+$('#snd').addEventListener('click', e => {
+  e.stopPropagation(); SND.on = !SND.on; const c = ac(); if(c && c.state === 'suspended') c.resume();
+  e.currentTarget.textContent = SND.on ? 'Sound: on' : 'Sound: off'; e.currentTarget.setAttribute('aria-pressed', SND.on);
+  sfx.pop();
+});
+
+/* title */
+$('#start').addEventListener('click', () => {
+  const c = SND.on ? ac() : null; if(c && c.state === 'suspended') c.resume();
+  gsap.to('#title .tc', {y:60, opacity:0, duration:.3, ease:'power2.in', onComplete:()=>{ $('#title').hidden = true; }});
+  cam.autoSpin = false; gsap.to(cam, {yaw:BASE_YAW, duration:.8, ease:'power2.inOut'});
+  start(run);
+});
+
+/* boot */
+resize();
+[shredder, magnifier, chequeA, vestA, sheetA].forEach(o => { setVis(o, false); o.scale = new Zdog.Vector({x:1,y:1,z:1}); });
+chequeS.scale = new Zdog.Vector({x:1,y:1,z:1});
+setFace('neutral');
+dtext.innerHTML = '<span class="hint">Brayden is finishing his latte…</span>';
+if(/preview/.test(location.search)){ $('#title').hidden = true; const h = document.querySelector('.hud-r'); if(h) h.style.display = 'none'; }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

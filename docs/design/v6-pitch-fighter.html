@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Fighter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css" rel="stylesheet">
+<style>
+:root{
+  --ink:#000000; --navy:#1d2b53; --plum:#2a1e2f; --wood:#5a3417; --wood2:#6e4220; --wood3:#43260f;
+  --orange:#ffa300; --cone:#f7891f; --yellow:#ffec27; --red:#ff004d; --green:#00e436;
+  --cream:#fff1e8; --grey:#83769c; --steel:#5f574f; --paper:#f4e4bc; --brown:#3b2214;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#1a120c;color:var(--cream);font-family:"Press Start 2P",monospace;
+  -webkit-font-smoothing:none;image-rendering:pixelated}
+body{min-height:100vh;overflow-x:hidden;
+  background:#1a120c;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.03) 2px,transparent 2px),linear-gradient(rgba(255,255,255,.03) 2px,transparent 2px);
+  background-size:16px 16px}
+button,input{font-family:inherit}
+a{color:var(--yellow)}
+a:hover{color:var(--orange);text-decoration:none}
+
+/* ---------- arcade cabinet (desktop) ---------- */
+.cabinet{max-width:780px;margin:24px auto 12px;padding:0 22px 22px;position:relative;
+  background:repeating-linear-gradient(90deg,var(--wood) 0 22px,var(--wood2) 22px 26px,var(--wood) 26px 48px,var(--wood3) 48px 50px);
+  border:6px solid #000;box-shadow:12px 12px 0 #000}
+.marquee{margin:0 -22px 18px;padding:14px 12px 12px;background:#000;border-bottom:6px solid #000;text-align:center;position:relative}
+.marquee-sign{display:inline-block;padding:10px 18px;background:var(--cone);color:#000;border:4px solid var(--yellow);
+  font-size:22px;letter-spacing:2px;box-shadow:0 0 0 4px #000, 0 0 0 8px var(--cone)}
+.marquee-sign small{display:block;font-size:8px;margin-top:8px;letter-spacing:1px}
+.marquee .bulbs{position:absolute;top:6px;left:8px;right:8px;display:flex;justify-content:space-between}
+.marquee .bulbs i{width:6px;height:6px;background:var(--yellow);animation:bulb 1s steps(2) infinite}
+.marquee .bulbs i:nth-child(2n){animation-delay:.5s}
+@keyframes bulb{50%{background:#5f3a00}}
+.bezel{background:#111;border:6px solid #000;padding:18px;box-shadow:inset 0 0 0 4px #2b2b2b}
+.bezel-label{display:flex;justify-content:space-between;font-size:8px;color:#8a8a8a;margin-bottom:10px}
+.panel{margin:18px -22px -22px;padding:18px 24px 22px;background:#1b1b1b;border-top:6px solid #000;
+  display:flex;align-items:center;justify-content:space-between;gap:16px}
+.stick{width:64px;height:64px;position:relative}
+.stick .base{position:absolute;bottom:0;left:8px;width:48px;height:16px;background:#000}
+.stick .rod{position:absolute;bottom:12px;left:28px;width:8px;height:30px;background:#9a9a9a;transform-origin:bottom;transition:transform .08s steps(2)}
+.stick .ball{position:absolute;top:0;left:20px;width:24px;height:24px;background:var(--red);border:4px solid #000;transition:transform .08s steps(2)}
+.stick.l .rod,.stick.l .ball{transform:translateX(-6px)} .stick.r .rod,.stick.r .ball{transform:translateX(6px)}
+.coin-slot{text-align:center;font-size:8px;color:#bbb;line-height:1.8}
+.coin-slot .slot{width:52px;height:64px;margin:0 auto 6px;background:#2d2d2d;border:4px solid #000;position:relative}
+.coin-slot .slot::after{content:"";position:absolute;left:20px;top:12px;width:4px;height:24px;background:var(--red);animation:bulb 1.4s steps(2) infinite}
+.hw-btns{display:flex;gap:14px;align-items:flex-end}
+.hw-btn{width:52px;height:52px;border:4px solid #000;font-size:12px;color:#000;cursor:pointer;box-shadow:0 6px 0 #000;position:relative;top:-6px}
+.hw-btn:active{top:0;box-shadow:0 0 0 #000}
+.hw-btn.a{background:var(--red)} .hw-btn.b{background:var(--yellow);width:44px;height:44px}
+.hw-btn-l{font-size:7px;color:#888;text-align:center;margin-top:6px}
+
+/* ---------- screen ---------- */
+.screen{position:relative;background:var(--ink);border:4px solid #000;height:640px;overflow:hidden}
+.screen-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:18px;scrollbar-width:thin;scrollbar-color:var(--orange) #000}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);z-index:5}
+.screen.shake{animation:shake .3s steps(3)}
+@keyframes shake{0%{transform:translate(0)}33%{transform:translate(-6px,3px)}66%{transform:translate(6px,-3px)}100%{transform:translate(0)}}
+.scene{display:none}
+.scene.on{display:block;animation:wipe .25s steps(4)}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:8px;color:var(--grey);margin-bottom:14px}
+.mute{background:none;border:2px solid var(--grey);color:var(--grey);font-size:8px;padding:6px 8px;cursor:pointer}
+.mute.on{border-color:var(--green);color:var(--green)}
+
+.blink{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.bob{animation:bob .8s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+.px{display:block;shape-rendering:crispEdges;image-rendering:pixelated}
+
+/* NES tweaks */
+.nes-container.is-dark{background:var(--ink);border-color:var(--cream)}
+.nes-container.is-dark.with-title>.title{background:var(--ink)}
+.nes-container{padding:1.2rem 1rem}
+.nes-btn{font-size:10px}
+.nes-progress{height:22px;margin:0}
+
+/* ---------- title ---------- */
+.presents{text-align:center;font-size:9px;color:var(--grey);letter-spacing:1px;margin:6px 0 16px}
+.logo{text-align:center;margin:0;font-size:clamp(22px,7vw,44px);line-height:1.25;color:var(--yellow);
+  text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;letter-spacing:2px}
+.logo .comma{color:var(--cone)}
+.tagline{text-align:center;font-size:8px;color:var(--cream);margin:14px 0 6px}
+.title-mid{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 8px;flex-wrap:wrap}
+.insert{display:block;margin:0 auto 18px;background:none;border:none;color:var(--cream);font-size:14px;cursor:pointer;padding:8px}
+.insert:hover{color:var(--orange)}
+.scores{width:100%;border-collapse:collapse;font-size:9px}
+.scores th{color:var(--grey);text-align:left;padding:4px 4px 10px;font-weight:normal}
+.scores td{padding:7px 4px;white-space:nowrap}
+.scores tr.r1 td{color:var(--yellow)} .scores tr.r2 td{color:var(--orange)} .scores tr.r3 td{color:var(--green)}
+.scores tr.r4 td{color:#29adff} .scores tr.r5 td{color:var(--cream)} .scores tr.r6 td{color:var(--red)}
+.scores td:last-child{text-align:right}
+.score-quote{font-size:8px;color:var(--grey);margin-top:12px;min-height:22px;line-height:1.6;text-align:center}
+.loaded{text-align:center;font-size:8px;color:var(--green);margin:16px 0 10px}
+.ticker{overflow:hidden;border-top:2px solid var(--steel);border-bottom:2px solid var(--steel);padding:8px 0;font-size:8px;color:var(--orange);white-space:nowrap}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 38s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.foot{font-size:7px;color:#6f6f6f;text-align:center;line-height:1.8;margin-top:16px}
+
+/* ---------- pitch select ---------- */
+.pitch-wrap{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.balloon{font-size:9px;line-height:1.7;color:#000;max-width:300px}
+.menu{list-style:none;padding:0;margin:0}
+.menu li{position:relative;padding:12px 8px 12px 30px;font-size:10px;line-height:1.7;cursor:pointer}
+.menu li .tag{display:block;font-size:7px;color:var(--grey);margin-top:6px}
+.menu li.sel{color:var(--yellow)}
+.menu li.sel::before{content:"";position:absolute;left:6px;top:14px;width:12px;height:12px;
+  background:conic-gradient(from 0deg,transparent 0 0);
+  clip-path:polygon(0 0,100% 50%,0 100%);background:var(--yellow);animation:blink .6s steps(2,start) infinite}
+.own{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.own input{flex:1 1 220px;min-width:0;font-size:9px}
+.hint{font-size:7px;color:var(--grey);line-height:1.8;margin-top:12px}
+
+/* ---------- fight ---------- */
+.hud{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:end;font-size:8px;margin-bottom:12px}
+.hud .lbl{color:var(--grey);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.hud .tier{color:var(--yellow)}
+.scan{text-align:right;line-height:1.9}
+.scan b{color:var(--green);font-weight:normal;font-size:11px}
+.scan .m{color:var(--red)}
+.feed{height:18px;overflow:hidden;font-size:7px;color:#3d8a4a;border:2px dashed #233;padding:3px 6px;margin-bottom:12px;white-space:nowrap}
+.arena{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start;min-height:260px}
+.boss{text-align:center}
+.boss .name{font-size:8px;color:var(--cone);margin-top:8px;line-height:1.6}
+.boss .lv{color:var(--grey);font-size:7px}
+.enemies{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start}
+.enemy{border:4px solid var(--cream);padding:8px;font-size:7px;line-height:1.6;background:#000;animation:appear .4s steps(4)}
+.enemy .nm{color:var(--yellow);font-size:8px;margin:6px 0 4px;word-break:break-word}
+.enemy .meta{color:var(--grey)}
+.enemy.hit{animation:flash .5s steps(2) 2}
+.enemy.weak{border-color:var(--steel)}
+.enemy.weak .nm{color:var(--cream)}
+@keyframes appear{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes flash{50%{background:var(--red);border-color:var(--red)}}
+.dlg{margin-top:14px;min-height:96px}
+.dlg p{font-size:10px;line-height:1.8;margin:0;min-height:36px}
+.dlg .who{color:var(--cone)}
+.dlg .more{float:right;color:var(--yellow);font-size:9px}
+.skip{font-size:7px;color:var(--grey);text-align:right;margin-top:6px}
+
+/* ---------- verdicts ---------- */
+.big{text-align:center;font-size:clamp(26px,8vw,48px);margin:10px 0 6px;letter-spacing:3px}
+.over{color:var(--red);text-shadow:4px 4px 0 #5a0019;animation:flick 1.6s steps(1) infinite}
+@keyframes flick{0%,92%{opacity:1}94%{opacity:.2}96%{opacity:1}}
+.clear{color:var(--green);text-shadow:4px 4px 0 #00532a}
+.sub{text-align:center;font-size:9px;color:var(--grey);margin-bottom:18px;line-height:1.7}
+.block{margin-bottom:22px}
+.loot{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.loot .amt{font-size:16px;color:var(--yellow);line-height:1.6}
+.loot .amt small{display:block;font-size:8px;color:var(--cream);margin-top:6px}
+.loot .q{font-size:8px;color:var(--grey);margin-top:8px;line-height:1.6}
+.foes{list-style:none;padding:0;margin:0}
+.foes li{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px dotted var(--steel);font-size:8px;line-height:1.6}
+.foes li:last-child{border-bottom:none}
+.foes .tl{display:block;color:var(--grey);font-size:7px}
+.foes .v{color:var(--yellow);text-align:right;white-space:nowrap}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:18px;border-bottom:4px solid var(--cream)}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .bar{width:100%;background:#29adff;box-shadow:inset -4px 0 0 #1d6fb0}
+.chart .c.peak .bar{background:var(--red);box-shadow:inset -4px 0 0 #9c0030}
+.chart .n{font-size:7px;margin-bottom:4px;color:var(--cream)}
+.yrs{display:flex;gap:4px;margin-top:6px}
+.yrs span{flex:1;text-align:center;font-size:6px;color:var(--grey);min-width:0}
+.cap{font-size:8px;color:var(--grey);margin-top:12px;line-height:1.7}
+.ups{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.up{border:4px solid var(--cream);padding:10px;font-size:8px;line-height:1.7}
+.up h4{margin:0 0 8px;font-size:9px;font-weight:normal;display:flex;align-items:center;gap:8px}
+.up.kill{border-color:var(--red)} .up.kill h4{color:var(--red)}
+.up.steal{border-color:var(--yellow)} .up.steal h4{color:var(--yellow)}
+.up.pivot{border-color:#29adff} .up.pivot h4{color:#29adff}
+.up.joke{border-color:var(--cone)} .up.joke h4{color:var(--cone)}
+.up .ic{width:16px;height:16px;flex:none}
+.letter{background:var(--paper);color:var(--brown);border:4px solid var(--brown);padding:16px;font-size:8px;line-height:2;position:relative}
+.letter .hd{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed var(--brown);padding-bottom:8px;margin-bottom:10px;font-size:7px;flex-wrap:wrap}
+.letter .stamp{position:absolute;right:10px;bottom:10px;border:3px solid var(--red);color:var(--red);padding:4px 6px;font-size:7px;transform:rotate(-8deg)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 6px}
+.got{text-align:center;font-size:9px;color:var(--yellow);margin-bottom:16px}
+
+.coins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.coin{position:absolute;top:-20px;width:16px;height:16px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(700px) rotate(0)}}
+.coin svg{animation:spin .4s steps(2) infinite}
+@keyframes spin{50%{transform:scaleX(.3)}}
+.cheque{text-align:center;font-size:clamp(28px,9vw,52px);color:var(--yellow);text-shadow:4px 4px 0 #8a5a00;margin:6px 0}
+.scroll{position:relative;margin:30px 6px 10px;background:var(--paper);color:var(--brown);border-left:4px solid var(--brown);border-right:4px solid var(--brown);padding:20px 16px;font-size:8px;line-height:2}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-14px;right:-14px;height:18px;background:#c69c6d;border:4px solid var(--brown);box-shadow:inset 0 -4px 0 #8a6236}
+.scroll::before{top:-18px} .scroll::after{bottom:-18px}
+.scroll h3{text-align:center;font-size:10px;margin:0 0 4px;font-weight:normal}
+.scroll .co{text-align:center;font-size:7px;margin-bottom:14px}
+.scroll dl{margin:0}
+.scroll dt{color:#a0300a;margin-top:10px}
+.scroll dd{margin:0}
+.scroll .sig{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;border-top:2px dashed var(--brown);padding-top:10px;gap:10px}
+
+/* continue */
+.cont-n{text-align:center;font-size:72px;color:var(--yellow);text-shadow:6px 6px 0 var(--red);margin:6px 0}
+.cont-q{text-align:center;font-size:16px;margin-top:6px}
+.pu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.pu .nes-btn{font-size:8px;line-height:1.7;text-align:left;padding:10px}
+.result{display:none;text-align:center;font-size:9px;line-height:1.9}
+.result.on{display:block}
+
+dialog.nes-dialog{max-width:min(520px,92vw);font-size:9px;line-height:1.9;background:#000;color:var(--cream);border:none}
+dialog.nes-dialog::backdrop{background:rgba(0,0,0,.75)}
+.post{border:4px solid var(--cream);padding:12px;margin:10px 0;white-space:pre-wrap}
+.post .who{color:#29adff;margin-bottom:8px;display:block}
+
+@media (max-width:640px){
+  .cabinet{margin:0;padding:0;border:none;box-shadow:none;background:none;max-width:none}
+  .marquee,.panel,.bezel-label{display:none}
+  .bezel{padding:0;border:none;box-shadow:none;background:none}
+  .screen{height:auto;min-height:100vh;border:none}
+  .screen-scroll{position:static;padding:16px;overflow:visible}
+  .arena{grid-template-columns:1fr}
+  .boss svg{width:180px!important;margin:0 auto}
+  .enemies{grid-template-columns:repeat(2,1fr)}
+  .ups{grid-template-columns:1fr}
+  .pu{grid-template-columns:1fr}
+  .scores{font-size:8px} .scores td{padding:6px 2px}
+  .scores th:nth-child(1),.scores td:nth-child(1){display:none}
+  .hud{grid-template-columns:1fr}
+  .scan{text-align:left}
+  .coin{animation-name:fallm}
+}
+@keyframes fallm{to{transform:translateY(1400px)}}
+</style>
+</head>
+<body>
+
+<div class="cabinet">
+  <div class="marquee">
+    <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="marquee-sign">PITCH, PLEASE<small>DUMB MONEY VENTURES &middot; WE FUND VIBES.</small></div>
+  </div>
+
+  <div class="bezel">
+    <div class="bezel-label"><span>DMV-1 CABINET &middot; 136,444 LAUNCHES ON CARTRIDGE</span><span>1 IDEA = 1 CREDIT</span></div>
+    <div class="screen" id="screen">
+      <div class="coins" id="coins"></div>
+      <div class="screen-scroll" id="scroller">
+
+        <div class="topbar">
+          <span>CREDIT 01 &middot; HI-CHEQUE $1B</span>
+          <button class="mute" id="mute" aria-pressed="false">SOUND: OFF</button>
+        </div>
+
+        <!-- TITLE -->
+        <section class="scene on" id="s-title">
+          <div class="presents">DUMB MONEY VENTURES PRESENTS</div>
+          <h1 class="logo">PITCH<span class="comma">,</span><br>PLEASE</h1>
+          <div class="tagline">A BOSS FIGHT AGAINST A HORSE IN A VEST</div>
+          <div class="title-mid">
+            <div class="bob" id="titleSprite"></div>
+          </div>
+          <button class="insert blink" id="insert">INSERT IDEA</button>
+
+          <div class="nes-container is-dark with-title">
+            <p class="title">HIGH SCORES</p>
+            <table class="scores">
+              <thead><tr><th>RANK</th><th>TIER</th><th>CHEQUE</th></tr></thead>
+              <tbody>
+                <tr class="r1"><td>1ST</td><td>UNICORN</td><td>$1B</td></tr>
+                <tr class="r2"><td>2ND</td><td>SERIES A</td><td>$5M&ndash;50M</td></tr>
+                <tr class="r3"><td>3RD</td><td>SEED</td><td>$500K&ndash;5M</td></tr>
+                <tr class="r4"><td>4TH</td><td>FRIENDS &amp; FAMILY</td><td>$50K&ndash;500K</td></tr>
+                <tr class="r5"><td>5TH</td><td>LEMONADE STAND</td><td>$0&ndash;50K</td></tr>
+                <tr class="r6"><td>6TH</td><td>YOU OWE ME MONEY</td><td>BELOW $0</td></tr>
+              </tbody>
+            </table>
+            <div class="score-quote" id="scoreQuote"></div>
+          </div>
+
+          <div class="loaded">136,444 PRODUCT HUNT LAUNCHES LOADED &middot; 2013&ndash;2026</div>
+          <div class="ticker"><span>HYPE-O-METER &middot; NFT 268 (2021) &rarr; 1 (2026) &middot; METAVERSE 29 (2021) &rarr; 1 (2026) &middot; CRYPTO 451 (2022) &rarr; 28 (2026) &middot; VR 174 (2016) &rarr; 6 (2026) &middot; "UBER FOR" 23 (2014) &rarr; 0 SINCE 2023 &middot; VIBE CODING 114 (2025) &rarr; 166 (2026) &middot; AI AGENT 193 (2024) &rarr; 783 (2025) &rarr; 2,060 (2026) &middot; HOT SINCE 2025: MENU BAR APPS 5.4X &middot; MAC 4.6X &middot; OPEN SOURCE 3.6X &middot; GITHUB 3.2X</span></div>
+          <div class="foot">FAKE MONEY. NOT ADVICE. BRAYDEN IS A HORSE.<br>LAUNCH DATA: PRODUCT HUNT, EACH COMP LINKS BACK.</div>
+        </section>
+
+        <!-- PITCH SELECT -->
+        <section class="scene" id="s-pitch">
+          <div class="pitch-wrap">
+            <div class="bob" id="pitchSprite"></div>
+            <div class="nes-balloon from-left balloon" id="pitchBalloon">ONE LINE, BRO. I HAVE A 2PM WITH A KOMBUCHA.</div>
+          </div>
+          <div class="nes-container is-dark with-title">
+            <p class="title">ENTER YOUR PITCH</p>
+            <ul class="menu" id="menu" role="listbox">
+              <li class="sel" data-p="A" role="option">"An app that reminds you to drink water"<span class="tag">STAGE 1 &middot; DIFFICULTY: CROWDED</span></li>
+              <li data-p="B" role="option">"Grandmothers cook office lunches, delivered as a weekly tiffin subscription"<span class="tag">STAGE 2 &middot; DIFFICULTY: FAIRLY FRESH</span></li>
+            </ul>
+            <div class="own">
+              <input class="nes-input is-dark" id="own" placeholder="OR TYPE YOUR OWN ONE-LINER..." maxlength="90">
+              <button class="nes-btn is-warning" id="go">PITCH!</button>
+            </div>
+            <div class="hint">&#8593;&#8595; CHOOSE &middot; ENTER / A = PITCH &middot; ESC / B = BACK</div>
+          </div>
+        </section>
+
+        <!-- FIGHT -->
+        <section class="scene" id="s-fight">
+          <div class="hud">
+            <div>
+              <div class="lbl"><span>YOU &middot; FUNDING</span><span class="tier" id="tierLbl">SERIES A</span></div>
+              <progress class="nes-progress is-success" id="fund" value="85" max="100"></progress>
+            </div>
+            <div class="scan">SCANNED <b id="scanN">000,000</b> / 136,444<br>MATCHES <span class="m" id="matchN">--</span></div>
+          </div>
+          <div class="feed" id="feed">BOOTING DUE DILIGENCE.EXE</div>
+          <div class="arena">
+            <div class="boss">
+              <div class="bob" id="bossSprite"></div>
+              <div class="name">BRAYDEN <span class="lv">PARTNER LV.99</span></div>
+            </div>
+            <div class="enemies" id="enemies"></div>
+          </div>
+          <div class="nes-container is-dark is-rounded dlg" id="dlgBox">
+            <p><span id="dlg"></span></p>
+            <span class="more blink">&#9660;</span>
+          </div>
+          <div class="skip">CLICK THE TEXT BOX TO SKIP</div>
+        </section>
+
+        <!-- VERDICT A -->
+        <section class="scene" id="s-overA">
+          <div class="big over">GAME OVER</div>
+          <div class="sub">87 MATCHES FOUND IN 136,444 LAUNCHES<br>TIER: <span style="color:var(--yellow)">LEMONADE STAND</span></div>
+
+          <div class="nes-container is-dark with-title block">
+            <p class="title">LOOT</p>
+            <div class="loot">
+              <div id="vestSprite"></div>
+              <div>
+                <div class="amt">$40,000 + VEST<small>ONE (1) FLEECE VEST, DMV LOGO, SIZE L</small></div>
+                <div class="q">"HERE'S $40K AND A VEST."</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nes-container is-dark with-title block">
+            <p class="title">ENEMIES THAT DEFEATED YOU</p>
+            <ul class="foes" id="foesA"></ul>
+          </div>
+
+          <div class="nes-container is-dark with-title block">
+            <p class="title">VIBE CURVE</p>
+            <div class="chart" id="chart"></div>
+            <div class="yrs" id="yrs"></div>
+            <div class="cap">HYDRATION APP LAUNCHES PER YEAR, 2014&ndash;2026. PEAK 2021: 15.<br>"PEAK HYDRATION WAS 2021. YOU'RE LATE TO THE WATER COOLER."</div>
+          </div>
+
+          <div class="nes-container is-dark with-title block">
+            <p class="title">POWER-UPS</p>
+            <div class="ups" id="upsA"></div>
+          </div>
+
+          <div class="block">
+            <div class="got">A LETTER ARRIVED!</div>
+            <div class="letter">
+              <div class="hd"><span>FROM: BRAYDEN@DMV.VC</span><span>RE: YOUR HYDRATION THING</span></div>
+              Hey! Loved meeting you. Super impressed with your energy. Unfortunately it's not a fit for our thesis right now (87 people got there first), but let's 100% stay in touch.<br><br>Sent from my Vision Pro.<br>&mdash; Brayden, Partner, Dumb Money Ventures
+              <span class="stamp">PASS</span>
+            </div>
+          </div>
+
+          <div class="acts">
+            <button class="nes-btn is-success" id="toCont">CONTINUE? (RE-PITCH)</button>
+            <button class="nes-btn" id="sharePass">COPY PASS EMAIL</button>
+            <button class="nes-btn is-warning" id="toB">PLAY STAGE 2</button>
+          </div>
+          <div class="foot">FAKE MONEY. NOT ADVICE. BRAYDEN IS A HORSE.<br>LAUNCH DATA: PRODUCT HUNT, EACH COMP LINKS BACK.</div>
+        </section>
+
+        <!-- VERDICT B -->
+        <section class="scene" id="s-clearB">
+          <div class="big clear">STAGE CLEAR</div>
+          <div class="sub">ONLY 5 CLOSE LOOKALIKES IN 136,444 LAUNCHES<br>TIER: <span style="color:var(--green)">SEED</span></div>
+          <div class="cheque">$1.8M</div>
+          <div class="sub" style="color:var(--cream)">"OKAY OKAY OKAY."</div>
+
+          <div class="nes-container is-dark with-title block">
+            <p class="title">MINIONS DEFEATED</p>
+            <ul class="foes" id="foesB"></ul>
+          </div>
+
+          <div class="got">YOU FOUND A TREASURE SCROLL!</div>
+          <div class="scroll block">
+            <h3>TERM SHEET</h3>
+            <div class="co">DUMB MONEY VENTURES &middot; "WE FUND VIBES."</div>
+            <div>ROUND: SEED<br>AMOUNT: $1,800,000<br>PITCH: GRANDMOTHERS COOK OFFICE LUNCHES, DELIVERED AS A WEEKLY TIFFIN SUBSCRIPTION</div>
+            <dl>
+              <dt>&#9670; KILL</dt><dd>A marketplace of random home cooks. Homemade tried that in 2016.</dd>
+              <dt>&#9670; STEAL</dt><dd>Nonna MarIA made the grandma the brand.</dd>
+              <dt>&#9670; PIVOT</dt><dd>Office subscriptions, not one-off orders.</dd>
+              <dt>&#9670; JOKE CLAUSE</dt><dd>Brayden gets free lunch on Fridays.</dd>
+            </dl>
+            <div class="sig">
+              <div>SIGNED,<br>BRAYDEN, PARTNER</div>
+              <div id="hoof"></div>
+            </div>
+          </div>
+
+          <div class="acts">
+            <button class="nes-btn is-primary" id="shareLI">COPY ANNOUNCEMENT</button>
+            <button class="nes-btn is-warning" id="toA">PLAY STAGE 1</button>
+            <button class="nes-btn" id="toTitle2">TITLE</button>
+          </div>
+          <div class="foot">FAKE MONEY. NOT ADVICE. BRAYDEN IS A HORSE.<br>LAUNCH DATA: PRODUCT HUNT, EACH COMP LINKS BACK.</div>
+        </section>
+
+        <!-- CONTINUE -->
+        <section class="scene" id="s-cont">
+          <div class="cont-q">CONTINUE?</div>
+          <div class="cont-n" id="contN">9</div>
+          <div class="sub">PICK A POWER-UP BEFORE BRAYDEN CHECKS HIS PHONE</div>
+          <div style="display:flex;justify-content:center;margin-bottom:10px"><div class="bob" id="contSprite"></div></div>
+          <div class="lbl" style="font-size:8px;color:var(--grey);display:flex;justify-content:space-between;margin-bottom:6px"><span>FUNDING</span><span id="contTier" style="color:var(--yellow)">LEMONADE STAND</span></div>
+          <progress class="nes-progress is-error" id="contBar" value="4" max="100"></progress>
+          <div class="pu" id="pu">
+            <button class="nes-btn is-warning" data-u="steal">STEAL: TURN DRINKING WATER INTO A GAME-LIKE HABIT (LIKE WATERFUL, 225 VOTES)</button>
+            <button class="nes-btn is-primary" data-u="pivot">PIVOT: REMIND TEAMS, NOT PEOPLE. AN OFFICE WATER-COOLER LEADERBOARD</button>
+          </div>
+          <div class="result" id="result">
+            <div class="nes-container is-dark is-rounded" style="margin:12px 0"><p style="font-size:10px;line-height:1.8;margin:0"><span style="color:var(--cone)">BRAYDEN:</span> <span id="contLine"></span></p></div>
+            <div id="resTier">NEW TIER: <span style="color:#29adff">FRIENDS &amp; FAMILY</span> ($50K&ndash;500K)<br>
+            <span style="color:var(--grey);font-size:8px">KILL STILL APPLIES: DROP THE REMINDER NOTIFICATIONS. ALL 87 HAVE THEM.</span></div>
+            <div class="acts">
+              <button class="nes-btn is-warning" id="contB">PLAY STAGE 2</button>
+              <button class="nes-btn" id="contTitle">TITLE</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="stick" id="stick"><div class="base"></div><div class="rod"></div><div class="ball"></div></div>
+    <div class="coin-slot"><div class="slot"></div>1 IDEA<br>1 CREDIT</div>
+    <div>
+      <div class="hw-btns"><button class="hw-btn b" id="hwB" aria-label="B button: back">B</button><button class="hw-btn a" id="hwA" aria-label="A button: confirm">A</button></div>
+      <div class="hw-btn-l">BACK &nbsp;&nbsp; PITCH</div>
+    </div>
+  </div>
+</div>
+
+<dialog class="nes-dialog is-dark is-rounded" id="shareDlg">
+  <form method="dialog">
+    <p class="title" id="shareTitle" style="color:var(--yellow)">COPY ANNOUNCEMENT</p>
+    <div class="post" id="shareText"></div>
+    <menu class="dialog-menu" style="padding:0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="nes-btn" value="close">CLOSE</button>
+      <button class="nes-btn is-primary" id="doCopy" value="copy">COPY</button>
+    </menu>
+  </form>
+</dialog>
+
+<script>
+/* ================= DATA (verbatim from brief) ================= */
+const A = {
+  pitch:"An app that reminds you to drink water", matches:87,
+  comps:[ // display order: top-voted first
+    {n:"Waterful",d:"2021-03",v:225,t:"Turn daily hydration into a fun habit"},
+    {n:"Daily Water Reminder",d:"2025-09",v:174,t:"Hydration tracker for iOS & watchOS"},
+    {n:"Hydrate [Beta]",d:"2017-07",v:144,t:"A water intake app for iOS"},
+    {n:"Waterllama",d:"2019-12",v:117,t:"Drink water reminder & tracker. Stay hydrated & happy!"},
+    {n:"Hydrate NOW",d:"2017-09",v:80,t:"Drink water, end hangovers."}
+  ],
+  curve:[2,5,5,5,9,10,9,15,7,5,2,4,9]
+};
+const B = {
+  pitch:"Grandmothers cook office lunches, delivered as a weekly tiffin subscription", matches:5,
+  comps:[
+    {n:"Homemade",d:"2016-01",v:192,t:"Buy unique Homemade food from local cooks"},
+    {n:"Airbnb Cooking Experiences",d:"2019-11",v:158,t:"Cook and eat meals with locals who treat you like family"},
+    {n:"Nonna MarIA",d:"2023-07",v:156,t:"The first AI-powered Italian grandma"},
+    {n:"Feast",d:"2019-09",v:90,t:"Home cooking delivered straight to your door"},
+    {n:"CookApp",d:"2014-06",v:79,t:"Introducing the 'Meet & Eat': Airbnb meets homemade meals."}
+  ]
+};
+const PASS = "Hey! Loved meeting you. Super impressed with your energy. Unfortunately it's not a fit for our thesis right now (87 people got there first), but let's 100% stay in touch.\n\nSent from my Vision Pro.\n— Brayden, Partner, Dumb Money Ventures";
+const POST = "Thrilled to announce we've raised $1.8M from Dumb Money Ventures to bring grandma's cooking to the office. Humbled. Grateful. Hiring. #founderlife";
+const TIERQ = [
+  ["UNICORN","\"I SEARCHED 136,000 LAUNCHES AND FOUND NOTHING.\""],
+  ["SERIES A","\"I'M CALLING MY LPS FROM THE BATHROOM.\""],
+  ["SEED","\"OKAY OKAY OKAY.\""],
+  ["FRIENDS & FAMILY","\"MY COUSIN'S IN.\""],
+  ["LEMONADE STAND","\"HERE'S $40K AND A VEST.\""],
+  ["YOU OWE ME MONEY","\"BRO, YOU'RE PAYING FOR MY LATTE.\""]
+];
+const phLink = n => "https://www.producthunt.com/search?q=" + encodeURIComponent(n);
+
+/* ================= PIXEL ART ================= */
+const PAL = {K:"#1b1020",B:"#9a5b2c",b:"#6b3c1a",M:"#3b2214",L:"#d49a63",N:"#3b2214",O:"#f7891f",o:"#b9560d",
+  W:"#fff4e0",T:"#b8b8b0",G:"#8c9198",g:"#5f646b",S:"#e9e4d8",E:"#ffffff",P:"#111111",R:"#c0392b",D:"#6ec6ff",
+  h:"#2b2b33",c:"#57e0c8",C:"#f3eee2",k:"#6b3c1a",Q:"#c69c6d",Y:"#ffec27",y:"#c98a00",A:"#e8e8e8"};
+// 24 x 31, front-facing horse, cone duct-taped on, grey DMV vest, white earbuds
+const BASE = [
+"...........KK...........",
+"..........KOOK..........",
+"..........KOoK..........",
+".........KOOOoK.........",
+".........KWWWWK.........",
+"...KK...KOOOOOoK...KK...",
+"..KBbK..KWWWWWWK..KbBK..",
+"..KBbBK.KOOOOOOOoKBbBK..",
+"...KBBMTTTTTTTTTTMBBK...",
+"....KBBMTTTTTTTTMBBK....",
+"....KBBBEEBBBBEEBBBK....",
+"....KBBBEPBBBBPEBBBK....",
+"...WKBBBBBBWWBBBBBBKW...",
+".....KBBBBBWWBBBBBK.....",
+".....KBBBBBWWBBBBBK.....",
+".....KBBBBBBBBBBBBK.....",
+"....KLLLLLLLLLLLLLLK....",
+"....KLNNLLLLLLLLNNLK....",
+"....KLLLLLLLLLLLLLLK....",
+".....KLLMMMMMMMMLLK.....",
+"......KKLLLLLLLLKK......",
+"........KKKKKKKK........",
+"........KBBBBBBK........",
+"....KKKKSBBBBBBSKKKK....",
+"..KGGGGGKSBBBBSKGGGGGK..",
+".KGGGGGGGKSSSSKGGGGGGGK.",
+".KGGGgGGGGKSSKGGGGGGGGK.",
+".KGGWWGGGGKSSKGGGGGGGGK.",
+".KGGGGGGGGGKKGGGGGGGGGK.",
+".KGGGGGGGGGgGGGGGGGGGGK.",
+".KKKKKKKKKKKKKKKKKKKKKK."
+];
+const FRAMES = {
+  idle:{},
+  hyped:{10:"....KBBEEEBBBBEEEBBK....",11:"....KBBEPEBBBBEPEBBK....",17:"....KNNNLLLLLLLLNNNK....",19:".....KLKRRRRRRRRKLK....."},
+  bored:{10:"....KBBBKKBBBBKKBBBK....",11:"....KBBBPEBBBBPEBBBK....",19:".....KLLLMMMMMMLLLK.....",
+    25:".KGGGGGGGKSSSSKGGKhhhhK.",26:".KGGGGGGGGKSSKGGGKhcchK.",27:".KGGWWGGGGKSSKGGGKhcchK.",28:".KGGGGGGGGGKKGGGGKBBBBK."},
+  horrified:{10:"....KBBEPEBBBBEPEBBK.D..",11:"....KBBEEEBBBBEEEBBK.D..",18:"....KLLLLLKKKKLLLLLK....",19:".....KLLLLKRRKLLLLK....."},
+  scheming:{10:"....KBBKKBBBBBBKKBBK....",11:"....KBBBPEBBBBEPBBBK....",19:".....KLLLLLLLMMMMLK.....",
+    25:".KGGGGGGKBBKKBBKGGGGGGK.",26:".KGGGGGGGKBBBBKGGGGGGGK.",27:".KGGWWGGGGKbbKGGGGGGGGK."}
+};
+const LATTE = ["KkkK","KCCK","KQQK","KCCK","KKKK"];
+function braydenRows(mood){
+  let r = BASE.slice();
+  const f = FRAMES[mood]||{};
+  for (const k in f) r[k] = f[k];
+  if (mood==="horrified"){ // cone knocked askew
+    r = r.map((row,i)=> i<=2 ? ".."+row.slice(0,22) : (i<=4 ? "."+row.slice(0,23) : row));
+  }
+  r = r.map(row=>"...."+row.padEnd(24,".").slice(0,24)+"....");
+  if (mood==="idle"||mood==="hyped"){ // oat-milk latte in the left hoof
+    LATTE.forEach((l,i)=>{ const y=24+i; r[y]=l+r[y].slice(4); });
+  }
+  return r;
+}
+function gridSVG(rows, px, cls){
+  const h=rows.length, w=rows[0].length; let s="";
+  rows.forEach((row,y)=>{ for(let x=0;x<row.length;x++){ const c=PAL[row[x]]; if(c) s+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${c}"/>`; }});
+  return `<svg class="px ${cls||""}" viewBox="0 0 ${w} ${h}" width="${px}" height="${Math.round(px*h/w)}" aria-hidden="true">${s}</svg>`;
+}
+function setBrayden(el, mood, px){ el.innerHTML = gridSVG(braydenRows(mood), px); el.dataset.mood = mood; }
+
+// space-invader style enemy, seeded from the launch name
+function invader(name, color){
+  let h=0; for (const ch of name) h=(h*31+ch.charCodeAt(0))>>>0;
+  const rows=[];
+  for(let y=0;y<7;y++){ let half="";
+    for(let x=0;x<4;x++){ h=(h*1103515245+12345)>>>0; half += ((h>>16)&1) ? "X" : "."; }
+    if(y===2) half = half.slice(0,2)+"E"+half[3];
+    rows.push(half + half.split("").reverse().join(""));
+  }
+  rows[0]="."+rows[0].slice(1,7)+"."; rows[1]=rows[1].slice(0,3)+"XX"+rows[1].slice(5);
+  const map={X:color,E:"#000"}; let s="";
+  rows.forEach((row,y)=>{for(let x=0;x<8;x++){const c=map[row[x]]; if(c) s+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${c}"/>`;}});
+  return `<svg class="px" viewBox="0 0 8 7" width="40" height="35" aria-hidden="true">${s}</svg>`;
+}
+const VEST=["..KK..KK..",".KGGKKGGK.","KGGGKKGGGK","KGWWKKGGGK","KGGGKKGGGK","KGGGKAGGGK","KGGGKKGGGK","KGGGKAGGGK","KgggKKgggK","KKKK..KKKK"];
+const HOOF=["..KKKK..",".KMMMMK.","KMMMMMMK","KMMKKMMK","KMK..KMK",".K....K."];
+const COIN=["..KKKK..",".KYYYYK.","KYYyyYYK","KYyYYyYK","KYyYYyYK","KYYyyYYK",".KYYYYK.","..KKKK.."];
+const ICONS={
+  kill:["K.....K.",".K...K..","..K.K...","...K....","..K.K...",".K...K..","K.....K."].map(r=>r.replace(/K/g,"R")),
+  steal:COIN,
+  pivot:["...KK...","..KKKK..",".K.KK.K.","...KK...","...KK...","KK.KK...","KKKK....","KK......"].map(r=>r.replace(/K/g,"D")),
+  joke:["..OOOO..",".OKOOKO.","OOOOOOOO","OKOOOOKO","OOKKKKOO",".OOOOOO.","..OOOO.."]
+};
+
+/* ================= SOUND ================= */
+let muted=true, actx=null;
+function beep(f=440,d=.06,type="square",v=.04){
+  if(muted) return;
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime;
+    o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+d+.02);
+  }catch(e){}
+}
+const jingle = notes => notes.forEach((n,i)=>setTimeout(()=>beep(n,.09),i*95));
+const $ = s => document.querySelector(s);
+$("#mute").onclick = e => { muted=!muted; e.currentTarget.textContent = muted?"SOUND: OFF":"SOUND: ON";
+  e.currentTarget.classList.toggle("on",!muted); e.currentTarget.setAttribute("aria-pressed",String(!muted)); beep(660,.08); };
+document.addEventListener("click", e => { if(e.target.closest("button,.menu li")) beep(520,.04); });
+
+/* ================= FLOW CONTROL ================= */
+let RUN=0, skip=false, current="title";
+const wait = (ms,tok) => new Promise((res,rej)=>setTimeout(()=> tok===RUN ? res() : rej("cancel"), ms));
+function show(id){
+  RUN++; current=id; clearInterval(contTimer); $("#coins").innerHTML="";
+  document.querySelectorAll(".scene").forEach(s=>s.classList.toggle("on", s.id==="s-"+id));
+  $("#scroller").scrollTop=0; window.scrollTo(0,0);
+  if(id==="pitch") setBrayden($("#pitchSprite"), selP==="A"?"bored":"scheming", 150);
+}
+async function type(el, text, tok, speed=26){
+  el.textContent=""; skip=false;
+  for(let i=0;i<text.length;i++){
+    if(tok!==RUN) throw "cancel";
+    if(skip){ el.textContent=text; break; }
+    el.textContent += text[i];
+    if(i%3===0 && text[i]!==" ") beep(900,.015,"square",.02);
+    await new Promise(r=>setTimeout(r,speed));
+  }
+}
+$("#dlgBox").onclick = ()=> skip=true;
+function shake(){ const s=$("#screen"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); }
+function tierOf(p){ return p>=75?"SERIES A":p>=45?"SEED":p>=15?"FRIENDS & FAMILY":"LEMONADE STAND"; }
+function setBar(bar, lbl, p){
+  bar.value=p; bar.className="nes-progress "+(p>=45?"is-success":p>=15?"is-warning":"is-error");
+  if(lbl) lbl.textContent=tierOf(p);
+}
+async function drain(bar,lbl,from,to,tok,ms=500){
+  const steps=10;
+  for(let i=1;i<=steps;i++){ await wait(ms/steps,tok); setBar(bar,lbl, from+(to-from)*i/steps); }
+}
+async function countTo(el, target, ms, tok){
+  const t0=performance.now();
+  return new Promise((res,rej)=>{
+    const f=now=>{ if(tok!==RUN) return rej("cancel");
+      const k=Math.min(1,(now-t0)/ms); el.textContent=Math.round(target*k).toLocaleString("en-US").padStart(7,"0");
+      k<1 ? requestAnimationFrame(f) : res(); };
+    requestAnimationFrame(f);
+  });
+}
+
+/* ================= TITLE ================= */
+setBrayden($("#titleSprite"), "scheming", 140);
+let qi=0;
+const qTick=()=>{ $("#scoreQuote").textContent = TIERQ[qi][0]+": "+TIERQ[qi][1]; qi=(qi+1)%TIERQ.length; };
+qTick(); setInterval(qTick, 2200);
+$("#insert").onclick = ()=>{ jingle([523,659,784,1047]); show("pitch"); };
+
+/* ================= PITCH SELECT ================= */
+let selP="A";
+const items=[...document.querySelectorAll("#menu li")];
+function sel(p){ selP=p; items.forEach(li=>li.classList.toggle("sel",li.dataset.p===p));
+  setBrayden($("#pitchSprite"), p==="A"?"bored":"scheming", 150);
+  $("#pitchBalloon").textContent = p==="A" ? "HYDRATION? *SCROLLS PHONE* GO ON." : "GRANDMAS? KEEP TALKING, BRO.";
+  $("#own").value=""; }
+items.forEach(li=>{ li.onclick=()=>{ if(selP===li.dataset.p) startFight(selP); else sel(li.dataset.p); }; li.onmouseenter=()=>sel(li.dataset.p); });
+$("#go").onclick=()=>{
+  const v=$("#own").value.trim();
+  if(v){ setBrayden($("#pitchSprite"),"horrified",150);
+    $("#pitchBalloon").textContent="BRO. THIS CABINET ONLY HAS TWO CARTRIDGES TODAY. PICK ONE FROM THE MENU."; return; }
+  startFight(selP);
+};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT" && e.key!=="Enter") return;
+  if(current==="pitch" && (e.key==="ArrowDown"||e.key==="ArrowUp")){ e.preventDefault(); sel(selP==="A"?"B":"A"); stickNudge(e.key==="ArrowUp"?"l":"r"); }
+  if(e.key==="Enter") pressA();
+  if(e.key==="Escape") pressB();
+});
+function stickNudge(d){ const s=$("#stick"); s.classList.add(d); setTimeout(()=>s.classList.remove(d),150); }
+function pressA(){
+  if(current==="title") $("#insert").click();
+  else if(current==="pitch") $("#go").click();
+  else if(current==="fight") skip=true;
+}
+function pressB(){
+  if(current==="pitch") show("title");
+  else if(current!=="title" && current!=="fight") show("pitch");
+}
+$("#hwA").onclick=pressA; $("#hwB").onclick=pressB;
+
+/* ================= THE FIGHT ================= */
+const FEED = ["WATERFUL","HYDRATE NOW","MENU BAR APPS","WATERLLAMA","AI AGENT x2,060","NONNA MARIA","FEAST","VIBE CODING x166","HOMEMADE","DAILY WATER REMINDER","COOKAPP","NFT x1","HYDRATE [BETA]","OPEN SOURCE","AIRBNB COOKING EXPERIENCES","METAVERSE x1"];
+const SCRIPT = {
+  A:{start:85, order:[
+      {i:2, move:"IOS INTAKE LOG", eff:"IT'S EFFECTIVE."},
+      {i:4, move:"END HANGOVERS", eff:"YOUR LIVER FEELS THAT."},
+      {i:3, move:"LLAMA", eff:"IT'S VERY EFFECTIVE.", line:"Waterllama already has a LLAMA, bro. You're not even the first animal.", mood:"hyped"},
+      {i:0, move:"FUN HABIT", eff:"IT'S SUPER EFFECTIVE!", line:"Peak hydration was 2021. 15 launches. You're late to the water cooler.", mood:"scheming", big:true},
+      {i:1, move:"WATCHOS SYNC", eff:"IT HITS YOU FROM THE WRIST."}
+    ]},
+  B:{start:82, order:[
+      {i:4, move:"MEET & EAT", eff:"IT'S NOT VERY EFFECTIVE..."},
+      {i:0, move:"RANDOM HOME COOKS", eff:"IT'S NOT VERY EFFECTIVE...", line:"Homemade tried random home cooks in 2016. You've got GRANDMAS. That's a brand.", mood:"hyped"},
+      {i:3, move:"DOOR DELIVERY", eff:"IT'S NOT VERY EFFECTIVE..."},
+      {i:1, move:"TREAT YOU LIKE FAMILY", eff:"IT MISSED. NO OFFICES."},
+      {i:2, move:"AI GRANDMA", eff:"BRAYDEN IS... INTRIGUED.", mood:"scheming"}
+    ]}
+};
+async function startFight(p){
+  show("fight"); const tok=RUN, D = p==="A"?A:B, S=SCRIPT[p];
+  const dlg=$("#dlg"), boss=$("#bossSprite"), bar=$("#fund"), lbl=$("#tierLbl"), en=$("#enemies");
+  en.innerHTML=""; $("#matchN").textContent="--"; $("#scanN").textContent="0000000"; setBar(bar,lbl,S.start);
+  const say = async (txt, mood, hold=900, who="BRAYDEN") => { if(mood) setBrayden(boss,mood,210);
+    dlg.innerHTML=`<span class="who">${who}:</span> <span></span>`; await type(dlg.lastChild, txt, tok); await wait(hold,tok); };
+  const sys = async (txt, hold=700) => { dlg.innerHTML="<span></span>"; await type(dlg.firstChild, txt, tok, 22); await wait(hold,tok); };
+  try{
+    setBrayden(boss,"idle",210);
+    await say(`"${D.pitch}." HOLD ON. DOING DUE DILIGENCE.`, "idle", 300);
+    // scan
+    let fi=0; const feed=$("#feed");
+    const fint=setInterval(()=>{ feed.textContent = "SCANNING > " + FEED[fi++%FEED.length] + " > " + FEED[(fi*7)%FEED.length] + " > " + FEED[(fi*3)%FEED.length]; }, 90);
+    const scan = countTo($("#scanN"), 136444, 2600, tok);
+    await wait(1100,tok);
+    await say("WAIT. IS IT AI?", "horrified", 500);
+    await say(p==="A" ? "...NO." : "NO. IT'S GRANDMAS.", null, 400, "YOU");
+    setBrayden(boss, p==="A"?"bored":"hyped", 210);
+    await scan; clearInterval(fint); feed.textContent="SCAN COMPLETE. 136,444 LAUNCHES. 2013-2026.";
+    $("#matchN").textContent = p==="A" ? "87" : "5";
+    beep(220,.2,"sawtooth");
+    await sys(p==="A" ? "87 MATCHING LAUNCHES FOUND." : "5 CLOSE LOOKALIKES FOUND.");
+    await sys("BRAYDEN SUMMONS THE COMPS!", 500);
+    let fund=S.start;
+    const total = S.order.reduce((a,o)=>a+D.comps[o.i].v,0);
+    for(const o of S.order){
+      const c=D.comps[o.i], yr=c.d.slice(0,4);
+      const card=document.createElement("div");
+      card.className="enemy"+(p==="B"&&o.i!==2?" weak":"");
+      card.innerHTML = invader(c.n, p==="A" ? "#29adff" : "#ff77a8") + `<div class="nm">${c.n.toUpperCase()}</div><div class="meta">${yr} &middot; ${c.v} VOTES</div>`;
+      en.appendChild(card); jingle([330,262]);
+      await sys(`${c.n.toUpperCase()} APPEARS! (${yr} · ${c.v} VOTES)`, 350);
+      await sys(`${c.n.toUpperCase()} USES ${o.move}! ${o.eff}`, 250);
+      card.classList.add("hit");
+      if(p==="A"){ shake(); beep(110,.18,"sawtooth",.05); const to=Math.max(4, fund - 81*c.v/total); await drain(bar,lbl,fund,to,tok); fund=to; }
+      else { beep(300,.08); const to=fund-5; await drain(bar,lbl,fund,to,tok,300); fund=to; }
+      if(o.line) await say(o.line, o.mood, 900);
+    }
+    if(p==="A"){
+      await say("Bro. 87 people built this. That's not a market, that's a group chat.", "bored", 1100);
+      setBar(bar,lbl,4); await sys("YOUR FUNDING FAINTED.", 600);
+      jingle([392,330,262,196]); show("overA"); buildA();
+    } else {
+      await say("Only FIVE? And one's an AI grandma? Okay okay OKAY.", "hyped", 700);
+      await drain(bar,lbl,fund,58,tok,500);
+      await sys("BRAYDEN IS DEFEATED BY VIBES!", 500);
+      jingle([523,659,784,1047,1319]); show("clearB"); buildB();
+    }
+  }catch(e){ /* scene changed, flow cancelled */ }
+}
+
+/* ================= VERDICTS ================= */
+function foes(ul, comps, color){
+  ul.innerHTML = comps.map(c=>`<li>${invader(c.n,color)}<div><a href="${phLink(c.n)}" target="_blank" rel="noopener">${c.n}</a> <span style="color:var(--grey)">${c.d}</span><span class="tl">"${c.t}"</span></div><span class="v">${c.v} VOTES</span></li>`).join("");
+  ul.querySelectorAll("svg").forEach(s=>{s.setAttribute("width","32");s.setAttribute("height","28");});
+}
+const UPS_A = [
+  ["kill","KILL","Reminder notifications. All 87 already have them."],
+  ["steal","STEAL","What Waterful did (the top one, 225 votes): it turned drinking water into a game-like habit."],
+  ["pivot","PIVOT","Remind teams, not people: an office water-cooler leaderboard."],
+  ["joke","JOKE CLAUSE","Founder must stop saying \"disrupt hydration\"."]
+];
+function buildA(){
+  $("#vestSprite").innerHTML = gridSVG(VEST,72);
+  foes($("#foesA"), A.comps, "#29adff");
+  const max=Math.max(...A.curve);
+  $("#chart").innerHTML = A.curve.map((v,i)=>`<div class="c${v===max?" peak":""}"><span class="n">${v}</span><div class="bar" style="height:${Math.round(v/max*24)*4}px"></div></div>`).join("");
+  $("#yrs").innerHTML = A.curve.map((_,i)=>`<span>'${String(14+i).padStart(2,"0")}</span>`).join("");
+  $("#upsA").innerHTML = UPS_A.map(u=>`<div class="up ${u[0]}"><h4>${gridSVG(ICONS[u[0]],16,"ic")}${u[1]}</h4>${u[2]}</div>`).join("");
+}
+function buildB(){
+  foes($("#foesB"), B.comps, "#ff77a8");
+  $("#hoof").innerHTML = gridSVG(HOOF,40);
+  const box=$("#coins"); const coin=gridSVG(COIN,16);
+  for(let i=0;i<40;i++){ const d=document.createElement("div"); d.className="coin";
+    d.style.left=Math.random()*96+"%"; d.style.animationDuration=(1.6+Math.random()*1.8)+"s"; d.style.animationDelay=(Math.random()*1.4)+"s";
+    d.innerHTML=coin; box.appendChild(d); }
+  for(let i=0;i<8;i++) setTimeout(()=>beep(1320+i*40,.05),300+i*120);
+}
+$("#toB").onclick=()=>startFight("B");
+$("#toA").onclick=()=>startFight("A");
+$("#toTitle2").onclick=()=>show("title");
+
+/* ================= CONTINUE / RE-PITCH ================= */
+let contTimer=null;
+$("#toCont").onclick=()=>{
+  show("cont"); let n=9;
+  $("#contN").textContent=n; $("#result").classList.remove("on"); $("#pu").style.display=""; $("#resTier").style.display=""; $("#contLine").textContent="";
+  setBar($("#contBar"),$("#contTier"),4); setBrayden($("#contSprite"),"bored",130);
+  contTimer=setInterval(()=>{ n--; $("#contN").textContent=n; beep(n>3?440:880,.07);
+    if(n<=0){ clearInterval(contTimer); $("#contN").textContent="0"; setBrayden($("#contSprite"),"bored",130);
+      $("#pu").style.display="none"; $("#result").classList.add("on");
+      $("#contLine").textContent="TOO SLOW, BRO. MY KOMBUCHA IS HERE. (PRESS B TO PITCH AGAIN)";
+      $("#resTier").style.display="none";
+    } },1000);
+};
+$("#pu").onclick=async e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  clearInterval(contTimer); const tok=++RUN; $("#pu").style.display="none";
+  try{
+    $("#contN").textContent = b.dataset.u==="steal" ? "+HABIT" : "+TEAMS";
+    $("#contN").style.fontSize="28px";
+    for(let p=4;p<=35;p+=1){ setBar($("#contBar"),$("#contTier"),p); if(p%3===0) beep(400+p*14,.03); await wait(40,tok); }
+    $("#contTier").textContent="FRIENDS & FAMILY";
+    setBrayden($("#contSprite"),"hyped",130); $("#result").classList.add("on");
+    await type($("#contLine"), b.dataset.u==="steal" ? "A GAME?? WITH WATER?? My cousin's in." : "A LEADERBOARD. FOR THE WATER COOLER. My cousin's in.", tok);
+  }catch(err){}
+  finally{ setTimeout(()=>{$("#contN").style.fontSize="";},0); }
+};
+$("#contB").onclick=()=>startFight("B");
+$("#contTitle").onclick=()=>show("title");
+
+/* ================= SHARE ================= */
+const dlgEl=$("#shareDlg"); let shareBody="";
+function openShare(title, who, body){
+  shareBody=body; $("#shareTitle").textContent=title;
+  $("#shareText").innerHTML = `<span class="who">${who}</span>` + body.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  $("#doCopy").textContent="COPY";
+  if(dlgEl.showModal) dlgEl.showModal(); else dlgEl.setAttribute("open","");
+}
+$("#shareLI").onclick=()=>openShare("COPY ANNOUNCEMENT","FOUNDER · 1ST · JUST NOW", POST);
+$("#sharePass").onclick=()=>openShare("COPY PASS EMAIL","BRAYDEN@DMV.VC", PASS);
+$("#doCopy").onclick=async e=>{
+  e.preventDefault();
+  try{ await navigator.clipboard.writeText(shareBody); e.target.textContent="COPIED!"; }
+  catch(err){ e.target.textContent="SELECT + COPY"; }
+  jingle([784,1047]);
+};
+</script>
+</body>
+</html>

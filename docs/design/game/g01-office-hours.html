@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitch, Please · Office Hours</title>
+<!--
+  g01 "Office Hours": a visual novel mockup for Pitch, Please.
+  The VN engine here is a tiny hand-rolled async script runner (say / choose / waitTap) so the file has no build step.
+  For the real game, Monogatari (monogatari.io) or WebGAL could be the engine: both give backlog, auto, skip,
+  save/load and choice menus out of the box, and this script maps 1:1 onto their scene scripts.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+:root{
+  --ink:#2b1a10; --wood:#3a2416; --paper:#fbf3e2; --cone:#c2410c; --cone2:#ff7a1a;
+  --teal:#2f6f6a; --red:#b91c1c; --brass:#c9a24c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:#2a1a10;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 64px),
+    repeating-linear-gradient(0deg, rgba(255,220,170,.03) 0 1px, transparent 1px 7px);
+  font-family:"M PLUS Rounded 1c", system-ui, sans-serif; color:var(--ink);
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#frame{position:relative;overflow:hidden}
+#frame.framed{border-radius:6px;box-shadow:0 0 0 10px #4a2e1a,0 0 0 13px var(--brass),0 0 0 22px #3a2416,0 30px 60px rgba(0,0,0,.6)}
+#stage{position:absolute;left:0;top:0;width:375px;height:750px;transform-origin:0 0;overflow:hidden;cursor:pointer}
+#shake{position:absolute;inset:0}
+.layer{position:absolute;inset:0}
+svg{display:block}
+#scene,#desk{position:absolute;left:0;top:0;width:375px;height:750px}
+
+/* Brayden */
+#bray{position:absolute;left:47px;top:92px;width:280px;height:373px;transform-origin:50% 100%}
+#brayden{width:100%;height:100%;overflow:visible;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scaleY(1.012) translateY(-1px)}}
+.steam{animation:steam 2.4s ease-in-out infinite;opacity:.0}
+.steam.s2{animation-delay:1.2s}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.55}100%{opacity:0;transform:translateY(-10px)}}
+
+/* props */
+#props{position:absolute;inset:0;pointer-events:none}
+.pol{position:absolute;left:112px;top:300px;width:150px;padding:8px 8px 0;background:#fffdf7;border-radius:2px;
+  box-shadow:0 1px 0 #d8cfbe,0 10px 18px rgba(40,20,5,.35)}
+.pol .ph{height:118px;border-radius:1px;position:relative;overflow:hidden;display:grid;place-items:center}
+.pol .ph svg{width:74px;height:74px}
+.pol .ph .lt{position:absolute;right:6px;bottom:0;font:900 44px/1 Fraunces,serif;color:rgba(255,255,255,.5)}
+.pol .topv{position:absolute;left:6px;top:6px;background:var(--cone);color:#fff;font:800 10px "M PLUS Rounded 1c";padding:2px 6px;border-radius:3px;letter-spacing:.06em}
+.pol .pn{font:700 22px/1.05 Caveat,cursive;padding:6px 2px 0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pol .pm{font:600 16px/1 Caveat,cursive;color:#7a5a40;padding:2px 2px 10px}
+.tapebit{position:absolute;top:-8px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(220,214,196,.85);transform:rotate(-4deg)}
+
+.sticky{position:absolute;left:82px;top:250px;width:212px;height:200px;background:#f6d86a;padding:12px 12px 8px;
+  box-shadow:0 12px 18px rgba(40,20,5,.35);border-bottom-right-radius:26px 8px}
+.sticky h4{font:700 21px/1 Caveat,cursive;color:#3a2416}
+.sticky small{font:600 15px Caveat,cursive;color:#6b4a1c}
+
+/* dim + verdict */
+#dim{position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse 190px 240px at 50% 50%, rgba(20,10,4,0) 0, rgba(20,10,4,.25) 55%, rgba(14,7,3,.86) 100%)}
+#verdict{position:absolute;inset:0;pointer-events:none}
+#cheque{position:absolute;left:14px;top:330px;width:347px;height:168px;background:#eef3e6;border:2px solid #4c6b4f;border-radius:6px;
+  padding:10px 12px;box-shadow:0 18px 30px rgba(0,0,0,.45);opacity:0;
+  background-image:repeating-linear-gradient(135deg, rgba(76,107,79,.07) 0 2px, transparent 2px 9px)}
+#cheque .ch-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #4c6b4f;padding-bottom:4px}
+#cheque .bank{font:900 15px Fraunces,serif;color:#2f4a33;letter-spacing:.02em}
+#cheque .no{font:700 10px "M PLUS Rounded 1c";color:#4c6b4f}
+#cheque .row{display:flex;align-items:center;gap:8px;margin-top:8px}
+#cheque .lbl{font:700 9px "M PLUS Rounded 1c";color:#4c6b4f;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+#cheque .hand{font:700 20px/1 Caveat,cursive;color:#1c2b4f;border-bottom:1px solid #4c6b4f;flex:1;padding:0 2px}
+#cheque .amt{font:800 19px "M PLUS Rounded 1c";color:#1c2b4f;background:#fff;border:2px solid #4c6b4f;padding:2px 8px;border-radius:4px;min-width:118px;text-align:right}
+#cheque .words{font:700 17px/1.05 Caveat,cursive;color:#1c2b4f;margin-top:6px;border-bottom:1px solid #4c6b4f;padding-bottom:2px}
+#cheque .sigbox{position:relative;width:150px;height:36px;border-bottom:1px solid #4c6b4f}
+#cheque .sigbox svg{position:absolute;left:0;top:0}
+#pen{position:absolute;left:0;top:0;width:30px;height:30px;opacity:0}
+.stamp{position:absolute;right:8px;top:30px;font:900 20px/1 Fraunces,serif;color:var(--red);border:3px solid var(--red);padding:5px 9px;
+  border-radius:6px;letter-spacing:.04em;opacity:0;mix-blend-mode:multiply;background:rgba(255,255,255,.08)}
+#vest{position:absolute;left:210px;top:270px;width:120px;height:120px;opacity:0}
+
+/* scan receipt */
+#scan{position:absolute;left:70px;top:96px;width:236px;display:none;z-index:1}
+#scan .printer{height:30px;background:#2e2b28;border-radius:10px 10px 4px 4px;border:3px solid #1a1816;position:relative}
+#scan .printer:after{content:"";position:absolute;left:18px;right:18px;bottom:6px;height:4px;background:#0c0b0a;border-radius:2px}
+#scan .printer i{position:absolute;right:10px;top:7px;width:8px;height:8px;border-radius:50%;background:#e9a23b}
+#scan .tape{margin:0 12px;background:#fbfaf5;padding:10px 10px 12px;font:600 11px/1.45 "M PLUS Rounded 1c";color:#3b3631;position:relative;
+  box-shadow:0 10px 16px rgba(0,0,0,.25);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat, radial-gradient(circle 5px at 6px 100%, transparent 98%, #000) bottom/12px 8px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat, radial-gradient(circle 5px at 6px 100%, transparent 98%, #000) bottom/12px 8px repeat-x}
+#scan .hd{text-align:center;border-bottom:1px dashed #9a948b;padding-bottom:6px;margin-bottom:6px}
+#scan .hd b{display:block;font:900 14px Fraunces,serif;color:#2b1a10}
+#scan .cnt{font:800 26px "M PLUS Rounded 1c";text-align:center;color:#2b1a10;letter-spacing:.02em}
+#scan .of{text-align:center;font-size:10px;margin-bottom:6px}
+#scan .lines{height:150px;overflow:hidden;border-top:1px dashed #9a948b;padding-top:4px}
+#scan .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scan .ln.hit{color:var(--cone);font-weight:800}
+#scan .ln.miss{color:#8a847b}
+#scan .res{position:relative;height:46px;margin-top:6px}
+#scan .stamp{position:static;display:inline-block;margin:6px auto 0;transform:rotate(-6deg)}
+#scan .res{text-align:center}
+
+/* dialogue box */
+#box{position:absolute;left:10px;right:10px;bottom:12px;height:172px;background:var(--paper);border:3px solid var(--wood);border-radius:14px;
+  box-shadow:0 5px 0 var(--wood),inset 0 0 0 4px #f3e4c6;padding:26px 18px 14px;opacity:0;z-index:5;
+  background-image:repeating-linear-gradient(0deg, transparent 0 25px, rgba(194,65,12,.06) 25px 26px)}
+#who{position:absolute;left:14px;top:-19px;background:var(--cone);color:#fff8ec;border:3px solid var(--wood);border-radius:8px;
+  font:800 14px Fraunces,serif;letter-spacing:.06em;padding:4px 12px 5px;box-shadow:0 3px 0 var(--wood)}
+#who small{font:600 12px Fraunces,serif;letter-spacing:.02em;opacity:.9}
+#who.you{background:var(--teal)}
+#line{font-weight:700;font-size:17.5px;line-height:1.48;min-height:104px}
+#next{position:absolute;right:16px;bottom:10px;color:var(--cone);font-size:16px;opacity:0}
+#next.on{opacity:1;animation:bob .7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#ctl{position:absolute;right:10px;top:-17px;display:flex;gap:6px}
+.vn{font:800 11px "M PLUS Rounded 1c";letter-spacing:.08em;background:#fff8ec;color:var(--wood);border:2.5px solid var(--wood);border-radius:999px;
+  height:30px;min-width:50px;padding:0 10px;box-shadow:0 3px 0 var(--wood);cursor:pointer;transition:transform .08s}
+.vn:hover{background:#fff}
+.vn:active{transform:translateY(3px);box-shadow:0 0 0 var(--wood)}
+.vn.on{background:var(--teal);color:#fff}
+
+/* HUD */
+#hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;z-index:7;pointer-events:none}
+#hud>*{pointer-events:auto}
+#round{font:800 11.5px "M PLUS Rounded 1c";letter-spacing:.1em;background:var(--wood);color:#fbe9c8;padding:7px 12px;border-radius:8px;
+  box-shadow:0 3px 0 #1c110a;opacity:0}
+#round b{color:#ffb05e}
+.hudr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#snd{width:40px;height:36px;display:grid;place-items:center;padding:0}
+#snd svg{width:20px;height:20px}
+#skipv{display:none}
+
+/* choices */
+#choices{position:absolute;left:0;right:0;top:120px;bottom:200px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:6;padding:0 22px}
+.cprompt{font:800 12px "M PLUS Rounded 1c";letter-spacing:.12em;text-transform:uppercase;background:var(--wood);color:#fbe9c8;padding:6px 12px;border-radius:6px}
+.choice{width:100%;max-width:330px;min-height:56px;text-align:left;font:700 16px/1.3 "M PLUS Rounded 1c";color:var(--ink);background:var(--paper);
+  border:3px solid var(--wood);border-radius:12px;padding:12px 16px 12px 34px;box-shadow:0 5px 0 var(--wood);cursor:pointer;position:relative;transition:transform .08s, background .15s}
+.choice:before{content:"";position:absolute;left:13px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--cone);transition:transform .15s}
+.choice:hover{background:#fff;transform:translateY(-2px)}
+.choice:hover:before{transform:translateX(3px)}
+.choice:active{transform:translateY(4px);box-shadow:0 1px 0 var(--wood)}
+.choice.power{padding-left:16px;font-size:14.5px}
+.choice.power:before{display:none}
+.tag{display:inline-block;font:800 11px "M PLUS Rounded 1c";letter-spacing:.12em;color:#fff;padding:3px 8px;border-radius:5px;margin-bottom:5px;margin-right:6px}
+.tag.kill{background:var(--red)} .tag.steal{background:var(--teal)} .tag.pivot{background:var(--cone)}
+.choice .ct{display:block}
+.choice.power .ct{display:inline}
+.chip{position:absolute;z-index:8;font:800 14px "M PLUS Rounded 1c";color:#fff;padding:8px 14px;border-radius:10px;border:3px solid var(--wood);pointer-events:none}
+
+/* toast */
+#toast{position:absolute;left:24px;right:24px;top:10px;z-index:9;background:#2f2418;color:#fbe9c8;border:3px solid var(--brass);border-radius:12px;
+  padding:9px 12px;display:flex;gap:10px;align-items:center;transform:translateY(-120px);box-shadow:0 6px 0 #1c110a}
+#toast svg{width:34px;height:34px;flex:none}
+#toast .k{font:800 10px "M PLUS Rounded 1c";letter-spacing:.14em;color:var(--brass)}
+#toast .tname{font:800 16px Fraunces,serif}
+
+/* backlog */
+#log{position:absolute;inset:0;z-index:12;background:rgba(20,10,4,.72);display:none;padding:56px 16px 20px}
+#log .sheet{background:var(--paper);border:3px solid var(--wood);border-radius:12px;height:100%;display:flex;flex-direction:column;box-shadow:0 6px 0 var(--wood)}
+#log h3{font:900 20px Fraunces,serif;padding:14px 16px 8px;border-bottom:2px dashed #d9c39b;display:flex;justify-content:space-between;align-items:center}
+#log .list{overflow:auto;padding:10px 16px;flex:1}
+#log .e{padding:8px 0;border-bottom:1px solid #eadbbd;font-weight:700;font-size:14.5px;line-height:1.4}
+#log .e b{display:block;font:800 11px "M PLUS Rounded 1c";letter-spacing:.1em;color:var(--cone)}
+#log .e.y b{color:var(--teal)}
+
+/* title door */
+#title{position:absolute;inset:0;z-index:20;perspective:1200px}
+#door{position:absolute;inset:0;transform-origin:0 50%;background:#6e4024;
+  background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 22px, rgba(255,210,160,.05) 22px 24px, transparent 24px 47px);
+  border-left:10px solid #4a2a16;border-right:10px solid #4a2a16;display:flex;flex-direction:column;align-items:center;padding-top:60px}
+.panel{position:absolute;left:34px;right:34px;border:4px solid rgba(40,20,8,.35);box-shadow:inset 0 0 0 4px rgba(255,210,160,.08);border-radius:4px}
+.plaque{position:relative;width:290px;background:linear-gradient(#e2c06c,#b98f37);border:3px solid #6b4a1c;border-radius:8px;padding:16px 14px 14px;text-align:center;
+  box-shadow:0 6px 0 #4a2e10, inset 0 2px 0 rgba(255,255,255,.4)}
+.plaque .s{font:800 11px "M PLUS Rounded 1c";letter-spacing:.22em;color:#4a2e10}
+.plaque h1{font:900 48px/0.95 Fraunces,serif;color:#2b1a08;margin:8px 0 6px;letter-spacing:-.01em}
+.plaque .o{font:600 16px Fraunces,serif;color:#3b250c;font-style:italic}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;background:#8a6a2a;box-shadow:inset 0 1px 0 #f0d690}
+.note{position:relative;margin-top:26px;width:220px;background:#f6d86a;padding:12px 14px;transform:rotate(-3deg);box-shadow:0 8px 12px rgba(0,0,0,.35);
+  font:700 21px/1.12 Caveat,cursive;color:#3a2416}
+.note:before{content:"";position:absolute;top:-9px;left:80px;width:56px;height:18px;background:rgba(235,230,215,.8);transform:rotate(3deg)}
+.knob{position:absolute;right:26px;top:430px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6dc8a,#a57b25 70%);box-shadow:0 4px 6px rgba(0,0,0,.5)}
+.big{font:900 22px Fraunces,serif;letter-spacing:.06em;color:#fff8ec;background:var(--cone);border:3px solid var(--wood);border-radius:14px;
+  padding:14px 30px;box-shadow:0 6px 0 var(--wood);cursor:pointer;transition:transform .08s}
+.big:hover{transform:translateY(-2px);background:#d4500f}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--wood)}
+#knock{margin-top:34px}
+.doorsnd{margin-top:16px;font:700 13px "M PLUS Rounded 1c";color:#f3dcb8;background:none;border:2px solid rgba(243,220,184,.5);border-radius:999px;padding:8px 14px;cursor:pointer}
+.doorsnd:hover{border-color:#f3dcb8}
+
+/* final */
+#final{position:absolute;inset:0;z-index:10;display:none;overflow:auto;padding:58px 16px 20px;background:rgba(20,10,4,.55)}
+.result{font:800 12px "M PLUS Rounded 1c";letter-spacing:.08em;color:#fbe9c8;text-align:center;margin-bottom:10px}
+.result b{display:block;font:900 26px Fraunces,serif;letter-spacing:0;color:#fff3dc}
+.card{background:#fffdf8;border:3px solid var(--wood);border-radius:10px;padding:14px 16px;box-shadow:0 6px 0 var(--wood);transform:rotate(-1deg)}
+.card .lab{font:800 10px "M PLUS Rounded 1c";letter-spacing:.14em;color:var(--cone);margin-bottom:8px}
+.mailhead{font-size:12.5px;line-height:1.55;border-bottom:1px dashed #cdb48a;padding-bottom:8px;margin-bottom:10px;font-weight:500}
+.card p{font-weight:700;font-size:14.5px;line-height:1.5;margin-bottom:8px}
+.post .ph{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.post .av{width:42px;height:42px;border-radius:50%;background:var(--teal);display:grid;place-items:center;border:2px solid var(--wood)}
+.post .nm{font:800 14px "M PLUS Rounded 1c"} .post .nm small{display:block;font-weight:500;font-size:11.5px;color:#7a6a58}
+.post .rx{font-size:12px;color:#7a6a58;border-top:1px solid #eadbbd;padding-top:8px;font-weight:600}
+.comps{margin-top:12px;font-size:12px;color:#fbe9c8;text-align:center;line-height:1.7}
+.comps a{color:#ffd08a;font-weight:700}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:16px;align-items:stretch}
+.btns .big{font-size:18px;padding:13px 18px}
+.btn2{font:800 15px "M PLUS Rounded 1c";background:var(--paper);color:var(--wood);border:3px solid var(--wood);border-radius:12px;padding:12px;box-shadow:0 5px 0 var(--wood);cursor:pointer;transition:transform .08s}
+.btn2:hover{background:#fff;transform:translateY(-2px)}
+.btn2:active{transform:translateY(4px);box-shadow:0 1px 0 var(--wood)}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.foot{text-align:center;color:#d9c3a0;font-size:11.5px;margin-top:16px;line-height:1.6;font-weight:600}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame"><div id="stage">
+<div id="shake">
+
+  <!-- ============ SCENE: Brayden's office, golden hour ============ -->
+  <svg id="scene" viewBox="0 0 375 750" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ee9a55"/><stop offset=".45" stop-color="#f6bd78"/>
+        <stop offset=".8" stop-color="#fbd9a4"/><stop offset="1" stop-color="#fde6bd"/>
+      </linearGradient>
+      <radialGradient id="sunhalo" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#fff4d2" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe2a3" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#ffd38a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#c99c6b"/><stop offset="1" stop-color="#dcb383"/>
+      </linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a3714a"/><stop offset="1" stop-color="#7c5232"/>
+      </linearGradient>
+      <clipPath id="win"><rect x="96" y="46" width="290" height="396"/></clipPath>
+      <radialGradient id="ringglow" cx=".5" cy=".5" r=".5">
+        <stop offset=".55" stop-color="#fff6dc" stop-opacity="0"/><stop offset=".7" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="bean" cx=".35" cy=".3" r=".8">
+        <stop offset="0" stop-color="#4f9a92"/><stop offset=".6" stop-color="#2f6f6a"/><stop offset="1" stop-color="#1d4a46"/>
+      </radialGradient>
+    </defs>
+    <rect width="375" height="750" fill="url(#wall)"/>
+    <!-- window -->
+    <g clip-path="url(#win)">
+      <rect x="96" y="46" width="290" height="396" fill="url(#sky)"/>
+      <circle cx="292" cy="352" r="120" fill="url(#sunhalo)"/>
+      <circle cx="292" cy="352" r="40" fill="#fff0c4"/>
+      <g fill="#fbd3a0" opacity=".75">
+        <ellipse cx="170" cy="150" rx="46" ry="7"/><ellipse cx="200" cy="160" rx="30" ry="5"/>
+        <ellipse cx="320" cy="210" rx="40" ry="6"/><ellipse cx="140" cy="250" rx="26" ry="4"/>
+      </g>
+      <g id="skyFar"></g>
+      <g id="skyNear"></g>
+    </g>
+    <!-- window frame -->
+    <g fill="#3a2a22">
+      <rect x="88" y="0" width="12" height="446"/>
+      <rect x="236" y="46" width="6" height="396"/>
+      <rect x="96" y="232" width="290" height="5"/>
+      <rect x="88" y="438" width="300" height="8"/>
+      <rect x="88" y="0" width="300" height="48"/>
+    </g>
+    <!-- painted sign -->
+    <g transform="rotate(-1.5 230 25)">
+      <rect x="120" y="8" width="226" height="34" rx="3" fill="#f2e2c3" stroke="#2b1a10" stroke-width="2.5"/>
+      <rect x="124" y="12" width="218" height="26" rx="2" fill="none" stroke="#c2410c" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>
+      <text x="233" y="33" text-anchor="middle" font-family="Fraunces, serif" font-weight="900" font-size="19" fill="#c2410c" letter-spacing="1.5">WE FUND VIBES</text>
+      <path d="M170 38 q1 5 0 7 M262 38 q1 4 0 6" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <!-- floor -->
+    <rect x="0" y="442" width="375" height="40" fill="url(#floor)"/>
+    <g stroke="#6b4428" stroke-width="1" opacity=".6"><path d="M0 456 H375 M0 470 H375"/></g>
+    <!-- light shafts -->
+    <g fill="#fff3d6" opacity=".14">
+      <polygon points="100,60 236,60 180,482 0,482 0,380"/>
+      <polygon points="242,60 375,60 375,482 250,482"/>
+    </g>
+    <!-- framed "unicorn" on left wall -->
+    <g transform="rotate(-2 48 180)">
+      <rect x="10" y="126" width="74" height="96" fill="#b8893f" stroke="#5c3d14" stroke-width="3"/>
+      <rect x="17" y="133" width="60" height="82" fill="#f3ead7"/>
+      <rect x="22" y="138" width="50" height="62" fill="#9cc0c4"/>
+      <path d="M22 186 Q40 180 72 190 V200 H22Z" fill="#8bab6a"/>
+      <path d="M33 200 C33 182 38 170 47 164 L50 155 L54 163 C62 166 68 175 69 185 C70 190 66 193 61 191 C56 189 52 188 49 192 L48 200Z" fill="#7a4a26" stroke="#3a2214" stroke-width="1.2"/>
+      <path d="M44 168 Q40 175 38 186" stroke="#3a2214" stroke-width="2.4" fill="none"/>
+      <polygon points="54,162 59,164 63,148" fill="#ff7a1a" stroke="#3a2214" stroke-width=".8"/>
+      <circle cx="58" cy="173" r="1.6" fill="#1a0e06"/>
+      <rect x="26" y="203" width="42" height="9" fill="#c9a24c" stroke="#6b4a1c"/>
+      <text x="47" y="210" text-anchor="middle" font-family="Fraunces, serif" font-weight="800" font-size="6" fill="#3a2416">UNICORN (ORIGINAL)</text>
+    </g>
+    <!-- beanbag -->
+    <g>
+      <ellipse cx="44" cy="470" rx="46" ry="8" fill="#000" opacity=".2"/>
+      <path d="M6 468 C0 440 14 400 42 392 C70 386 92 420 90 450 C89 466 70 474 46 474 C26 474 10 474 6 468Z" fill="url(#bean)" stroke="#173c39" stroke-width="2.5"/>
+      <path d="M28 404 C36 398 50 398 58 404" stroke="#7fc0b7" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M20 450 C34 444 54 446 70 456" stroke="#173c39" stroke-width="1.6" fill="none" opacity=".6"/>
+    </g>
+    <!-- ring light -->
+    <g>
+      <path d="M348 300 L348 470 M348 470 L330 482 M348 470 L366 482 M348 470 L348 482" stroke="#2b2522" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="348" cy="268" r="44" fill="url(#ringglow)"/>
+      <circle cx="348" cy="268" r="27" fill="none" stroke="#2b2522" stroke-width="10"/>
+      <circle cx="348" cy="268" r="27" fill="none" stroke="#fffaf0" stroke-width="6"/>
+      <rect x="342" y="256" width="12" height="22" rx="2" fill="#2b2522"/>
+    </g>
+  </svg>
+
+  <!-- ============ BRAYDEN (half-body sprite) ============ -->
+  <div id="bray">
+  <svg id="brayden" viewBox="0 -20 300 400" aria-label="Brayden, a horse with a traffic cone taped to his forehead">
+    <defs>
+      <radialGradient id="coat" cx=".38" cy=".28" r=".85">
+        <stop offset="0" stop-color="#b47b44"/><stop offset=".55" stop-color="#8b5a2b"/><stop offset="1" stop-color="#5e3517"/>
+      </radialGradient>
+      <linearGradient id="neckG" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6e4120"/><stop offset=".45" stop-color="#8b5a2b"/><stop offset="1" stop-color="#5e3517"/>
+      </linearGradient>
+      <linearGradient id="muz" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d4a176"/><stop offset="1" stop-color="#a26c45"/>
+      </linearGradient>
+      <linearGradient id="coneG" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffab5c"/><stop offset=".45" stop-color="#ff7a1a"/><stop offset="1" stop-color="#cf5304"/>
+      </linearGradient>
+      <linearGradient id="vestG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a1a8ad"/><stop offset="1" stop-color="#737a80"/>
+      </linearGradient>
+      <linearGradient id="shirtG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e6eff4"/><stop offset="1" stop-color="#b9ccd6"/>
+      </linearGradient>
+      <radialGradient id="hoof" cx=".4" cy=".35" r=".7">
+        <stop offset="0" stop-color="#5a4638"/><stop offset="1" stop-color="#2a1d15"/>
+      </radialGradient>
+      <pattern id="fleece" width="6" height="6" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r=".9" fill="#fff" opacity=".18"/><circle cx="5" cy="5" r=".8" fill="#000" opacity=".12"/>
+      </pattern>
+    </defs>
+
+    <!-- mane down the neck (behind) -->
+    <path d="M184 118 C214 146 226 214 218 300 L196 300 C202 246 198 186 178 150Z" fill="#3a2416"/>
+    <path d="M200 160 l14 10 M206 196 l14 6 M208 236 l13 2" stroke="#24150b" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- neck -->
+    <path d="M112 226 C108 260 98 288 90 302 L210 302 C202 288 192 260 188 226Z" fill="url(#neckG)" stroke="#2e1a0e" stroke-width="3"/>
+    <path d="M118 240 C140 262 160 262 182 240 L184 256 C160 276 140 276 116 256Z" fill="#000" opacity=".18"/>
+
+    <!-- torso: shirt + fleece vest -->
+    <path d="M36 382 C40 332 72 308 116 300 L184 300 C228 308 260 332 264 382Z" fill="url(#shirtG)" stroke="#2e1a0e" stroke-width="3"/>
+    <path d="M124 300 L140 322 L150 300Z M176 300 L160 322 L150 300Z" fill="#f5f9fb" stroke="#2e1a0e" stroke-width="2"/>
+    <g stroke="#2e1a0e" stroke-width="3" stroke-linejoin="round">
+      <path d="M36 382 C40 334 70 310 110 302 L134 304 L146 382Z" fill="url(#vestG)"/>
+      <path d="M264 382 C260 334 230 310 190 302 L166 304 L154 382Z" fill="url(#vestG)"/>
+      <path d="M36 382 C40 334 70 310 110 302 L134 304 L146 382Z M264 382 C260 334 230 310 190 302 L166 304 L154 382Z" fill="url(#fleece)" stroke="none"/>
+      <path d="M104 304 L112 288 L136 294 L136 308Z" fill="#8e959a"/>
+      <path d="M196 304 L188 288 L164 294 L164 308Z" fill="#8e959a"/>
+    </g>
+    <path d="M146 340 L150 382 M154 340 L150 382" stroke="#4f565b" stroke-width="1.5"/>
+    <rect x="146" y="336" width="8" height="12" rx="2" fill="#c9ced2" stroke="#2e1a0e" stroke-width="1.5"/>
+    <path d="M70 318 C60 340 54 360 52 382" stroke="#5f666b" stroke-width="2" fill="none" opacity=".7"/>
+    <path d="M230 318 C240 340 246 360 248 382" stroke="#5f666b" stroke-width="2" fill="none" opacity=".7"/>
+    <!-- DMV logo patch -->
+    <g transform="rotate(-4 206 334)">
+      <rect x="188" y="326" width="38" height="16" rx="3" fill="#3a4045" stroke="#23282c" stroke-width="1.5"/>
+      <polygon points="193,339 197,329 201,339" fill="#ff7a1a"/>
+      <text x="214" y="338.5" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-weight="800" font-size="9" fill="#e8ecef">DMV</text>
+    </g>
+
+    <!-- ===== HEAD ===== -->
+    <g id="head">
+      <!-- ears -->
+      <path d="M100 80 C88 54 86 26 92 6 C108 22 120 46 124 68Z" fill="url(#coat)" stroke="#2e1a0e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M102 68 C97 50 97 34 99 24 C108 38 114 51 116 63Z" fill="#4e2a14"/>
+      <path d="M200 80 C212 54 214 26 208 6 C192 22 180 46 176 68Z" fill="url(#coat)" stroke="#2e1a0e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M198 68 C203 50 203 34 201 24 C192 38 186 51 184 63Z" fill="#4e2a14"/>
+      <!-- earbuds -->
+      <g fill="#fbfbfb" stroke="#9aa3a8" stroke-width="1.2">
+        <ellipse cx="109" cy="64" rx="5" ry="6.5"/><path d="M106 69 L103 84 L107 84 L109 70Z"/>
+        <ellipse cx="191" cy="64" rx="5" ry="6.5"/><path d="M194 69 L197 84 L193 84 L191 70Z"/>
+      </g>
+      <!-- head shape -->
+      <path d="M150 38 C190 38 215 70 214 110 C213 145 196 170 192 200 C205 215 210 240 200 258 C188 276 112 276 100 258 C90 240 95 215 108 200 C104 170 87 145 86 110 C85 70 110 38 150 38Z" fill="url(#coat)" stroke="#2e1a0e" stroke-width="3.5"/>
+      <path d="M92 120 C94 150 106 172 110 198 C102 180 92 160 90 132Z" fill="#000" opacity=".16"/>
+      <path d="M198 62 C210 78 214 98 213 116" stroke="#ffc56e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M194 170 C192 184 192 192 194 200" stroke="#ffc56e" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/>
+      <!-- blaze -->
+      <path d="M143 74 C147 69 153 69 157 74 C160 112 163 160 165 204 C158 209 142 209 135 204 C137 160 140 112 143 74Z" fill="#f3e6d3" opacity=".92"/>
+      <!-- muzzle -->
+      <path d="M108 205 C118 194 182 194 192 205 C206 222 208 245 198 258 C186 276 114 276 102 258 C92 245 94 222 108 205Z" fill="url(#muz)" stroke="#2e1a0e" stroke-width="3"/>
+      <ellipse cx="138" cy="212" rx="22" ry="5" fill="#fff" opacity=".22"/>
+      <!-- forelock -->
+      <path d="M116 56 C124 42 140 36 150 41 C160 36 178 42 184 56 C174 53 166 60 161 66 C157 57 146 56 141 66 C135 58 126 54 116 56Z" fill="#3a2416"/>
+
+      <!-- ===== FACES ===== -->
+      <!-- HYPED -->
+      <g data-face="hyped">
+        <ellipse cx="112" cy="118" rx="15" ry="18" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <ellipse cx="188" cy="118" rx="15" ry="18" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <circle cx="114" cy="120" r="7" fill="#24120a"/><circle cx="186" cy="120" r="7" fill="#24120a"/>
+        <circle cx="111" cy="116" r="2.8" fill="#fff"/><circle cx="183" cy="116" r="2.8" fill="#fff"/>
+        <circle cx="117" cy="124" r="1.3" fill="#fff"/><circle cx="189" cy="124" r="1.3" fill="#fff"/>
+        <path d="M95 94 Q112 82 128 92 M172 92 Q188 82 205 94" stroke="#2a170b" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="127" cy="236" rx="10" ry="14" transform="rotate(-18 127 236)" fill="#3b1f10"/>
+        <ellipse cx="173" cy="236" rx="10" ry="14" transform="rotate(18 173 236)" fill="#3b1f10"/>
+        <path d="M124 254 Q150 284 176 254Z" fill="#4a1f12" stroke="#2e1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M130 256 L170 256 L167 262 L133 262Z" fill="#fff"/>
+        <path d="M218 96 l10 -6 M220 108 l12 0 M80 96 l-10 -6 M78 108 l-12 0" stroke="#ffb05e" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- BORED -->
+      <g data-face="bored" style="display:none">
+        <ellipse cx="112" cy="120" rx="13" ry="14" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <ellipse cx="188" cy="120" rx="13" ry="14" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <circle cx="115" cy="127" r="6.5" fill="#24120a"/><circle cx="185" cy="127" r="6.5" fill="#24120a"/>
+        <path d="M98 121 C99 103 125 103 126 121Z" fill="#7a4a22" stroke="#2e1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M174 121 C175 103 201 103 202 121Z" fill="#7a4a22" stroke="#2e1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M98 98 L126 100 M174 100 L202 98" stroke="#2a170b" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="128" cy="238" rx="6.5" ry="9" transform="rotate(-18 128 238)" fill="#3b1f10"/>
+        <ellipse cx="172" cy="238" rx="6.5" ry="9" transform="rotate(18 172 238)" fill="#3b1f10"/>
+        <path d="M134 260 Q150 262 168 256" stroke="#2e1a0e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- HORRIFIED -->
+      <g data-face="horrified" style="display:none">
+        <ellipse cx="112" cy="118" rx="16" ry="19" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <ellipse cx="188" cy="118" rx="16" ry="19" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <circle cx="112" cy="119" r="3.6" fill="#24120a"/><circle cx="188" cy="119" r="3.6" fill="#24120a"/>
+        <path d="M96 94 L124 84 M176 84 L204 94" stroke="#2a170b" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="127" cy="236" rx="9" ry="12" transform="rotate(-18 127 236)" fill="#3b1f10"/>
+        <ellipse cx="173" cy="236" rx="9" ry="12" transform="rotate(18 173 236)" fill="#3b1f10"/>
+        <path d="M138 262 C138 250 162 250 162 262 C162 272 138 272 138 262Z" fill="#4a1f12" stroke="#2e1a0e" stroke-width="2.5"/>
+        <path d="M214 96 C220 106 222 112 218 116 C214 120 208 116 209 110 C210 106 212 102 214 96Z" fill="#bfe3f0" stroke="#5a8fa3" stroke-width="1.5"/>
+        <path d="M84 140 l-8 4 M86 150 l-9 1" stroke="#2e1a0e" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <!-- SCHEMING -->
+      <g data-face="scheming" style="display:none">
+        <ellipse cx="112" cy="120" rx="13" ry="13" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <ellipse cx="188" cy="120" rx="13" ry="13" fill="#fffaf0" stroke="#2e1a0e" stroke-width="2.5"/>
+        <circle cx="119" cy="121" r="6" fill="#24120a"/><circle cx="195" cy="121" r="6" fill="#24120a"/>
+        <circle cx="117" cy="118" r="1.8" fill="#fff"/><circle cx="193" cy="118" r="1.8" fill="#fff"/>
+        <path d="M98 117 C100 106 124 106 126 117Z M174 117 C176 106 200 106 202 117Z" fill="#7a4a22" stroke="#2e1a0e" stroke-width="2.2"/>
+        <path d="M98 126 C104 132 120 132 126 126 L126 134 L98 134Z M174 126 C180 132 196 132 202 126 L202 134 L174 134Z" fill="#8b5a2b"/>
+        <path d="M97 98 L127 108 M173 108 L203 98" stroke="#2a170b" stroke-width="5.5" stroke-linecap="round"/>
+        <ellipse cx="128" cy="237" rx="7" ry="10" transform="rotate(-18 128 237)" fill="#3b1f10"/>
+        <ellipse cx="172" cy="237" rx="7" ry="10" transform="rotate(18 172 237)" fill="#3b1f10"/>
+        <path d="M128 257 Q152 268 174 250" stroke="#2e1a0e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M172 247 l5 5" stroke="#2e1a0e" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- CONE, duct-taped -->
+      <g id="cone">
+        <rect x="121" y="55" width="58" height="11" rx="3" fill="#cf5304" stroke="#2e1a0e" stroke-width="2.5"/>
+        <path d="M132 57 L146 -8 C148 -12 152 -12 154 -8 L168 57Z" fill="url(#coneG)" stroke="#2e1a0e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M138.2 36 L161.8 36 L158.4 21 L141.6 21Z" fill="#f7f3ea"/>
+        <path d="M141 46 L148 0" stroke="#ffd2a3" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+        <g fill="#b9bbb7" stroke="#7d7f7c" stroke-width="1.3">
+          <rect x="108" y="56" width="40" height="10" transform="rotate(-24 128 61)"/>
+          <rect x="152" y="56" width="40" height="10" transform="rotate(24 172 61)"/>
+          <rect x="118" y="59" width="64" height="9" transform="rotate(-3 150 63)"/>
+        </g>
+        <path d="M126 62 l0 7 M136 61 l0 7 M164 61 l0 7 M174 60 l0 7" stroke="#8d8f8b" stroke-width="1"/>
+      </g>
+    </g>
+
+    <!-- ===== ARMS ===== -->
+    <!-- latte + smartwatch (hyped / horrified) -->
+    <g data-arms="hyped horrified">
+      <g id="latte">
+        <path class="steam" d="M80 262 q-6 -8 0 -16 q6 -8 0 -16" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path class="steam s2" d="M92 262 q-6 -8 0 -16 q6 -8 0 -16" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M70 278 L104 278 L100 334 L74 334Z" fill="#f4efe6" stroke="#2e1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M66 268 L108 268 L106 280 L68 280Z" fill="#e7e0d3" stroke="#2e1a0e" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="80" y="264" width="14" height="5" rx="2" fill="#d6cdbd" stroke="#2e1a0e" stroke-width="1.5"/>
+        <path d="M72 296 L102 296 L100.7 316 L73.3 316Z" fill="#b88a5a" stroke="#2e1a0e" stroke-width="1.5"/>
+        <text x="87" y="309.5" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-weight="800" font-size="8" fill="#fff6e6">OAT</text>
+      </g>
+      <path d="M56 386 C58 362 66 344 76 334 L100 342 C94 354 90 368 90 386Z" fill="url(#shirtG)" stroke="#2e1a0e" stroke-width="3"/>
+      <path d="M74 330 C80 324 98 326 102 334 L100 342 L76 336Z" fill="#8b5a2b" stroke="#2e1a0e" stroke-width="2"/>
+      <ellipse cx="88" cy="324" rx="15" ry="11" fill="url(#hoof)" stroke="#1a110b" stroke-width="2.5" transform="rotate(-10 88 324)"/>
+      <path d="M80 318 q6 -3 14 0" stroke="#7a6555" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- right arm with watch -->
+      <path d="M244 386 C242 362 236 344 226 334 L202 340 C208 352 212 368 212 386Z" fill="url(#shirtG)" stroke="#2e1a0e" stroke-width="3"/>
+      <path d="M228 330 C222 322 206 324 200 332 L202 340 L226 336Z" fill="#8b5a2b" stroke="#2e1a0e" stroke-width="2"/>
+      <ellipse cx="214" cy="320" rx="14" ry="11" fill="url(#hoof)" stroke="#1a110b" stroke-width="2.5" transform="rotate(12 214 320)"/>
+      <g transform="rotate(-14 222 346)">
+        <rect x="206" y="342" width="32" height="9" rx="3" fill="#1d1f22"/>
+        <rect x="215" y="338" width="15" height="16" rx="4" fill="#1d1f22" stroke="#4a4f55" stroke-width="1"/>
+        <rect x="217.5" y="340.5" width="10" height="11" rx="2" fill="#8fd3a8"/>
+        <path d="M219 347 l2 -3 l2 4 l2 -2" stroke="#1d4a2e" stroke-width="1" fill="none"/>
+      </g>
+    </g>
+    <!-- phone (bored) -->
+    <g data-arms="bored" style="display:none">
+      <path d="M244 386 C242 360 232 336 214 318 L192 330 C204 346 212 366 212 386Z" fill="url(#shirtG)" stroke="#2e1a0e" stroke-width="3"/>
+      <g transform="rotate(-12 186 296)">
+        <rect x="168" y="262" width="34" height="58" rx="6" fill="#222" stroke="#111" stroke-width="2"/>
+        <rect x="171" y="267" width="28" height="47" rx="3" fill="#cfe3ea"/>
+        <rect x="174" y="272" width="22" height="9" rx="2" fill="#f2a65e"/>
+        <rect x="174" y="285" width="22" height="9" rx="2" fill="#9cc0c4"/>
+        <rect x="174" y="298" width="22" height="9" rx="2" fill="#f2a65e"/>
+      </g>
+      <ellipse cx="200" cy="320" rx="14" ry="11" fill="url(#hoof)" stroke="#1a110b" stroke-width="2.5" transform="rotate(-20 200 320)"/>
+      <g transform="rotate(-38 222 344)">
+        <rect x="206" y="340" width="32" height="9" rx="3" fill="#1d1f22"/>
+        <rect x="215" y="336" width="15" height="16" rx="4" fill="#1d1f22"/>
+        <rect x="217.5" y="338.5" width="10" height="11" rx="2" fill="#8fd3a8"/>
+      </g>
+    </g>
+    <!-- steepled hooves (scheming) -->
+    <g data-arms="scheming" style="display:none">
+      <path d="M66 386 C76 360 100 340 126 330 L140 346 C120 354 100 368 98 386Z" fill="url(#shirtG)" stroke="#2e1a0e" stroke-width="3"/>
+      <path d="M234 386 C224 360 200 340 174 330 L160 346 C180 354 200 368 202 386Z" fill="url(#shirtG)" stroke="#2e1a0e" stroke-width="3"/>
+      <ellipse cx="140" cy="326" rx="14" ry="10" fill="url(#hoof)" stroke="#1a110b" stroke-width="2.5" transform="rotate(-55 140 326)"/>
+      <ellipse cx="160" cy="326" rx="14" ry="10" fill="url(#hoof)" stroke="#1a110b" stroke-width="2.5" transform="rotate(55 160 326)"/>
+      <g transform="rotate(28 180 346)">
+        <rect x="166" y="341" width="28" height="9" rx="3" fill="#1d1f22"/>
+        <rect x="173" y="338" width="14" height="15" rx="4" fill="#1d1f22"/>
+        <rect x="175.5" y="340.5" width="9" height="10" rx="2" fill="#8fd3a8"/>
+      </g>
+    </g>
+  </svg>
+  </div>
+
+  <!-- ============ DESK (foreground) ============ -->
+  <svg id="desk" viewBox="0 0 375 750" aria-hidden="true">
+    <defs>
+      <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#7a4726"/>
+      </linearGradient>
+      <linearGradient id="deskFront" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5d3520"/><stop offset="1" stop-color="#3b2013"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="462" width="375" height="48" fill="url(#deskTop)"/>
+    <path d="M0 463 H375" stroke="#c48c5a" stroke-width="2"/>
+    <g stroke="#6a3c1f" stroke-width="1" fill="none" opacity=".7">
+      <path d="M0 476 C60 472 120 480 190 474 S320 478 375 472"/>
+      <path d="M0 492 C80 488 140 496 220 490 S330 494 375 488"/>
+      <path d="M40 470 C60 478 90 480 120 476"/>
+    </g>
+    <polygon points="70,462 200,462 150,510 0,510 0,490" fill="#ffe7b8" opacity=".12"/>
+    <rect x="0" y="510" width="375" height="240" fill="url(#deskFront)"/>
+    <path d="M0 510 H375" stroke="#2a160b" stroke-width="3"/>
+    <rect x="22" y="526" width="331" height="210" rx="4" fill="none" stroke="#2a160b" stroke-width="2" opacity=".6"/>
+    <!-- nameplate -->
+    <g>
+      <path d="M262 446 L352 446 L358 466 L256 466Z" fill="#2b1a10"/>
+      <rect x="266" y="449" width="82" height="13" rx="1" fill="#c9a24c"/>
+      <text x="307" y="459" text-anchor="middle" font-family="Fraunces, serif" font-weight="800" font-size="7.5" fill="#2b1a10" letter-spacing=".6">BRAYDEN · PARTNER</text>
+    </g>
+    <!-- succulent -->
+    <g>
+      <path d="M26 444 L50 444 L46 466 L30 466Z" fill="#d9764a" stroke="#2b1a10" stroke-width="2"/>
+      <path d="M38 444 C30 432 26 428 28 422 C34 426 38 434 38 444 C40 432 44 424 50 422 C50 430 46 438 38 444Z" fill="#6a9a5a" stroke="#2b1a10" stroke-width="1.6"/>
+    </g>
+  </svg>
+
+  <div id="props"></div>
+  <div id="dim"></div>
+  <div id="verdict">
+    <div id="cheque"></div>
+    <svg id="vest" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M30 14 L46 8 C50 20 70 20 74 8 L90 14 L98 40 L100 108 L64 112 L60 40 L56 112 L20 108 L22 40Z" fill="#8e959a" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 40 L60 112" stroke="#4f565b" stroke-width="2"/>
+      <rect x="70" y="52" width="20" height="9" rx="2" fill="#3a4045"/>
+      <text x="80" y="59" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-weight="800" font-size="6" fill="#eee">DMV</text>
+      <path d="M30 14 C36 30 40 34 46 36 M90 14 C84 30 80 34 74 36" stroke="#5f666b" stroke-width="2" fill="none"/>
+    </svg>
+  </div>
+  <div id="scan"></div>
+</div><!-- /shake -->
+
+  <div id="choices"></div>
+
+  <div id="box">
+    <div id="who">BRAYDEN <small>· Partner</small></div>
+    <div id="ctl">
+      <button class="vn" id="bLog" aria-label="Backlog">LOG</button>
+      <button class="vn" id="bAuto" aria-pressed="false">AUTO</button>
+      <button class="vn" id="bSkip" aria-pressed="false">SKIP</button>
+    </div>
+    <div id="line"></div>
+    <div id="next">&#9660;</div>
+  </div>
+
+  <div id="hud">
+    <div id="round">ROUND <b>1</b>/5 · THE PITCH</div>
+    <div class="hudr">
+      <button class="vn" id="snd" aria-label="Sound off"></button>
+      <button class="vn" id="skipv">SKIP TO VERDICT &#9656;&#9656;</button>
+    </div>
+  </div>
+
+  <div id="toast">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M12 6 H28 V16 C28 22 24 26 20 26 C16 26 12 22 12 16Z" fill="#c9a24c" stroke="#fbe9c8" stroke-width="2"/>
+      <path d="M12 9 H6 C6 16 9 18 12 18 M28 9 H34 C34 16 31 18 28 18" stroke="#c9a24c" stroke-width="2.5" fill="none"/>
+      <rect x="17" y="26" width="6" height="6" fill="#c9a24c"/><rect x="12" y="32" width="16" height="4" rx="1" fill="#c9a24c"/>
+      <polygon points="16,6 20,-2 24,6" fill="#ff7a1a"/>
+    </svg>
+    <div><div class="k">ACHIEVEMENT UNLOCKED</div><div class="tname"></div></div>
+  </div>
+
+  <div id="final"></div>
+
+  <div id="log"><div class="sheet"><h3>Backlog <button class="vn" id="logX">CLOSE</button></h3><div class="list"></div></div></div>
+
+  <div id="title">
+    <div id="door">
+      <div class="panel" style="top:28px;height:300px"></div>
+      <div class="panel" style="top:356px;bottom:28px"></div>
+      <div class="plaque">
+        <i class="screw" style="left:8px;top:8px"></i><i class="screw" style="right:8px;top:8px"></i>
+        <i class="screw" style="left:8px;bottom:8px"></i><i class="screw" style="right:8px;bottom:8px"></i>
+        <div class="s">DUMB MONEY VENTURES</div>
+        <h1>Pitch,<br>Please</h1>
+        <div class="o">Office Hours · Brayden, Partner</div>
+      </div>
+      <div class="note">Office hours: NOW.<br>Bring ONE line. I've "reviewed" 136,444 Product Hunt launches. — B</div>
+      <button class="big" id="knock">KNOCK KNOCK</button>
+      <button class="doorsnd" id="doorSnd">Sound: off</button>
+      <div class="knob"></div>
+    </div>
+  </div>
+
+  <canvas id="fx"></canvas>
+</div></div></div>
+
+<script>
+/* ===================== DATA (real, from the Product Hunt index) ===================== */
+const PITCHES = {
+  A: {
+    key:'A', pitch:'An app that reminds you to drink water', other:'B',
+    matches:'87 MATCHES', scanned:'87 matching launches',
+    comps:[
+      {n:'Waterful', d:'2021-03', v:225, t:'Turn daily hydration into a fun habit', top:true},
+      {n:'Daily Water Reminder', d:'2025-09', v:174, t:'Hydration tracker for iOS & watchOS'},
+      {n:'Hydrate [Beta]', d:'2017-07', v:144, t:'A water intake app for iOS'},
+      {n:'Waterllama', d:'2019-12', v:117, t:'Drink water reminder & tracker. Stay hydrated & happy!'},
+      {n:'Hydrate NOW', d:'2017-09', v:80, t:'Drink water, end hangovers.'}
+    ],
+    curve:[2,5,5,5,9,10,9,15,7,5,2,4,9],
+    cheque:{no:'0087', amt:40000, words:'Forty thousand dollars and one (1) fleece vest', memo:'Lemonade Stand', stamp:'LEMONADE STAND'},
+    re:{amt:250000, words:'Two hundred fifty thousand dollars (and the vest)', memo:"Friends & Family. Cousin's in.", stamp:'FRIENDS & FAMILY'},
+    favours:[
+      {tag:'KILL', t:'Reminder notifications. All 87 already have them.', v:'kill'},
+      {tag:'STEAL', t:'What Waterful did (225 votes): it turned drinking water into a game-like habit.', v:'steal'},
+      {tag:'PIVOT', t:'Remind teams, not people: an office water-cooler leaderboard.', v:'pivot'}
+    ],
+    joke:'Favour zero, non-negotiable: founder must stop saying "disrupt hydration".',
+    favourLines:{
+      kill:'A reminder app with NO reminders? Bro. That is so stupid it might be genius.',
+      steal:'Water with XP? Hydration STREAKS? Okay, my thumb just twitched.',
+      pivot:'Teams. B2B. A LEADERBOARD for the water cooler? I am sweating. Hydrated sweating.'
+    },
+    copy:"Hey! Loved meeting you. Super impressed with your energy. Unfortunately it's not a fit for our thesis right now (87 people got there first), but let's 100% stay in touch. Sent from my Vision Pro. — Brayden, Partner, Dumb Money Ventures"
+  },
+  B: {
+    key:'B', pitch:'Grandmothers cook office lunches, delivered as a weekly tiffin subscription', other:'A',
+    matches:'5 LOOKALIKES', scanned:'5 close lookalikes',
+    comps:[
+      {n:'Homemade', d:'2016-01', v:192, t:'Buy unique Homemade food from local cooks', top:true},
+      {n:'Airbnb Cooking Experiences', d:'2019-11', v:158, t:'Cook and eat meals with locals who treat you like family'},
+      {n:'Nonna MarIA', d:'2023-07', v:156, t:'The first AI-powered Italian grandma'},
+      {n:'Feast', d:'2019-09', v:90, t:'Home cooking delivered straight to your door'},
+      {n:'CookApp', d:'2014-06', v:79, t:"Introducing the 'Meet & Eat': Airbnb meets homemade meals."}
+    ],
+    cheque:{no:'0005', amt:1800000, words:'One million eight hundred thousand dollars', memo:'Seed. Term sheet attached.', stamp:'SEED'},
+    re:{amt:6000000, words:'Six million dollars', memo:'Series A. LPs called (from the bathroom).', stamp:'SERIES A'},
+    favours:[
+      {tag:'KILL', t:'A marketplace of random home cooks. Homemade tried that in 2016.', v:'kill'},
+      {tag:'STEAL', t:'Nonna MarIA made the grandma the brand.', v:'steal'},
+      {tag:'PIVOT', t:'Office subscriptions, not one-off orders.', v:'pivot'}
+    ],
+    joke:'Favour zero, non-negotiable: Brayden gets free lunch on Fridays. I am Brayden.',
+    favourLines:{
+      kill:'No random cooks. ONLY grandmas. Clean. Vetted. Grandma-vetted.',
+      steal:"Grandma IS the brand. Her face on every tiffin. I'd follow her on everything.",
+      pivot:"Office subscriptions. RECURRING. That's my favourite word. Recurring."
+    },
+    copy:"Thrilled to announce we've raised $1.8M from Dumb Money Ventures to bring grandma's cooking to the office. Humbled. Grateful. Hiring. #founderlife"
+  }
+};
+const HYPE = [
+  ['NFT','268 in 2021, 1 in 2026'],['Metaverse','29 in 2021, 1 in 2026'],['Crypto','451 in 2022, 28 in 2026'],
+  ['VR','174 in 2016, 6 in 2026'],['"Uber for"','23 in 2014, 0 since 2023'],['Vibe coding','114 in 2025, 166 in 2026'],
+  ['AI agent','2,060 in 2026'],['Menu Bar Apps','5.4x since 2025']
+];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthWord = d => { const [y,m]=d.split('-'); return MONTHS[+m-1]+' '+y; };
+
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let skipMode=false, toVerdict=false, autoMode=false, muted=true, logOpen=false, inVerdict=false;
+const fast = () => skipMode || toVerdict;
+const spd = () => fast() ? 12 : 1;
+const sleep = ms => new Promise(r => setTimeout(r, ms / spd()));
+function syncSpeed(){ gsap.globalTimeline.timeScale(fast()?12:1); }
+let logLines=[];
+
+/* ===================== SOUND (inline WebAudio, muted by default) ===================== */
+const sfx = (() => {
+  let ctx;
+  const ac = () => { if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; };
+  function tone(f, dur, type='sine', vol=.15, to=null, delay=0, filt=null){
+    if(muted || fast()) return; const c=ac(), t=c.currentTime+delay;
+    const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    if(to) o.frequency.exponentialRampToValueAtTime(to,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    let n=o; if(filt){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=filt; o.connect(lp); n=lp; }
+    n.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.03); return o;
+  }
+  function noise(dur, vol=.2, f=2000, q=1, delay=0){
+    if(muted || fast()) return; const c=ac(), t=c.currentTime+delay, len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const b=c.createBuffer(1,len,c.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    const s=c.createBufferSource(); s.buffer=b; const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f; bp.Q.value=q;
+    const g=c.createGain(); g.gain.value=vol; s.connect(bp).connect(g).connect(c.destination); s.start(t);
+  }
+  return {
+    init: ac,
+    tick:()=>tone(1500,.02,'square',.018),
+    click:()=>tone(520,.05,'triangle',.07),
+    pop:()=>tone(480,.12,'sine',.18,1100),
+    paper:()=>{ noise(.25,.5,3200,.7); noise(.09,.3,6000,1,.06); },
+    thud:()=>{ tone(150,.2,'sine',.35,48); noise(.06,.2,500,1); },
+    knock:()=>{ tone(190,.08,'triangle',.45,80); noise(.05,.35,700,1.2); },
+    stamp:()=>{ tone(120,.25,'sine',.55,38); noise(.14,.5,1100,.6); },
+    whoosh:()=>noise(.5,.35,800,.5),
+    boing:()=>tone(200,.4,'triangle',.22,560),
+    printer:()=>noise(.04,.12,4200,2),
+    scribble:()=>{ for(let i=0;i<7;i++) noise(.08,.12,2500+i*300,3,i*.13); },
+    coin:()=>{ tone(988,.09,'square',.07); tone(1319,.35,'square',.07,null,.09); },
+    kaching:()=>{ tone(1568,.08,'square',.07); tone(2093,.4,'square',.07,null,.08); noise(.2,.2,5000,1,.02); },
+    trombone:()=>{
+      if(muted) return; const notes=[392,370,349,311];
+      notes.forEach((f,i)=>{ const last=i===3; const o=tone(f,last?1.1:.38,'sawtooth',.12,null,i*.4,900);
+        if(last && o && ctx){ const l=ctx.createOscillator(), lg=ctx.createGain(); l.frequency.value=6; lg.gain.value=9; l.connect(lg).connect(o.frequency); l.start(ctx.currentTime+1.3); l.stop(ctx.currentTime+2.4); } });
+    }
+  };
+})();
+const SPK_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3a2416"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.6 3 10.4 0 13" stroke="#3a2416" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3a2416"/><path d="M16 9l6 6M22 9l-6 6" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function paintSound(){ $('#snd').innerHTML = muted?SPK_OFF:SPK_ON; $('#snd').setAttribute('aria-label', muted?'Sound off':'Sound on'); $('#doorSnd').textContent='Sound: '+(muted?'off':'on'); }
+function toggleSound(e){ e.stopPropagation(); muted=!muted; if(!muted){ sfx.init(); sfx.pop(); } paintSound(); }
+$('#snd').addEventListener('click', toggleSound); $('#doorSnd').addEventListener('click', toggleSound);
+paintSound();
+
+/* ===================== FIT (375x750 stage, phone-first) ===================== */
+function fit(){
+  const W=innerWidth, H=innerHeight, framed = W>520;
+  const m = framed ? 60 : 0;
+  let k = Math.min((W-m)/375, (H-m)/750); k = Math.min(k, framed?1.2:1.3);
+  $('#stage').style.transform=`scale(${k})`;
+  const f=$('#frame'); f.style.width=375*k+'px'; f.style.height=750*k+'px'; f.classList.toggle('framed', framed);
+}
+addEventListener('resize', fit); fit();
+
+/* ===================== SKYLINE ===================== */
+(function(){
+  let seed=11; const r=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const NS='http://www.w3.org/2000/svg'; const mk=(p,a)=>{ const e=document.createElementNS(NS,'rect'); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; };
+  let x=94; const far=$('#skyFar'), near=$('#skyNear');
+  while(x<390){ const w=16+r()*26, h=70+r()*110; mk(far,{x, y:442-h, width:w, height:h, fill:'#d89a72'}); x+=w+3; }
+  x=92;
+  while(x<390){ const w=22+r()*30, h=34+r()*84, y=442-h; mk(near,{x, y, width:w, height:h, fill:'#8a5340'});
+    for(let yy=y+8; yy<438; yy+=11) for(let xx=x+5; xx<x+w-6; xx+=8) if(r()>.55) mk(near,{x:xx,y:yy,width:3.5,height:5,fill:'#ffd68a',opacity:.85});
+    x+=w+2; }
+})();
+
+/* ===================== BRAYDEN CONTROL ===================== */
+let face='hyped';
+function setFace(f){
+  if(f===face) return; face=f;
+  $$('#brayden [data-face]').forEach(g=>g.style.display = g.dataset.face===f?'':'none');
+  $$('#brayden [data-arms]').forEach(g=>g.style.display = g.dataset.arms.split(' ').includes(f)?'':'none');
+  gsap.to('#cone',{rotation: f==='horrified'?22:0, svgOrigin:'150 62', duration:.45, ease:'back.out(3)'});
+  gsap.to('#latte',{rotation: f==='horrified'?-24:0, svgOrigin:'87 330', duration:.4, ease:'back.out(2)'});
+  gsap.fromTo('#head',{scale:1.04},{scale:1, svgOrigin:'150 200', duration:.35, ease:'back.out(3)'});
+}
+function emph(){ gsap.fromTo('#bray',{scaleY:.93,scaleX:1.05},{scaleY:1,scaleX:1,duration:.7,ease:'elastic.out(1.2,.35)'}); }
+function react(b){
+  if(b.face) setFace(b.face);
+  const a=b.anim||'pop';
+  if(a==='jump'){ gsap.timeline().to('#bray',{y:-20,scaleY:1.06,scaleX:.96,duration:.16,ease:'power2.out'}).to('#bray',{y:0,scaleY:.92,scaleX:1.06,duration:.16,ease:'power2.in'}).to('#bray',{scaleY:1,scaleX:1,duration:.5,ease:'elastic.out(1.2,.35)'}); }
+  else if(a==='shake'){ gsap.fromTo('#bray',{x:-9},{x:0,duration:.6,ease:'elastic.out(1.4,.15)'}); }
+  else if(a==='droop'){ gsap.timeline().to('#bray',{y:10,scaleY:.97,duration:.35,ease:'power2.out'}).to('#bray',{y:0,scaleY:1,duration:.5,ease:'power2.inOut'}); }
+  else emph();
+  if(b.s) sfx[b.s]();
+}
+function shake(n=8){ gsap.fromTo('#shake',{x:n,y:-n/2},{x:0,y:0,duration:.5,ease:'elastic.out(1.5,.18)'}); }
+
+/* ===================== VN CORE: typewriter, wait, say, choose ===================== */
+let typing=null, waiter=null, beatLock=false;
+function typeOut(text){
+  return new Promise(res=>{
+    const el=$('#line'); el.textContent=''; let i=0, t;
+    const finish=()=>{ clearTimeout(t); el.textContent=text; typing=null; res(); };
+    typing={finish};
+    if(fast()){ finish(); return; }
+    const step=()=>{
+      i++; el.textContent=text.slice(0,i); const ch=text[i-1], nx=text[i];
+      if(i%2===0 && ch!==' ') sfx.tick();
+      if(i>=text.length){ typing=null; res(); return; }
+      let d=26; if('.!?'.includes(ch) && (nx===' '||nx==='"')) d=230; else if(ch===','||ch===':') d=100;
+      t=setTimeout(step,d);
+    };
+    t=setTimeout(step,80);
+  });
+}
+function waitTap(len){
+  return new Promise(res=>{
+    if(fast()){ setTimeout(res,60); return; }
+    $('#next').classList.add('on');
+    const w=()=>{ $('#next').classList.remove('on'); res(); };
+    waiter=w; if(autoMode) scheduleAuto(w,len);
+  });
+}
+function scheduleAuto(w,len){ setTimeout(()=>{ if(waiter!==w) return; if(logOpen) return scheduleAuto(w,len); advance(); }, 1400+len*30); }
+function advance(){
+  if(logOpen || beatLock) return;
+  if(typing){ typing.finish(); return; }
+  if(waiter){ const w=waiter; waiter=null; sfx.click(); w(); }
+}
+function setSpeaker(who){
+  const w=$('#who');
+  if(who==='Y'){ w.className='you'; w.innerHTML='YOU <small>· Founder</small>'; }
+  else { w.className=''; w.innerHTML='BRAYDEN <small>· Partner</small>'; }
+}
+let boxShown=false;
+function showBox(on){ if(on===boxShown) return; boxShown=on; gsap.to('#box',{opacity:on?1:0, y:on?0:20, duration:.3}); }
+async function say(text,o={}){
+  const who=o.who||'B';
+  logLines.push({who,text});
+  setSpeaker(who); showBox(true);
+  if(o.face) setFace(o.face);
+  if(who==='B' && (o.bounce || /[A-Z]{4,}/.test(text))) emph();
+  await typeOut(text);
+  if(o.beat){
+    if(fast()){ if(o.beat.face) setFace(o.beat.face); }
+    else { beatLock=true; await sleep(140); react(o.beat); await sleep(o.beat.ms||850); beatLock=false; }
+  }
+  await waitTap(text.length);
+}
+function choose(opts,prompt){
+  return new Promise(res=>{
+    if(skipMode){ skipMode=false; syncSpeed(); paintCtl(); }
+    const box=$('#choices'); box.innerHTML='';
+    if(prompt){ const p=document.createElement('div'); p.className='cprompt'; p.textContent=prompt; box.appendChild(p); }
+    let done=false;
+    const btns=opts.map(o=>{
+      const b=document.createElement('button'); b.className='choice'+(o.tag?' power':'');
+      b.innerHTML=(o.tag?`<span class="tag ${o.tag.toLowerCase()}">${o.tag}</span>`:'')+'<span class="ct"></span>';
+      b.querySelector('.ct').textContent=o.t; box.appendChild(b);
+      b.addEventListener('click',e=>{ e.stopPropagation(); pick(o,b); }); return b;
+    });
+    box.style.display='flex';
+    gsap.fromTo(box.children,{x:-36,opacity:0},{x:0,opacity:1,stagger:.08,duration:.4,ease:'back.out(2)'});
+    sfx.pop();
+    function pick(o,b){
+      if(done) return; done=true; sfx.click();
+      logLines.push({who:'Y', text:(o.tag?o.tag+': ':'')+o.t});
+      const r=b.getBoundingClientRect();
+      gsap.to(b,{scale:1.05,duration:.12,yoyo:true,repeat:1});
+      gsap.to([...box.children].filter(x=>x!==b),{opacity:0,x:40,duration:.25});
+      setTimeout(()=>gsap.to(b,{opacity:0,y:-12,duration:.22,onComplete:()=>{ box.style.display='none'; box.innerHTML=''; res(o.v); }}), 340/spd());
+    }
+    if(toVerdict) setTimeout(()=>pick(opts[0],btns[0]),40);
+  });
+}
+
+/* input */
+$('#stage').addEventListener('click',e=>{ if(e.target.closest('button,a,#log,#final,#title')) return; advance(); });
+addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='Enter'){ if(document.activeElement && document.activeElement.tagName==='BUTTON') return; e.preventDefault(); advance(); }
+});
+function paintCtl(){
+  $('#bAuto').classList.toggle('on',autoMode); $('#bAuto').setAttribute('aria-pressed',autoMode);
+  $('#bSkip').classList.toggle('on',skipMode); $('#bSkip').setAttribute('aria-pressed',skipMode);
+}
+$('#bAuto').addEventListener('click',e=>{ e.stopPropagation(); autoMode=!autoMode; paintCtl(); if(autoMode && waiter) scheduleAuto(waiter,10); });
+$('#bSkip').addEventListener('click',e=>{ e.stopPropagation(); skipMode=!skipMode; syncSpeed(); paintCtl(); if(skipMode){ if(typing) typing.finish(); if(waiter) advance(); } });
+$('#skipv').addEventListener('click',e=>{ e.stopPropagation(); if(inVerdict) return; toVerdict=true; syncSpeed(); $('#skipv').style.display='none'; if(typing) typing.finish(); if(waiter) advance(); });
+$('#bLog').addEventListener('click',e=>{ e.stopPropagation(); openLog(); });
+$('#logX').addEventListener('click',e=>{ e.stopPropagation(); closeLog(); });
+function openLog(){
+  logOpen=true; const l=$('#log .list'); l.innerHTML='';
+  logLines.forEach(x=>{ const d=document.createElement('div'); d.className='e'+(x.who==='Y'?' y':''); d.innerHTML=`<b>${x.who==='Y'?'YOU':'BRAYDEN'}</b><span></span>`; d.querySelector('span').textContent=x.text; l.appendChild(d); });
+  $('#log').style.display='block'; gsap.fromTo('#log .sheet',{y:40,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'}); l.scrollTop=l.scrollHeight;
+}
+function closeLog(){ $('#log').style.display='none'; setTimeout(()=>logOpen=false,50); }
+
+/* ===================== UI BITS ===================== */
+const ROUNDS=['THE PITCH','DUE DILIGENCE','THE COMPS','VERDICT','FAVOURS'];
+function setRound(n,label){
+  const r=$('#round'); r.innerHTML = n ? `ROUND <b>${n}</b>/5 · ${ROUNDS[n-1]}` : `<b>DEAL CLOSED</b> · ${label}`;
+  gsap.fromTo(r,{scale:1.25,opacity:0},{scale:1,opacity:1,duration:.45,ease:'back.out(3)',transformOrigin:'0 50%'});
+}
+function achieve(name){
+  $('#toast .tname').textContent=name;
+  gsap.timeline().fromTo('#toast',{y:-120},{y:0,duration:.55,ease:'back.out(2)'}).to('#toast',{y:-120,duration:.4,delay:2.6,ease:'power2.in'});
+  setTimeout(()=>sfx.coin(),200);
+}
+let boom; try{ boom = confetti.create($('#fx'),{resize:true}); }catch(e){ boom=()=>{}; }
+function party(big){
+  if(fast()) return;
+  const colors=['#ff7a1a','#fbf3e2','#4c6b4f','#c9a24c','#2f6f6a'];
+  boom({particleCount:big?140:70, spread:big?100:70, startVelocity:big?42:30, origin:{x:.5,y:.6}, colors, scalar:.9});
+  if(big) setTimeout(()=>boom({particleCount:60, spread:120, shapes:['circle'], origin:{x:.5,y:.55}, colors:['#e6c35a','#c9a24c','#fff1b8'], scalar:1.2}),250);
+}
+
+/* ===================== PROPS: polaroids, sticky, receipt, cheque ===================== */
+const PAL=['#e7a466','#9cc0c4','#d98a6a','#b8c98a','#e3c46a'];
+const DROP='<svg viewBox="0 0 60 60"><path d="M30 6 C40 22 48 32 48 40 A18 18 0 0 1 12 40 C12 32 20 22 30 6Z" fill="#eef7f8" stroke="#2b1a10" stroke-width="2.5"/><path d="M20 40 a10 10 0 0 0 8 10" stroke="#9cc0c4" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const TIFFIN='<svg viewBox="0 0 60 60"><path d="M22 10 C22 2 38 2 38 10" stroke="#2b1a10" stroke-width="3" fill="none"/><rect x="14" y="10" width="32" height="12" rx="3" fill="#e9eef0" stroke="#2b1a10" stroke-width="2.5"/><rect x="14" y="24" width="32" height="12" rx="3" fill="#dfe6e9" stroke="#2b1a10" stroke-width="2.5"/><rect x="14" y="38" width="32" height="14" rx="3" fill="#d4dde1" stroke="#2b1a10" stroke-width="2.5"/><path d="M10 16 V46 M50 16 V46" stroke="#2b1a10" stroke-width="2.5"/></svg>';
+const PILE=[{x:-118,y:150,r:-14},{x:118,y:148,r:11},{x:-60,y:160,r:7},{x:62,y:162,r:-8}];
+let curPol=null, pileN=0;
+function toss(c,P,i){
+  const el=document.createElement('div'); el.className='pol';
+  el.innerHTML=`<div class="tapebit"></div><div class="ph" style="background:${PAL[i]}">${P.key==='A'?DROP:TIFFIN}<span class="lt"></span>${c.top?'<span class="topv">TOP-VOTED</span>':''}</div><div class="pn"></div><div class="pm"></div>`;
+  el.querySelector('.lt').textContent=c.n[0]; el.querySelector('.pn').textContent=c.n; el.querySelector('.pm').textContent=`${c.d} · ▲ ${c.v} votes`;
+  $('#props').appendChild(el);
+  if(curPol){ const p=PILE[pileN++%4]; gsap.to(curPol,{x:p.x,y:p.y,scale:.46,rotation:p.r,duration:.45,ease:'power3.out'}); }
+  curPol=el;
+  const rot=(i%2?1:-1)*(3+i*1.3);
+  gsap.fromTo(el,{x:170,y:-420,rotation:-60+i*25,scale:1.25},{x:0,y:0,rotation:rot,scale:1,duration:.55,ease:'power3.in',
+    onComplete:()=>{ sfx.paper(); sfx.thud(); shake(4); gsap.fromTo(el,{scaleY:.9,scaleX:1.06},{scaleY:1,scaleX:1,duration:.5,ease:'elastic.out(1.2,.35)'}); }});
+  setTimeout(()=>sfx.whoosh(),60);
+}
+function clearProps(){
+  const all=$$('#props > *'); curPol=null; pileN=0; if(!all.length) return Promise.resolve();
+  sfx.whoosh();
+  return new Promise(r=>gsap.to(all,{x:'-=260',rotation:'-=40',opacity:0,duration:.45,stagger:.05,ease:'power2.in',onComplete:()=>{ all.forEach(e=>e.remove()); r(); }}));
+}
+function sticky(curve){
+  const el=document.createElement('div'); el.className='sticky';
+  const max=15, bw=10, gap=4.6;
+  let bars=''; curve.forEach((v,i)=>{ const h=v/max*88, x=8+i*(bw+gap); bars+=`<rect class="bar" x="${x}" y="${104-h}" width="${bw}" height="${h}" rx="1.5" fill="${v===max?'#c2410c':'#6b4a1c'}"/>`; });
+  el.innerHTML=`<h4>Hydration launches / year</h4><svg viewBox="0 0 190 124" width="188" height="122">${bars}
+    <path d="M4 104.5 H186" stroke="#3a2416" stroke-width="1.5"/>
+    <text x="8" y="118" font-family="Caveat" font-weight="700" font-size="13" fill="#3a2416">2014</text>
+    <text x="164" y="118" font-family="Caveat" font-weight="700" font-size="13" fill="#3a2416">2026</text>
+    <text x="${8+7*(bw+gap)+5}" y="10" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="14" fill="#c2410c">15! (2021)</text></svg>
+    <small>peak hydration: 2021</small>`;
+  $('#props').appendChild(el);
+  gsap.fromTo(el,{scale:2.2,opacity:0,rotation:-18},{scale:1,opacity:1,rotation:-3,duration:.35,ease:'power4.in',onComplete:()=>{ sfx.thud(); shake(6); }});
+  gsap.from(el.querySelectorAll('.bar'),{scaleY:0,transformOrigin:'50% 100%',duration:.5,stagger:.05,delay:.35,ease:'back.out(2)'});
+}
+async function scan(P){
+  const s=$('#scan');
+  s.innerHTML=`<div class="printer"><i></i></div><div class="tape"><div class="hd"><b>DUE DILIGENCE</b>Dumb Money Ventures · Product Hunt 2013–2026</div>
+    <div class="cnt">0</div><div class="of">of 136,444 launches scanned</div><div class="lines"></div><div class="res"></div></div>`;
+  s.style.display='block';
+  gsap.fromTo(s.querySelector('.tape'),{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.6,ease:'power2.out'});
+  const cnt=s.querySelector('.cnt'), list=s.querySelector('.lines'), o={v:0};
+  gsap.to(o,{v:136444,duration:3,ease:'power1.inOut',onUpdate:()=>cnt.textContent=Math.round(o.v).toLocaleString('en-US')});
+  const lines=[]; P.comps.forEach((c,i)=>{ lines.push(['hit',`✓ ${c.n} · ${c.v} votes`]); lines.push(['miss',`× ${HYPE[(i*2+(P.key==='B'?1:0))%HYPE.length][0]} · ${HYPE[(i*2+(P.key==='B'?1:0))%HYPE.length][1]} · not it`]); });
+  for(const [k,t] of lines){
+    const d=document.createElement('div'); d.className='ln '+k; d.textContent=t; list.appendChild(d);
+    while(list.children.length>9) list.firstChild.remove();
+    sfx.printer(); gsap.from(d,{x:-10,opacity:0,duration:.2}); await sleep(290);
+  }
+  await sleep(300);
+  cnt.textContent='136,444';
+  const st=document.createElement('div'); st.className='stamp'; st.textContent=P.matches; s.querySelector('.res').appendChild(st);
+  gsap.fromTo(st,{scale:3,opacity:0,rotation:-25},{scale:1,opacity:1,rotation:-6,duration:.28,ease:'power4.in',onComplete:()=>{ sfx.stamp(); shake(8); }});
+  await sleep(500);
+}
+function hideScan(){ const s=$('#scan'); if(s.style.display==='none') return; gsap.to(s,{y:-500,rotation:8,duration:.5,ease:'power2.in',onComplete:()=>{ s.style.display='none'; gsap.set(s,{y:0,rotation:0}); }}); sfx.paper(); }
+
+const money = v => '$'+Math.round(v).toLocaleString('en-US');
+function buildCheque(P){
+  const c=P.cheque, ch=$('#cheque');
+  ch.innerHTML=`<div class="ch-top"><span class="bank">DUMB MONEY VENTURES</span><span class="no">No. ${c.no} · We fund vibes.</span></div>
+    <div class="row"><span class="lbl">Pay to the<br>order of</span><span class="hand">You, the founder</span><span class="amt">${money(c.amt)}</span></div>
+    <div class="words">${c.words}</div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><span><span class="lbl">Memo </span><span class="hand memo" style="border:0;font-size:17px">${c.memo}</span></span>
+      <div class="sigbox"><svg width="150" height="36" viewBox="0 0 150 36"><path id="sig" d="M6 26 C12 6 18 6 18 22 C18 30 24 10 30 14 C34 18 30 28 38 22 S48 8 52 20 C55 28 60 14 66 18 S74 28 80 20 C86 12 90 14 94 22 S104 10 112 18 C118 24 126 20 144 16" fill="none" stroke="#1c2b4f" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg id="pen" viewBox="0 0 30 30"><path d="M4 26 L8 18 L24 2 L28 6 L12 22Z" fill="#1d1f22" stroke="#c9a24c" stroke-width="1.2"/><path d="M4 26 L8 18 L12 22Z" fill="#c9a24c"/></svg></div></div>
+    <div class="stamp" id="cstamp">${c.stamp}</div>`;
+  const sig=$('#sig'), L=sig.getTotalLength();
+  if(P.key==='B'){ sig.style.strokeDasharray=L; sig.style.strokeDashoffset=L; }
+}
+function signCheque(){
+  const sig=$('#sig'), pen=$('#pen'), L=sig.getTotalLength(), o={p:0};
+  gsap.set(pen,{opacity:1});
+  sfx.scribble();
+  return new Promise(r=>gsap.to(o,{p:1,duration:1.1,ease:'power1.inOut',onUpdate:()=>{ sig.style.strokeDashoffset=L*(1-o.p); const pt=sig.getPointAtLength(L*o.p); pen.style.transform=`translate(${pt.x-4}px,${pt.y-26}px)`; },onComplete:()=>{ gsap.to(pen,{opacity:0,y:-20,duration:.3}); r(); }}));
+}
+function slamStamp(text){
+  const st=$('#cstamp'); st.textContent=text;
+  gsap.fromTo(st,{scale:3,opacity:0,rotation:-28},{scale:1,opacity:1,rotation:-9,duration:.3,ease:'power4.in',onComplete:()=>{ sfx.stamp(); shake(10); }});
+}
+
+/* ===================== THE SCRIPT ===================== */
+let P=null;
+async function openDoor(){
+  return new Promise(res=>{
+    $('#knock').addEventListener('click',async e=>{
+      e.stopPropagation(); sfx.init();
+      sfx.knock(); gsap.fromTo('#door',{x:-4},{x:0,duration:.25,ease:'elastic.out(1.5,.2)'});
+      await new Promise(r=>setTimeout(r,260)); sfx.knock(); gsap.fromTo('#door',{x:4},{x:0,duration:.25,ease:'elastic.out(1.5,.2)'});
+      await new Promise(r=>setTimeout(r,420));
+      sfx.whoosh();
+      gsap.to('#door',{rotationY:-100,duration:1.1,ease:'power2.inOut',onComplete:()=>{ $('#title').style.display='none'; res(); }});
+    },{once:true});
+  });
+}
+async function enter(){
+  gsap.set('#bray',{x:330}); setFace('hyped');
+  sfx.whoosh();
+  await new Promise(r=>gsap.to('#bray',{x:0,duration:.8,ease:'back.out(1.3)',onComplete:r}));
+  emph();
+}
+
+async function play(force){
+  inVerdict=false; toVerdict=false; skipMode=false; syncSpeed(); paintCtl();
+  setRound(1);
+  if(!force){
+    await say("Yo! Come in, come in. Brayden. Partner at Dumb Money Ventures.",{face:'hyped'});
+    await say("We fund vibes. I've done due diligence on 136,444 launches. Okay, my laptop did. Pitch me. One line.",{face:'scheming'});
+  } else {
+    await say("Back again? I respect the hustle. New line. Go.",{face:'scheming'});
+  }
+  const k = force || await choose([{t:PITCHES.A.pitch,v:'A'},{t:PITCHES.B.pitch,v:'B'}],'Pitch him one line');
+  P=PITCHES[k];
+  await say(P.pitch,{who:'Y'});
+  $('#skipv').style.display='block'; gsap.fromTo('#skipv',{opacity:0},{opacity:1,duration:.3});
+
+  // reaction + choice 1
+  if(P.key==='A') await say("...Water.",{face:'bored',beat:{face:'bored',anim:'droop',ms:700}});
+  else await say("Grandmas. Tiffins. Offices. Hmm.",{face:'scheming'});
+  await say("Wait. WAIT. Is it AI?",{face:'hyped',beat:{anim:'jump',s:'boing',ms:650}});
+  const ai = await choose([{t:'Yes',v:'yes'},{t:'No',v:'no'},{t:'...it could be',v:'maybe'}],'Is it AI?');
+  const AI = P.key==='A' ? {
+    yes:["An AI that says \"drink water.\" Bro, that's my MOM with a GPU.",{face:'horrified',anim:'shake',s:'boing'}],
+    no:["No AI? In 2026? Brave. Weird. Brave.",{face:'bored',anim:'droop'}],
+    maybe:["\"It could be.\" My three favourite words. After \"Series\" and \"A.\"",{face:'scheming',anim:'pop'}]
+  } : {
+    yes:["AI grandmas? Bro. Somebody ALREADY built one. Hold that thought.",{face:'scheming',anim:'pop'}],
+    no:["Real grandmas. Zero GPUs. My LPs are gonna be SO confused. I love it.",{face:'hyped',anim:'jump',s:'boing'}],
+    maybe:["The grandma could be AI? NO. Do NOT touch the grandma.",{face:'horrified',anim:'shake',s:'boing'}]
+  };
+  await say(AI[ai][0],{beat:AI[ai][1]});
+
+  // round 2: due diligence
+  setRound(2);
+  await say("Hold on. Running due diligence. This is the serious part.",{face:'bored'});
+  showBox(false);
+  await scan(P);
+  if(P.key==='A') await say("Bro. 87 people built this. That's not a market, that's a group chat.",{face:'bored',beat:{face:'horrified',anim:'shake',s:'boing',ms:900}});
+  else await say("Only FIVE? And one's an AI grandma? Okay okay OKAY.",{face:'hyped',beat:{anim:'jump',s:'coin',ms:800}});
+  hideScan();
+
+  // round 3: comps
+  setRound(3);
+  await say("Here's who got there first. Tap, I toss 'em on the desk.",{face:'scheming'});
+  for(let i=0;i<P.comps.length;i++){
+    const c=P.comps[i]; if(fast()) { toss(c,P,i); } else toss(c,P,i);
+    await sleep(520);
+    await say(`${c.n}. ${monthWord(c.d)}. ${c.v} votes. "${c.t}"${c.top?' The top one.':''}`,{face: i%2?'bored':'scheming'});
+    if(P.key==='A' && c.n==='Waterllama') await say("Waterllama already has a LLAMA, bro. You're not even the first animal.",{face:'bored',beat:{face:'horrified',anim:'shake',s:'boing'}});
+    if(P.key==='B' && c.n==='Homemade') await say("Homemade tried random home cooks in 2016. You've got GRANDMAS. That's a brand.",{face:'hyped',beat:{anim:'jump',s:'coin'}});
+  }
+  await clearProps();
+  if(P.key==='A'){
+    sticky(P.curve); await sleep(900);
+    await say("Peak hydration was 2021. 15 launches. You're late to the water cooler.",{face:'scheming',beat:{face:'bored',anim:'droop',ms:900}});
+    achieve('Late to the water cooler');
+    await clearProps();
+    const c2 = await choose([{t:'Defend my idea',v:'defend'},{t:'Take the vest',v:'vest'}],'Your move');
+    if(c2==='defend') await say("Defend it? Against 87 launches? Bro, you'd need 87 lawyers.",{face:'horrified',beat:{anim:'shake',s:'boing'}});
+    else await say("Vest-pilled. I respect a founder who knows when to fold.",{face:'scheming',beat:{face:'hyped',anim:'pop',s:'pop'}});
+  } else {
+    const c2 = await choose([{t:'Make the grandmas AI',v:'ai'},{t:'Keep them real',v:'real'}],'Your move');
+    if(c2==='ai') await say("NO. Nonna MarIA already did the AI grandma. Yours are REAL. That's the whole flex.",{face:'horrified',beat:{anim:'shake',s:'boing'}});
+    else await say("Real grandmas. Correct answer. I'm literally getting hungry.",{face:'hyped',beat:{anim:'jump',s:'pop'}});
+  }
+
+  await verdict();
+}
+
+async function verdict(){
+  inVerdict=true; toVerdict=false; skipMode=false; syncSpeed(); paintCtl();
+  $('#skipv').style.display='none';
+  hideScan(); await clearProps();
+  setRound(4);
+  await say("Okay. I've seen enough. Lights.",{face:'scheming'});
+  showBox(false);
+  gsap.to('#dim',{opacity:1,duration:.7}); sfx.whoosh();
+  await sleep(700);
+  buildCheque(P);
+  const ch=$('#cheque');
+  gsap.fromTo(ch,{y:-150,scale:.5,opacity:0,rotation:-6},{y:0,scale:1,opacity:1,rotation:-2,duration:.9,ease:'power3.out'});
+  sfx.paper(); setTimeout(()=>sfx.whoosh(),100);
+  await sleep(1000);
+  if(P.key==='A'){
+    const v=$('#vest');
+    gsap.fromTo(v,{x:220,y:-360,rotation:220,opacity:1},{x:0,y:0,rotation:-14,duration:.6,ease:'power2.in',onComplete:()=>{ sfx.thud(); shake(5); gsap.fromTo(v,{scaleY:.85},{scaleY:1,duration:.4,ease:'elastic.out(1.2,.3)'}); }});
+    await sleep(900);
+    slamStamp(P.cheque.stamp); await sleep(350); sfx.trombone();
+    setFace('bored');
+    await sleep(800);
+    await say("Lemonade Stand. Here's $40K and a vest.",{face:'bored',beat:{anim:'droop',ms:900}});
+  } else {
+    setFace('scheming');
+    await signCheque(); await sleep(200);
+    slamStamp(P.cheque.stamp); await sleep(250); sfx.kaching(); party(true);
+    await sleep(700);
+    await say("Seed. $1.8 million. I signed it with the GOOD pen.",{face:'hyped',beat:{anim:'jump',s:'coin'}});
+    achieve('Grandma-backed');
+  }
+
+  // round 5: favours
+  setRound(5);
+  await say("BUT. Three favours. Do ONE and I re-look at the number.",{face:'scheming'});
+  await say(P.joke,{face:'scheming',beat:{face:'hyped',anim:'pop',s:'pop'}});
+  const f = await choose(P.favours,'Pick a favour = your re-pitch');
+  const fav = P.favours.find(x=>x.v===f);
+  // power-up chip flies into the cheque
+  const chip=document.createElement('div'); chip.className='chip'; chip.textContent=fav.tag+' +1';
+  chip.style.background = f==='kill'?'#b91c1c':f==='steal'?'#2f6f6a':'#c2410c';
+  chip.style.left='130px'; chip.style.top='250px'; $('#stage').appendChild(chip);
+  sfx.pop();
+  await new Promise(r=>gsap.fromTo(chip,{scale:.4,opacity:0},{scale:1.2,opacity:1,duration:.3,ease:'back.out(3)',onComplete:()=>gsap.to(chip,{x:120,y:140,scale:.5,opacity:0,duration:.45,ease:'power2.in',onComplete:()=>{ chip.remove(); r(); }})}));
+  gsap.fromTo('#cheque',{boxShadow:'0 0 0 8px #ffd08a, 0 18px 30px rgba(0,0,0,.45)'},{boxShadow:'0 0 0 0px #ffd08a, 0 18px 30px rgba(0,0,0,.45)',duration:.8});
+  await say(P.favourLines[f],{face:'hyped',beat:{anim:'jump',s:'boing'}});
+  await say("Re-pitch accepted. Hold my latte.",{face:'scheming'});
+  showBox(false);
+  // cheque grows
+  const amt=$('#cheque .amt'), o={v:P.cheque.amt};
+  gsap.to('#cheque',{scale:1.06,duration:.25,yoyo:true,repeat:5});
+  let lastTick=0;
+  await new Promise(r=>gsap.to(o,{v:P.re.amt,duration:1.8,ease:'power2.inOut',onUpdate:()=>{ amt.textContent=money(o.v); const n=performance.now(); if(n-lastTick>70){ lastTick=n; sfx.tick(); } },onComplete:r}));
+  $('#cheque .words').textContent=P.re.words; $('#cheque .memo').textContent=P.re.memo;
+  slamStamp(P.re.stamp); await sleep(250); sfx.kaching(); party(P.key==='B');
+  if(P.key==='A') party(false);
+  await sleep(700);
+  if(P.key==='A') await say("Friends & Family. $250,000. My cousin's in.",{face:'hyped',beat:{anim:'jump',s:'coin'}});
+  else await say("Series A. $6 million. I'm calling my LPs from the bathroom.",{face:'hyped',beat:{face:'horrified',anim:'shake',s:'boing'}});
+  achieve(P.key==='A'?'Favour returned':'Bathroom-call money');
+  await sleep(400);
+  finalCard();
+}
+
+function finalCard(){
+  setRound(0, P.key==='A'?'FRIENDS & FAMILY':'SERIES A');
+  showBox(false);
+  const f=$('#final');
+  const comps = P.comps.map(c=>`<a href="https://www.producthunt.com/search?q=${encodeURIComponent(c.n)}" target="_blank" rel="noopener">${c.n}</a>`).join(' · ');
+  const res = P.key==='A' ? `<div class="result">$40,000 + A VEST &rarr; <b>$250,000 · Friends &amp; Family</b></div>`
+                          : `<div class="result">$1.8M SEED &rarr; <b>$6M · Series A</b></div>`;
+  const card = P.key==='A' ? `<div class="card"><div class="lab">HE RE-LOOKED. HIS ASSISTANT SENT THIS ANYWAY.</div>
+      <div class="mailhead"><b>From:</b> Brayden, Partner, Dumb Money Ventures<br><b>To:</b> You<br><b>Subject:</b> Re: ${P.pitch}</div>
+      <p>Hey! Loved meeting you. Super impressed with your energy. Unfortunately it's not a fit for our thesis right now (87 people got there first), but let's 100% stay in touch.</p>
+      <p>Sent from my Vision Pro.<br>— Brayden, Partner, Dumb Money Ventures</p></div>`
+    : `<div class="card post"><div class="lab">YOUR ANNOUNCEMENT POST</div>
+      <div class="ph"><div class="av"><svg width="24" height="24" viewBox="0 0 60 60"><rect x="14" y="12" width="32" height="12" rx="3" fill="#fbf3e2"/><rect x="14" y="26" width="32" height="12" rx="3" fill="#fbf3e2"/><rect x="14" y="40" width="32" height="12" rx="3" fill="#fbf3e2"/></svg></div>
+      <div class="nm">You<small>Founder · just now</small></div></div>
+      <p>Thrilled to announce we've raised $1.8M from Dumb Money Ventures to bring grandma's cooking to the office. Humbled. Grateful. Hiring. #founderlife</p>
+      <div class="rx">Brayden and your grandma reacted</div></div>`;
+  f.innerHTML = res + card + `
+    <div class="btns">
+      <button class="big" id="copyBtn">${P.key==='A'?'Copy pass email':'Copy announcement'}</button>
+      <div class="row2"><button class="btn2" id="replay">Replay</button><button class="btn2" id="other">Pitch the other one</button></div>
+    </div>
+    <div class="comps">The comps: ${comps}</div>
+    <div class="foot">Fake money. Not advice. Brayden is a horse.<br>Launch data: Product Hunt, each comp links back.</div>`;
+  f.style.display='block';
+  gsap.fromTo(f.children,{y:40,opacity:0},{y:0,opacity:1,stagger:.08,duration:.45,ease:'back.out(1.6)'});
+  $('#copyBtn').addEventListener('click',async e=>{
+    e.stopPropagation(); const b=e.currentTarget;
+    try{ await navigator.clipboard.writeText(P.copy); }catch(err){ const t=document.createElement('textarea'); t.value=P.copy; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(_){} t.remove(); }
+    b.textContent='Copied!'; sfx.coin(); gsap.fromTo(b,{scale:1.08},{scale:1,duration:.4,ease:'elastic.out(1.2,.4)'});
+  });
+  $('#replay').addEventListener('click',e=>{ e.stopPropagation(); restart(null); });
+  $('#other').addEventListener('click',e=>{ e.stopPropagation(); restart(P.other); });
+}
+async function restart(force){
+  sfx.click();
+  $('#final').style.display='none'; $('#final').innerHTML='';
+  gsap.to('#dim',{opacity:0,duration:.4});
+  gsap.to(['#cheque','#vest'],{opacity:0,duration:.3});
+  $('#props').innerHTML=''; curPol=null; pileN=0;
+  logLines=[];
+  await play(force);
+}
+
+/* boot */
+gsap.set('#bray',{x:330});
+(async()=>{ await openDoor(); await enter(); await play(null); })();
+</script>
+</body>
+</html>
