@@ -129,7 +129,7 @@ async function start(){
   await gate('s4', 'That’s the case for and against.', 'The committee is ready to vote.', ['Call the vote']);
   agenda(4); await verdict(true); agenda(5);
   markVer(); renderAsks();
-  $('#deckcta').hidden = false; $('#deckd').hidden = false;
+  $('#deckcta').hidden = false; $('#deckd').hidden = false; $('#shared').hidden = false;
 }
 const extraTextUsed = t => t !== S.idea;
 const slimScan = () => S.scan ? {close:S.scan.close, checked:S.scan.checked, lookalikes:S.scan.lookalikes, trend:S.scan.trend} : {};
@@ -499,5 +499,140 @@ $('#deckb').onclick = $('#deckd').onclick = openDeck;
 $('#deckx').onclick = closeDeck;
 $('#deckpdf').onclick = () => { if($('#slides').innerHTML.trim()) window.print(); else toast('Make the deck first.'); };
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#deck').hidden) closeDeck(); });
+
+/* ---------- share the news: a parody funding post + a 1200×627 card, all made in the browser ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shareFacts(){
+  const st = S.stage, o = S.orig ? S.orig.close : S.close, n = S.close;
+  return {st, stage:STAGES[st], amt:money(AMT[st]), pitch:S.pitch, n, o, moved:S.ver > 1 && o !== n, url:location.origin};
+}
+// The post is a meme of the cringe LinkedIn announcement: broetry, fake lessons, a thank-you list and bait.
+// Emoji are part of the joke here only; Brayden's own lines (LINES) stay plain. Facts come from the real result.
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+function crowdLine(f){
+  if(f.moved && f.n < f.o) return pick([`We pivoted from ${f.o} competitors to ${f.n}.\n\nExecution is everything.`, `${f.o} competitors.\n\nThen ${f.n}.\n\nThat's not a pivot.\n\nThat's a journey.`]);
+  if(f.moved && f.n > f.o) return `We pivoted from ${f.o} competitors to ${f.n}.\n\nMore competition means more validation.\n\nI don't make the rules.`;
+  if(f.n <= 3) return pick([`${f.n} competitor${f.n===1?'':'s'} in 136,444 launches.\n\nThey call it a niche.\n\nI call it destiny.`, `Out of 136,444 launches, ${f.n} even came close.\n\nLonely at the top.\n\nOr the bottom.\n\nHard to tell.`]);
+  return pick([`${f.n} close competitors out of 136,444 launches.\n\nThat's not competition.\n\nThat's validation.`, `${f.n} people built this before me.\n\nI'm building it again.\n\nWith passion.`]);
+}
+const LESSONS = ['Always bring a traffic cone to a pitch.', 'If 136,444 people built it before you, that is called market validation.', 'Never trust a valuation you can’t eat.', 'Fake money spends exactly as fast as real money.', 'Your TAM is whoever is standing closest.', 'Hay is a recurring revenue model.', 'Stealth mode is just not telling your mom yet.', 'The best time to pivot was yesterday. The second best time is mid-pitch.', 'Hold eye contact. Even if the investor has eyes on the sides of his head.'];
+const NO_LESSONS = ['A no is just a yes that hasn’t been fed.', 'Check Product Hunt before you check your horoscope.', 'Rejection is free. Like the money I didn’t get.', 'Every pass is a pivot in disguise.'];
+const lessons = (title, pool) => `${title}\n\n` + shuffle(pool).slice(0, 3).map((l, i) => `${i + 1}. ${l}`).join('\n');
+const thanks = () => pick(['Grateful to my mom, my 2 a.m. chai, and Brayden (who is a horse).', 'Huge thanks to my mom, my co-founder (also me), and Brayden, a partner who is, legally, a horse.', 'Grateful to my 2 a.m. chai, my 4 a.m. doubts, and Brayden (who is a horse).']);
+const bait = () => pick(['Agree?', 'Thoughts? 👇', 'Repost if you believe in vibes. 🚀', 'Agree? 🐴']);
+const FLAVOR = ['', 'Is it a lot?\n\nNo.\n\nIs it real?\n\nAlso no.\n\nAm I humbled?\n\nExtremely.', 'Seed stage.\n\nThe tree comes later.\n\nThe hustle comes now.', 'Series A.\n\nThe LPs are being called.\n\nBy a horse.'];
+const TAGS = '#founder #grateful #hustle #DumbMoney #NotFinancialAdvice';
+function writePost(){
+  const f = shareFacts(), q = `“${f.pitch}”`, note = `Brayden’s note: “${LINES[f.st]}”`, B = '\n\n';
+  const learnt = lessons('Here’s what a horse taught me about B2B sales:', LESSONS);
+  const P = f.st === 0 ? [
+    `I’m delighted to announce I’ve been rejected by a horse.${B}Here’s why that’s the best thing that ever happened to me 🧵${B}I pitched Dumb Money Ventures.${B}A parody fund run by a horse. 🐴${B}The idea:${B}${q}${B}${crowdLine(f)}${B}He passed.${B}${note}${B}${lessons('Here’s what being rejected by a horse taught me about B2B sales:', NO_LESSONS.concat(LESSONS))}`,
+    `Some personal news 🙏${B}Today I raised $0.${B}From a horse.${B}Dumb Money Ventures (a fund run by a horse) passed on my idea:${B}${q}${B}${crowdLine(f)}${B}Rejection is just redirection.${B}Mostly toward a less crowded corner.${B}${lessons('Here’s what a horse taught me about rejection:', NO_LESSONS)}`,
+    `After 0 years of stealth…${B}I pitched.${B}The horse said no.${B}$0. Not even fake money.${B}Dumb Money Ventures is a parody fund run by a horse. 🐴 I’m still processing.${B}${q}${B}${crowdLine(f)}${B}${note}${B}I cried.${B}He didn’t. He’s a horse.`,
+    `Thrilled and humbled to share that I will not be raising $0 from Dumb Money Ventures, a parody fund run by a horse. 🐴${B}Read that again.${B}${q}${B}${crowdLine(f)}${B}${lessons('Here’s what a horse taught me about B2B sales:', NO_LESSONS.concat(LESSONS))}`
+  ] : [
+    `I’m delighted to announce…${B}that my idea just raised a ${f.amt} ${f.stage} round. 🚀${B}From Dumb Money Ventures.${B}A parody fund run by a horse. 🐴${B}The idea?${B}${q}${B}${FLAVOR[f.st]}${B}${crowdLine(f)}${B}${learnt}`,
+    `After 0 years of stealth…${B}I can finally share it.${B}We closed a ${f.amt} ${f.stage}. 🙏${B}Led by Dumb Money Ventures (a fund run by a horse).${B}None of the money is real.${B}The vision is.${B}${q}${B}${crowdLine(f)}${B}${note}${B}I cried.${B}He didn’t. He’s a horse.`,
+    `Some personal news 🙏${B}Thrilled and humbled to share that${B}${q}${B}just got a ${f.stage} vote from Dumb Money Ventures, a parody fund run by a horse.${B}${f.amt}. Indicative. Imaginary. Mine.${B}${FLAVOR[f.st]}${B}${crowdLine(f)}${B}${learnt}`,
+    `Thrilled and humbled to share…${B}I pitched a horse.${B}The horse said yes.${B}${f.amt} ${f.stage} from Dumb Money Ventures, a parody fund. 🐴🚀${B}${q}${B}${crowdLine(f)}${B}${FLAVOR[f.st]}${B}${learnt}`
+  ];
+  // "Another version" never repeats the template just shown.
+  let i = Math.floor(Math.random() * P.length); if(i === writePost.last) i = (i + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length; writePost.last = i;
+  const body = P[i].replace(/\n{3,}/g, '\n\n');
+  return `${body}${B}${thanks()}${B}${bait()}${B}Try yours: ${f.url}${B}${TAGS}${f.st === 0 ? ' #RejectedByAHorse' : ''}`;
+}
+function shortPost(){
+  const f = shareFacts();
+  return f.st === 0 ? `I’m delighted to announce I’ve been rejected by a horse. 🐴\n\nDumb Money Ventures (a parody fund) passed. ${f.n} competitors.\n\nBest thing that ever happened to me 🧵`
+    : `I’m delighted to announce my idea just raised a fake ${f.amt} ${f.stage} from Dumb Money Ventures, a parody fund run by a horse. 🐴🚀\n\n${f.moved ? `From ${f.o} competitors to ${f.n}.` : `${f.n} competitors.`} Execution is everything.\n\nThoughts? 👇`;
+}
+// Wrap text into at most `max` lines that fit `w`, ending with an ellipsis if cut.
+function wrap(ctx, text, w, max){
+  const words = text.split(/\s+/), out = []; let line = '';
+  for(let i = 0; i < words.length; i++){
+    const t = line ? line + ' ' + words[i] : words[i];
+    if(ctx.measureText(t).width <= w){ line = t; continue; }
+    if(out.length === max - 1){ let cut = line; while(cut && ctx.measureText(cut + '…').width > w) cut = cut.slice(0, -1); out.push(cut.replace(/[\s,.;:]+$/, '') + '…'); return out; }
+    out.push(line); line = words[i];
+  }
+  if(line) out.push(line);
+  return out;
+}
+async function drawCard(){
+  const c = $('#card'), x = c.getContext('2d'), f = shareFacts(), W = 1200, H = 627;
+  const INK = '#17150f', INK2 = '#4d483f', SOFT = '#8a8377', CONE = '#e8641c', RED = '#b4402a', PAPER = '#fbf9f4', RULE = '#e2dccf';
+  try { await Promise.all(['700 40px Newsreader', '500 40px Newsreader', '600 20px "Instrument Sans"', '500 20px "JetBrains Mono"', '700 20px "JetBrains Mono"', '700 34px Caveat'].map(s => document.fonts.load(s))); } catch(_){}
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  x.clearRect(0, 0, W, H); x.fillStyle = PAPER; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#cfc7b8'; x.lineWidth = 2; x.strokeRect(18, 18, W - 36, H - 36);
+  // letterhead: seal + fund
+  x.fillStyle = INK; x.beginPath(); x.arc(92, 92, 34, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.arc(92, 92, 40, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = PAPER; x.font = '700 17px "JetBrains Mono"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('DMV', 92, 93);
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  x.fillStyle = INK; x.font = '700 24px "JetBrains Mono"'; x.fillText('DUMB MONEY VENTURES', 150, 86);
+  x.fillStyle = SOFT; x.font = '500 19px "Instrument Sans"'; x.fillText('A parody fund run by a horse · Investment committee', 150, 116);
+  x.textAlign = 'right'; x.font = '500 17px "JetBrains Mono"'; x.fillText((f.st ? 'FUNDING NEWS · ' : 'COMMITTEE NEWS · ') + $('#memodate').textContent.toUpperCase(), W - 60, 86); x.textAlign = 'left';
+  x.fillStyle = INK; x.fillRect(60, 150, W - 120, 3);
+  // pitch (left column)
+  x.fillStyle = SOFT; x.font = '700 16px "JetBrains Mono"'; x.fillText(`THE PITCH · v${S.ver}`, 60, 205);
+  x.fillStyle = INK; x.font = '500 44px Newsreader';
+  const lines = wrap(x, f.pitch, 640, 2); lines.forEach((l, i) => x.fillText(l, 60, 262 + i * 54));
+  const y2 = 262 + lines.length * 54 + 18;
+  x.fillStyle = INK2; x.font = '500 22px "Instrument Sans"';
+  x.fillText(f.moved ? `Close lookalikes: ${f.o} → ${f.n}, out of 136,444 launches checked` : `${f.n} close lookalike${f.n===1?'':'s'} out of 136,444 launches checked`, 60, y2);
+  // Brayden
+  const b = $('#shrb'), by = 470;
+  x.save(); x.beginPath(); x.arc(100, by + 40, 40, 0, Math.PI * 2); x.fillStyle = '#eadcc4'; x.fill(); x.clip(); try { x.drawImage(b, 60, by, 80, 80); } catch(_){} x.restore();
+  x.fillStyle = CONE; x.font = '700 34px Caveat'; x.fillText('Brayden', 158, by + 36);
+  x.fillStyle = SOFT; x.font = '500 18px "Instrument Sans"'; x.fillText('Partner, Dumb Money Ventures. A horse.', 158, by + 64);
+  // stamp (right column)
+  const col = f.st === 0 ? RED : CONE, big = f.st === 0 ? 'PASSED' : 'FUNDED', sub = f.st === 0 ? '$0 · BRAYDEN SAID NO' : `${f.stage} · ${f.amt}`;
+  x.save(); x.translate(960, 330); x.rotate(-6 * Math.PI / 180);
+  x.strokeStyle = col; x.fillStyle = col;
+  x.lineWidth = 5; x.strokeRect(-190, -105, 380, 210); x.lineWidth = 2; x.strokeRect(-178, -93, 356, 186);
+  x.textAlign = 'center'; x.font = '700 76px "JetBrains Mono"'; x.fillText(big, 0, 10);
+  x.font = '700 27px "JetBrains Mono"'; x.fillText(sub, 0, 62);
+  x.font = '500 15px "JetBrains Mono"'; x.fillText(f.st === 0 ? 'COMMITTEE DECISION · PARODY' : 'INDICATIVE · NOT A REAL ROUND', 0, -60);
+  x.restore();
+  // footer
+  x.fillStyle = RULE; x.fillRect(60, H - 70, W - 120, 1);
+  x.fillStyle = SOFT; x.font = '500 16px "JetBrains Mono"'; x.fillText(`Parody. Fake money, real data. ${location.host}`, 60, H - 40);
+  x.textAlign = 'right'; x.fillStyle = INK; x.font = '700 22px Newsreader'; x.fillText('Backable', W - 72, H - 38); x.fillStyle = CONE; x.fillText('.', W - 60, H - 38); x.textAlign = 'left';
+}
+let shareInit = false;
+function openShare(){
+  if(!S.strat || $('#s5').classList.contains('pending')) return;
+  $('#desk').classList.remove('open');
+  $('#share').hidden = false; document.body.classList.add('shareon');
+  if(!shareInit){ portrait($('#shrb')); shareInit = true; }
+  $('#shrs').textContent = S.stage === 0 ? 'Rejection is content now. Post it.' : 'Announcing is free. So is the money.';
+  $('#post').value = writePost();
+  drawCard();
+  $('#shnat').hidden = !navigator.share;
+  setTimeout(() => $('#post').focus({preventScroll:true}), 50);
+}
+function closeShare(){ $('#share').hidden = true; document.body.classList.remove('shareon'); }
+const postText = () => $('#post').value.trim();
+const cardBlob = () => new Promise(r => $('#card').toBlob(r, 'image/png'));
+const cardName = () => `backable-${STAGES[S.stage].toLowerCase().replace(/\s+/g, '-')}.png`;
+async function copyText(t){ try { await navigator.clipboard.writeText(t); return true; } catch(_){ const ta = $('#post'); ta.select(); try { return document.execCommand('copy'); } catch(e){ return false; } } }
+const openWin = u => window.open(u, '_blank', 'noopener');
+$('#shareb').onclick = $('#shared').onclick = openShare;
+$('#sharex').onclick = closeShare;
+$('#share').addEventListener('click', e => { if(e.target.id === 'share') closeShare(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#share').hidden) closeShare(); });
+$('#reroll').onclick = () => { $('#post').value = writePost(); };
+$('#dlimg').onclick = async () => { await drawCard(); const b = await cardBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = cardName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved'); };
+// LinkedIn: the feed composer takes ?text=; the post is also copied in case it opens empty (e.g. after a sign-in).
+$('#shli').onclick = async () => { const t = postText(); const ok = await copyText(t); openWin('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(t)); toast(ok ? 'Post copied too. Paste it in if the box is empty.' : 'Opening LinkedIn'); };
+$('#shx').onclick = () => openWin('https://x.com/intent/post?text=' + encodeURIComponent(shortPost()) + '&url=' + encodeURIComponent(location.origin));
+$('#shwa').onclick = () => openWin('https://wa.me/?text=' + encodeURIComponent(postText()));
+$('#shcp').onclick = async () => toast(await copyText(postText()) ? 'Post copied' : 'Couldn’t copy. Select the text and copy it.');
+$('#shnat').onclick = async () => {
+  const data = {title:'Backable', text:postText()};
+  try { const b = await cardBlob(), file = new File([b], cardName(), {type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[file]})) data.files = [file]; } catch(_){}
+  try { await navigator.share(data); } catch(e){ if(e && e.name !== 'AbortError') toast('Sharing didn’t work. Use Copy text.'); }
+};
 }
 })();
