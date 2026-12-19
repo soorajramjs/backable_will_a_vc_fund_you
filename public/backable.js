@@ -114,6 +114,7 @@ async function start(){
       if(extraText) searchText = S.idea + '. ' + extraText;
     }
     await market(searchText, extraTextUsed(searchText));
+    S.orig = {pitch:S.pitch, scan:S.scan, close:S.close};
     pushVer();
   } catch(e){ return fail(1, e); }
   S.stratP = post('/api/strategy', {idea:S.pitch, understanding:S.U, scan:slimScan(), answers:S.answers});
@@ -213,47 +214,100 @@ async function edge(){
 async function refineLoop(){
   while(true){
     const left = S.strat.moves.map((m, i) => ({...m, i})).filter(m => !S.used.has(m.i));
-    const first = !S.used.size;
-    const r = await gate('s2', first ? 'Pause. Before the business questions…' : `v${S.ver} is at ${S.close} close lookalike${S.close===1?'':'s'}.`,
-      first ? 'You’ve seen the edge. Sharpen the pitch now, or take it to the committee as is?' : 'Sharpen again, or move on to the business questions?',
-      left.length ? ['Refine the idea', 'Continue as is'] : ['Continue to business']);
-    if(!left.length || r.i === 1) return;
+    const first = S.ver === 1;
+    const changed = S.orig && S.pitch !== S.orig.pitch, worse = changed && S.close > S.orig.close;
+    const opts = [];
+    if(worse) opts.push(['back', 'Go back to the initial idea']);
+    opts.push(['refine', left.length ? (first ? 'Refine the idea' : 'Refine again') : 'Refine in my own words']);
+    opts.push(['go', first ? 'Continue as is' : 'Continue to business']);
+    if(changed && !worse) opts.push(['back', 'Go back to the initial idea']);
+    const atStart = !first && !changed;
+    const title = first ? 'Pause. Before the business questions…'
+      : atStart ? `You’re back at your initial idea: ${S.close} close lookalike${S.close===1?'':'s'}.`
+      : worse ? `v${S.ver} is worse: ${S.close} close lookalikes, up from ${S.orig.close} at the start.`
+      : `v${S.ver} is at ${S.close} close lookalike${S.close===1?'':'s'} (started at ${S.orig.close}).`;
+    const sub = first ? 'You’ve seen the edge. Sharpen the pitch now, or take it to the committee as is?'
+      : atStart ? 'Try a different direction, or take the original to the committee.'
+      : worse ? 'The new version walked into a bigger crowd. Go back to where you started, try another direction, or keep it.'
+      : 'Sharpen again, move on to the business questions, or go back to where you started.';
+    const r = await gate('s2', title, sub, opts.map(o => o[1]));
+    const act = opts[r.i][0];
+    if(act === 'go') return;
+    if(act === 'back'){ await revertToOriginal(); continue; }
     const pick = await pickMove(left);
-    if(pick !== null) await applyMove(pick);
+    if(pick) await applyMove(pick);
   }
 }
-function pickMove(list){
+// Pick a DIRECTION, then write the new pitch yourself. The analyst's example line is never pasted in.
+function pickMove(list, only){
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'gate';
-    d.innerHTML = `<div class="gh"><div><b>Pick a move. Each one rewrites the pitch and re-runs the market check.</b><span>Built from strategy principles and standard VC playbooks. Or write your own.</span></div></div>
-      <div class="mvcards">${list.map(m => `<div class="mvc"><div class="k">${esc(String(m.title).toUpperCase())}</div><div class="w">${esc(m.why)}</div><div class="l">“${esc(m.pitch)}”</div><span class="g">${esc(m.gain)}</span><button class="gbtn" data-i="${m.i}">Apply</button></div>`).join('')}
-      <div class="mvc"><div class="k">YOUR OWN VERSION</div><textarea id="own" rows="2" style="width:100%;font:16px/1.4 var(--serif);border:1px solid var(--rule2);border-radius:8px;padding:8px;margin:6px 0 8px">${esc(S.pitch)}</textarea><button class="gbtn" data-i="own">Re-run with mine</button></div></div>
-      <div class="gb"><button class="gbtn ghost" data-i="">Never mind</button></div>`;
+    const cards = (only != null ? list.filter(m => m.i === only) : list);
+    d.innerHTML = `<div class="gh"><div><b>Pick a direction. Then rewrite the pitch in your own words.</b><span>Each direction is a strategy principle, not a ready-made answer. Your version re-runs the market check.</span></div></div>
+      <div class="cur"><small>YOUR PITCH NOW · v${S.ver}</small>${esc(S.pitch)}</div>
+      <div class="mvcards">${cards.map(m => `<div class="mvc"><div class="k">${esc(String(m.title).toUpperCase())}</div><div class="w">${esc(m.why)}</div><span class="g">${esc(m.gain)}</span><button class="gbtn ghost pickd" data-i="${m.i}">Take this direction</button></div>`).join('')}
+      <div class="mvc"><div class="k">MY OWN DIRECTION</div><div class="w">You already know what to change.</div><button class="gbtn ghost pickd" data-i="own">Write my own</button></div></div>
+      <div class="writer" hidden><div class="k" id="wk"></div><div class="w" id="ww"></div>
+        <textarea id="own" rows="3" placeholder="Rewrite your pitch so it takes this direction…"></textarea>
+        <div class="wmsg" id="wmsg"></div>
+        <div class="gb"><button class="gbtn" id="wgo">Re-run the market check</button><button class="gbtn ghost" id="wback">Choose another direction</button></div></div>
+      <div class="gb"><button class="gbtn ghost" id="never">Never mind</button></div>`;
     $('#s2 .body').appendChild(d); gsap.from(d.querySelectorAll('.mvc'), {y:12, opacity:0, stagger:.08, duration:.35});
     setTimeout(() => d.scrollIntoView({behavior:'smooth', block:'center'}), 150);
-    d.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-      const v = b.dataset.i, own = d.querySelector('#own').value.trim(); d.remove();
-      res(v === '' ? null : v === 'own' ? (own && own !== S.pitch ? {own} : null) : +v);
+    const cardsEl = d.querySelector('.mvcards'), w = d.querySelector('.writer'), ta = d.querySelector('#own');
+    let chosen = null;
+    const done = v => { d.remove(); res(v); };
+    d.querySelectorAll('.pickd').forEach(b => b.onclick = () => {
+      chosen = b.dataset.i === 'own' ? null : +b.dataset.i;
+      const m = chosen === null ? null : S.strat.moves[chosen];
+      d.querySelector('#wk').textContent = m ? 'DIRECTION · ' + String(m.title).toUpperCase() : 'MY OWN DIRECTION';
+      d.querySelector('#ww').textContent = m ? m.why : 'Say what changes: who it’s for, how it works, or what it refuses to do.';
+      cardsEl.hidden = true; w.hidden = false; d.querySelector('#wmsg').textContent = '';
+      ta.value = S.pitch; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      w.scrollIntoView({behavior:'smooth', block:'center'});
     });
+    d.querySelector('#wback').onclick = () => { w.hidden = true; cardsEl.hidden = false; };
+    d.querySelector('#never').onclick = () => done(null);
+    d.querySelector('#wgo').onclick = () => {
+      const t = ta.value.trim(), msg = d.querySelector('#wmsg');
+      if(t.length < 8){ msg.textContent = 'Give the committee a full sentence.'; return; }
+      if(t === S.pitch.trim()){ msg.textContent = 'That’s the same pitch. Change something so it takes the direction.'; return; }
+      done({text:t, move:chosen});
+    };
   });
 }
-async function applyMove(pick){
-  const m = typeof pick === 'number' ? S.strat.moves[pick] : null;
-  if(m) S.used.add(pick);
-  S.ver++; S.pitch = m ? m.pitch : pick.own; setPitch();
-  const pt = $('#ptext'); pt.classList.remove('hl'); void pt.offsetWidth; pt.classList.add('hl');
-  toast('Re-running the market check with v' + S.ver);
+function newVersion(text, label){
   const prev = S.close;
-  try { S.scan = await post('/api/scan', {idea:S.pitch}); } catch(e){ toast(e.message); return; }
-  S.close = S.scan.close;
+  S.ver++; S.pitch = text; setPitch();
+  const pt = $('#ptext'); pt.classList.remove('hl'); void pt.offsetWidth; pt.classList.add('hl');
+  toast(label);
+  return prev;
+}
+function showClose(prev){
   const f3 = $('#f3'); if(f3){ f3.innerHTML = prev !== S.close ? `<s style="color:var(--soft);font-size:.7em">${prev}</s> ${S.close}` : String(S.close); annotate(f3, {type:'box', color: S.close <= prev ? '#2f7d4f' : '#b4402a', padding:4}); }
   const f2 = $('#f2'); if(f2) f2.textContent = S.scan.hits.toLocaleString();
   renderMarketBody();
   setSec(1, S.close >= 15 ? 'CROWDED' : S.close >= 5 ? 'SOME RIVALS' : 'FEW RIVALS', S.close >= 5 ? 'warn' : 'ok');
-  note(1, S.close < prev ? `${prev} → ${S.close}. ${S.close <= 3 ? 'Now THAT’s a niche.' : 'Better. Keep going.'}` : S.close > prev ? `${prev} → ${S.close}. Bro, you made it MORE crowded.` : 'Same crowd. Different words.');
-  const ep = $('#edgep'); if(ep){ ep.insertAdjacentHTML('beforeend', ` <span class="mono" style="color:var(--open)">v${S.ver}: ${S.close} close.</span>`); }
+}
+async function applyMove(pick){
+  if(pick.move != null) S.used.add(pick.move);
+  const prev = newVersion(pick.text, 'Re-running the market check with v' + (S.ver + 1));
+  try { S.scan = await post('/api/scan', {idea:S.pitch}); } catch(e){ toast(e.message); return; }
+  S.close = S.scan.close; showClose(prev);
+  const o = S.orig ? S.orig.close : prev;
+  note(1, S.close > o ? `${o} → ${S.close}. Bro, you made it MORE crowded than where you started.` : S.close < prev ? `${prev} → ${S.close}. ${S.close <= 3 ? 'Now THAT’s a niche.' : 'Better. Keep going.'}` : S.close > prev ? `${prev} → ${S.close}. Worse than the last one.` : 'Same crowd. Different words.');
+  const ep = $('#edgep'); if(ep){ ep.insertAdjacentHTML('beforeend', ` <span class="mono" style="color:${S.close > o ? 'var(--cone)' : 'var(--open)'}">v${S.ver}: ${S.close} close.</span>`); }
   await recompute();
   pushVer(); renderAsks();
+}
+// Back to v1: no new search, the original scan is restored as it was.
+async function revertToOriginal(){
+  const prev = newVersion(S.orig.pitch, 'Back to your initial idea');
+  S.scan = S.orig.scan; S.close = S.orig.close; showClose(prev);
+  note(1, 'Back to the original. Sometimes the first instinct was right.');
+  const ep = $('#edgep'); if(ep){ ep.insertAdjacentHTML('beforeend', ` <span class="mono">v${S.ver}: back to v1, ${S.close} close.</span>`); }
+  await recompute();
+  pushVer('v' + S.ver + ' = v1'); renderAsks();
 }
 
 /* ---------- 03 business, 04 risks ---------- */
@@ -316,14 +370,14 @@ function setDesk(){
 }
 function renderAsks(){
   if(!S.strat) return;
-  const items = S.strat.moves.map((m, i) => `<li class="${S.used.has(i)?'done':''}"><span class="box"></span><span class="tx"><b>${esc(m.title)}</b><small>${esc(m.why)}</small><span class="gain">${esc(m.gain)}</span><br><button class="abtn" data-m="${i}">Apply to pitch</button></span></li>`);
+  const items = S.strat.moves.map((m, i) => `<li class="${S.used.has(i)?'done':''}"><span class="box"></span><span class="tx"><b>${esc(m.title)}</b><small>${esc(m.why)}</small><span class="gain">${esc(m.gain)}</span><br><button class="abtn" data-m="${i}">Take this direction</button></span></li>`);
   items.push(`<li class="${S.biz.filter(Boolean).length>=2?'done':''}"><span class="box"></span><span class="tx"><b>Two strong business answers</b><small>Investors move on who pays and why now more than on another feature.</small><span class="gain">lifts the stage</span><br><button class="abtn ghost" id="gobiz">Go to questions</button></span></li>`);
   $('#asks').innerHTML = items.join('');
-  $$('#asks [data-m]').forEach(b => b.onclick = () => { $('#desk').classList.remove('open'); applyMove(+b.dataset.m); });
+  $$('#asks [data-m]').forEach(b => b.onclick = async () => { $('#desk').classList.remove('open'); const pick = await pickMove(S.strat.moves.map((m, j) => ({...m, i:j})), +b.dataset.m); if(pick) await applyMove(pick); });
   const gb = $('#gobiz'); if(gb) gb.onclick = () => { $('#desk').classList.remove('open'); $('#s3').scrollIntoView({behavior:'smooth', block:'start'}); };
   setDesk();
 }
-function pushVer(){ S.vers.push({v:'v'+S.ver, close:S.close, stage:'–'}); markVer(); }
+function pushVer(label){ S.vers.push({v:label || 'v'+S.ver, close:S.close, stage:'–'}); markVer(); }
 function markVer(){
   if(!S.vers.length) return;
   if(!$('#s5').classList.contains('pending')) S.vers[S.vers.length-1].stage = STAGES[S.stage];
