@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Backable",
+  title: "Backable · by Sooraj Ram",
+  authors: [{ name: "Sooraj Ram", url: "https://github.com/soorajramjs" }],
   description: "Is your idea backable? An investment committee for your idea: checked against 136,444 real launches, sharpened with real strategy. By Sooraj Ram.",
 };
+
+// Tells search engines who made this and which profiles are the same person.
+const MADE_BY = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Backable", "author": {"@type": "Person", "name": "Sooraj Ram", "url": "https://github.com/soorajramjs", "sameAs": ["https://github.com/soorajramjs", "https://www.linkedin.com/in/sooraj-ram-4a206a162", "https://medium.com/@nytt_liv"]}};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -22,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script defer src="https://unpkg.com/zdog@1.1.3/dist/zdog.dist.min.js"></script>
         <script defer src="/backable.js"></script>
       </head>
-      <body>{children}</body>
+      <body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(MADE_BY) }} />{children}</body>
     </html>
   );
 }

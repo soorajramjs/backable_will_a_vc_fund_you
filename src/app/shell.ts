@@ -34,7 +34,7 @@ export const SHELL = `<header class="bar">
     <div><b>02 · EDGE + BUSINESS</b>The empty corners of your niche, and the questions every investor asks.</div>
     <div><b>03 · NEXT STAGE</b>Specific moves that lift your idea from Pre-seed to Seed to Series A.</div>
   </div>
-  <div class="by">Backable is a side project <b>by Sooraj Ram</b>. Launch data from Product Hunt; strategy drawn from a personal reading library. Fake money, real data, not advice.</div>
+  <div class="by">Backable is a side project <b>by <a href="https://github.com/soorajramjs" target="_blank" rel="me noopener" style="color:inherit">Sooraj Ram</a></b> (<a href="https://www.linkedin.com/in/sooraj-ram-4a206a162" target="_blank" rel="me noopener" style="color:inherit">LinkedIn</a>, <a href="https://medium.com/@nytt_liv" target="_blank" rel="me noopener" style="color:inherit">Medium</a>). Launch data from Product Hunt; strategy drawn from a personal reading library. Fake money, real data, not advice.</div>
 </section>
 
 <!-- WORKSPACE -->
